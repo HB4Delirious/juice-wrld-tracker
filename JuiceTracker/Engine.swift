@@ -1347,6 +1347,78 @@ extension Engine {
         }.joined()
     }
 
+    /// A trivia question: the song it's about, and a clip to play (a file path or URL) for "name that song".
+    struct TriviaQuestion { let prompt: String; let answer: String; let options: [String]; let song: Int; let clip: String }
+    /// A round of 10, at most 2 yes/no questions in a mixed round, and never a right answer offered as a wrong one (a
+    /// name can be in several eras and years). `owned` are the songs you have; `clip` gives a song's playable file.
+    static func triviaRound(catalog: [EngineSong], owned: [Int], type: String, pool poolName: String, clip: @escaping (Int) -> String?, length: Int = 10) -> [TriviaQuestion] {
+        let producersOf = catalog.map { Engine.splitNames($0.producers) }
+        let yearsOf = catalog.map { Engine.yearsIn($0.recordDates) }
+        let eraNames = Engine.eraStats(catalog, owned: [], eras: [:]).map(\.name).filter { $0 != Engine.noEra }
+        // every producer, most credited first (the first spelling of each name)
+        var counts: [String: (name: String, n: Int)] = [:]
+        for list in producersOf { for n in list { counts[n.lowercased(), default: (n, 0)].n += 1 } }
+        let producers = counts.values.sorted { $0.n != $1.n ? $0.n > $1.n : $0.name.localizedCompare($1.name) == .orderedAscending }.map(\.name)
+        let allYears = Array(Set(yearsOf.flatMap { $0 })).sorted()
+        // A name can belong to songs from several eras or years ("On The Low" is in DRFL and jute): none of those may
+        // be offered as a wrong answer.
+        var erasOfName: [String: Set<String>] = [:], yearsOfName: [String: Set<Int>] = [:]
+        for (i, s) in catalog.enumerated() {
+            let k = s.name.lowercased()
+            erasOfName[k, default: []].insert(s.era)
+            yearsOfName[k, default: []].formUnion(yearsOf[i])
+        }
+        let hasReleased = catalog.contains(where: Engine.isReleased), hasUnreleased = catalog.contains { !Engine.isReleased($0) }
+        func versionKey(_ name: String) -> String {
+            Engine.normalize(name.replacingOccurrences(of: #"\s*[\(\[\{][^\)\]\}]*[\)\]\}]"#, with: " ", options: .regularExpression))
+        }
+        typealias Q = (prompt: String, answer: String, options: [String], clip: String)
+        let builders: [String: (ok: (Int) -> Bool, make: (Int) -> Q)] = [
+            "era": ({ Engine.hasValue(catalog[$0].era) && eraNames.count >= 4 }, { i in
+                let s = catalog[i], also = erasOfName[s.name.lowercased()] ?? [s.era]
+                return ("Which era is “\(s.name)” from?", s.era, ([s.era] + eraNames.filter { !also.contains($0) }.shuffled().prefix(3)).shuffled(), "")
+            }),
+            "producer": ({ !producersOf[$0].isEmpty && producers.count >= 6 }, { i in
+                let s = catalog[i], own = producersOf[i], ownKeys = Set(own.map { $0.lowercased() })
+                let answer = own.randomElement()!, pool = producers.filter { !ownKeys.contains($0.lowercased()) }
+                let likely = Array(pool.prefix(40).shuffled().prefix(3))
+                let decoys = likely.count >= 3 ? likely : Array(pool.shuffled().prefix(3))
+                return (own.count > 1 ? "Which of these producers worked on “\(s.name)”?" : "Who produced “\(s.name)”?", answer, ([answer] + decoys).shuffled(), "")
+            }),
+            "year": ({ yearsOf[$0].count == 1 && allYears.count >= 2 }, { i in
+                let s = catalog[i], y = yearsOf[i][0], also = yearsOfName[s.name.lowercased()] ?? [y]
+                let near = [y - 3, y - 2, y - 1, y + 1, y + 2, y + 3].filter { $0 >= allYears.first! - 1 && $0 <= allYears.last! + 1 && !also.contains($0) }
+                return ("What year was “\(s.name)” recorded?", String(y), ([y] + near.shuffled().prefix(3)).shuffled().map(String.init), "")
+            }),
+            "listen": ({ owned.count >= 4 && clip($0) != nil }, { i in
+                let s = catalog[i], key = versionKey(s.name)
+                var decoys: [String] = []
+                for j in owned.shuffled() { let n = catalog[j].name; if versionKey(n) != key && !decoys.contains(n) { decoys.append(n) }; if decoys.count == 3 { break } }
+                return ("Which song is playing?", s.name, ([s.name] + decoys).shuffled(), clip(i)!)
+            }),
+            "release": ({ _ in hasReleased && hasUnreleased }, { i in
+                let yes = "Yes, it's officially released", no = "No, it hasn't been released"
+                return ("Has “\(catalog[i].name)” been officially released?", Engine.isReleased(catalog[i]) ? yes : no, [yes, no], "")
+            }),
+        ]
+        let pool = (poolName == "library" || type == "listen" ? owned : Array(catalog.indices)).shuffled()
+        let kinds = type == "mixed" ? ["era", "producer", "year", "release"] : [type]
+        var questions: [TriviaQuestion] = [], used = Set<Int>(), yesNo = 0
+        var attempt = 0
+        while attempt < pool.count * 2 && questions.count < length {
+            let i = pool[attempt % pool.count]; attempt += 1
+            if used.contains(i) { continue }
+            let available = kinds.filter { builders[$0]?.ok(i) == true }.shuffled()
+            guard let t = available.first(where: { $0 != "release" || type != "mixed" || yesNo < 2 }) else { continue }
+            let q = builders[t]!.make(i)
+            if Set(q.options).count != q.options.count || q.options.count < 2 { continue }
+            used.insert(i)
+            if t == "release" { yesNo += 1 }
+            questions.append(TriviaQuestion(prompt: q.prompt, answer: q.answer, options: q.options, song: i, clip: q.clip))
+        }
+        return questions
+    }
+
     /// plays.tsv: a play a line, "seconds since 1970", a tab, then the file's path (which may hold tabs itself).
     static func parsePlays(_ text: String) -> [(path: String, at: Date)] {
         text.split(whereSeparator: \.isNewline).compactMap { line in

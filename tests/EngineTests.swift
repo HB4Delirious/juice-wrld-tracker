@@ -264,6 +264,10 @@ import Foundation
             let moved = Engine.movedPlays([("Music/Old.mp3", 1_600_000_000.9)], before: "1700000000\tMusic/New.mp3\n")
             expect(Engine.parsePlays(moved).map(\.path) == ["Music/Old.mp3", "Music/New.mp3"] && Engine.parsePlays(Engine.movedPlays([], before: "")).isEmpty,
                    "plays: the old list moves in front of the file's plays, each once")
+            let quizEras = ["DRFL", "GB&GR", "WOD", "LND", "FD"], quiz = (0..<10).map { k -> EngineSong in var s = song("t\(k)", "Song \(k)", quizEras[k % 5]); s.producers = "Producer \(k)"; return s }
+            let round = Engine.triviaRound(catalog: quiz, owned: [0, 1, 2, 3], type: "era", pool: "all", clip: { _ in nil })
+            expect(round.count == 10 && round.allSatisfy { $0.options.contains($0.answer) && Set($0.options).count == $0.options.count && $0.answer == quiz[$0.song].era }
+                   && Engine.triviaRound(catalog: quiz, owned: [0, 1, 2, 3], type: "listen", pool: "all", clip: { _ in nil }).isEmpty, "trivia: a round of 10 with the answer among distinct options; no clips, no listening round")
             let ny = TimeZone(identifier: "America/New_York")!
             func at(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
             expect(Engine.localDay(at("2026-03-11T00:30:00Z"), ny) == Engine.localDay(at("2026-03-10T15:00:00Z"), ny)
