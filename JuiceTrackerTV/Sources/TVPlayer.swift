@@ -14,6 +14,7 @@ import SwiftUI
     @Published private(set) var length: Double = 0
     @Published private(set) var cover: UIImage?
     @Published private(set) var palette = CoverPalette.fallback
+    @Published private(set) var picked = 0 // goes up each time you pick songs to play; the app then shows the Player
 
     private let player = AVPlayer()
     private let clipPlayer = AVPlayer()
@@ -47,7 +48,7 @@ import SwiftUI
         let playable = songs.filter { TVStore.shared.trackFor[$0] != nil }
         guard !playable.isEmpty else { return }
         let first = songs.indices.contains(start) ? playable.firstIndex(of: songs[start]) ?? 0 : 0
-        queue = playable; index = first
+        queue = playable; index = first; picked += 1
         load()
     }
     func toggle() { playing ? pause() : resume() }
