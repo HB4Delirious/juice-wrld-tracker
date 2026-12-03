@@ -72,7 +72,7 @@ struct WordleScreen: View {
         guard daily else { return unlimitedGuesses }
         let parts = saved.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
         // keyed by the day number that picks the answer, so a saved round is never scored against another title
-        guard parts.count == 3, parts[0] == "d\(dayNumber)", parts[1] == era else { return [] }
+        guard parts.count == 3, parts[0] == "d\(dayNumber)" || parts[0] == today, parts[1] == era else { return [] } // today's date: saved by v1.46, same answer
         return parts[2].split(separator: ",").map(String.init)
     }
     private func setGuesses(_ list: [String]) {
@@ -545,7 +545,7 @@ struct HeardleScreen: View {
     private var guesses: [String] {
         guard daily else { return unlimitedGuesses }
         let parts = saved.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-        guard parts.count == 4, parts.prefix(3).joined(separator: "|") == key else { return [] }
+        guard parts.count == 4, [key, "\(today)|\(era)|\(fromIntro)"].contains(parts.prefix(3).joined(separator: "|")) else { return [] } // today's date: saved by v1.46, same answer
         return parts[3].split(separator: ",").map(String.init)
     }
     private func add(_ guess: String) {

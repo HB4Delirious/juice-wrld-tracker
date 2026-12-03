@@ -449,17 +449,23 @@ final class AmbientPlayer: NSObject {
         movePlaysToFile()
         let at = Int(Date().timeIntervalSince1970)
         guard appendPlays("\(at)\t\(path)\n") else { return }
+        playsWrites += 1
         playsCache?.append((path, Date(timeIntervalSince1970: TimeInterval(at))))
     }
     /// Read and parsed once, then kept up to date as songs play: Stats, the calendar, badges and playlists all ask.
     private static var playsCache: [(path: String, at: Date)]?
+    private static var playsWrites = 0 // bumps on every write, so a parse that raced one isn't kept
     static var playLog: [(path: String, at: Date)] {
-        playsLock.lock(); defer { playsLock.unlock() }
+        playsLock.lock()
         movePlaysToFile()
-        if let playsCache { return playsCache }
+        if let playsCache { playsLock.unlock(); return playsCache }
+        let writes = playsWrites
+        playsLock.unlock()
+        // read and parsed outside the lock: a song starting meanwhile (logPlay on the main thread) doesn't wait for it
         let log = Engine.parsePlays((try? String(contentsOf: playsFile, encoding: .utf8)) ?? "")
-        playsCache = log
-        return log
+        playsLock.lock(); defer { playsLock.unlock() }
+        if playsWrites == writes, playsCache == nil { playsCache = log }
+        return playsCache ?? log
     }
     /// Adds to the file; false when it couldn't (a full disk), and then the play just isn't logged.
     @discardableResult private static func appendPlays(_ text: String) -> Bool {
@@ -486,7 +492,7 @@ final class AmbientPlayer: NSObject {
         try? FileManager.default.createDirectory(at: playsFile.deletingLastPathComponent(), withIntermediateDirectories: true)
         guard (try? Data(Engine.movedPlays(plays, before: existing).utf8).write(to: playsFile, options: .atomic)) != nil else { return } // kept in settings until it's safely in the file
         UserDefaults.standard.removeObject(forKey: "playLog")
-        playsCache = nil // read afresh with the old plays in
+        playsWrites += 1; playsCache = nil // read afresh with the old plays in
     }
 
     /// Paths played today, kept across launches.

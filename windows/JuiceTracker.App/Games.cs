@@ -82,7 +82,7 @@ public sealed class WordlePage : ToolPage
             if (!Me.WordleDaily) return unlimitedGuesses;
             var parts = Me.WordleSaved.Split('|');
             // keyed by the day number that picks the answer, so a saved round is never scored against another title
-            return parts.Length == 3 && parts[0] == $"d{DayNumber}" && parts[1] == Me.WordleEra ? [.. parts[2].Split(',', StringSplitOptions.RemoveEmptyEntries)] : [];
+            return parts.Length == 3 && (parts[0] == $"d{DayNumber}" || parts[0] == Today) && parts[1] == Me.WordleEra ? [.. parts[2].Split(',', StringSplitOptions.RemoveEmptyEntries)] : []; // today's date: saved by v1.46, same answer
         }
         set { if (Me.WordleDaily) { Me.WordleSaved = $"d{DayNumber}|{Me.WordleEra}|{string.Join(',', value)}"; Store.Shared.SavePersonal(); } else unlimitedGuesses = value; }
     }
