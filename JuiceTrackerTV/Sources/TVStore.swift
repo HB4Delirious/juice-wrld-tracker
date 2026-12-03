@@ -7,6 +7,7 @@ import SwiftUI
 
     @Published var catalog: [EngineSong] = [] { didSet { derive() } }
     @Published var eras: [String: EraInfo] = [:]
+    @Published var images: [String: String] = [:]   // song id → the site's image_url
     @Published var trackFor: [Int: Plex.Track] = [:] { didSet { derive() } }  // song index → the Plex track that plays it
     @Published var songOf: [String: Int] = [:]         // Plex track key → song index
     @Published var playCount: [Int: Int] = [:]         // song index → plays of all its tracks
@@ -30,7 +31,7 @@ import SwiftUI
         wordlePool = pool.sorted { $0.0 < $1.0 }
     }
 
-    private struct Cached: Codable { var songs: [EngineSong]; var eras: [String: EraInfo]; var at: Date }
+    private struct Cached: Codable { var songs: [EngineSong]; var eras: [String: EraInfo]; var images: [String: String]?; var at: Date }
     private var cacheURL: URL { FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("catalog.json") }
 
     /// Catalog from the cache (refreshed when a day old), then the Plex library.
@@ -38,15 +39,17 @@ import SwiftUI
         guard !busy else { return }
         busy = true; defer { busy = false }
         let cached = (try? Data(contentsOf: cacheURL)).flatMap { try? JSONDecoder().decode(Cached.self, from: $0) }
-        if let cached { catalog = cached.songs; eras = cached.eras }
-        if cached == nil || Date().timeIntervalSince(cached!.at) > 86400 {
+        if let cached { catalog = cached.songs; eras = cached.eras; images = cached.images ?? [:] }
+        if cached?.images == nil || Date().timeIntervalSince(cached!.at) > 86400 { // a cache from before artwork is refreshed
             status = "Loading the catalog…"
             do {
                 let fresh = try await Engine.fetchCatalog { [weak self] got, total in
                     Task { @MainActor in self?.status = "Loading the catalog… \(got)\(total.map { " of \($0)" } ?? "")" }
                 }
-                catalog = fresh.songs; eras = fresh.eras
-                try? JSONEncoder().encode(Cached(songs: fresh.songs, eras: fresh.eras, at: Date())).write(to: cacheURL)
+                var pictures: [String: String] = [:]
+                for r in fresh.raw { if let path = r["image_url"] as? String, !path.isEmpty { pictures[Engine.cleanSong(r).id] = path } }
+                catalog = fresh.songs; eras = fresh.eras; images = pictures
+                try? JSONEncoder().encode(Cached(songs: fresh.songs, eras: fresh.eras, images: pictures, at: Date())).write(to: cacheURL)
             } catch {
                 if catalog.isEmpty { status = "Couldn't load the catalog: \(error.localizedDescription)"; return }
             }
@@ -59,6 +62,7 @@ import SwiftUI
             })
             playCount = trackFor.mapValues(\.plays); status = ""
             TVPlayer.shared.play(Array(ownedSorted.dropFirst(40)))
+            playlists = [("Late night", Array(ownedSorted.prefix(20))), ("999 forever", Array(ownedSorted.dropFirst(300).prefix(30))), ("One song", [ownedSorted[500]])]
             return
         }
         #endif
@@ -83,22 +87,28 @@ import SwiftUI
         }
     }
 
+    /// A song's artwork: the album art in your Plex library, else the site's picture (mostly the era's cover).
+    func art(_ i: Int) -> URL? {
+        guard catalog.indices.contains(i) else { return nil }
+        return trackFor[i].flatMap(Plex.artURL) ?? images[catalog[i].id].flatMap(Engine.imageURL)
+    }
+
     /// Total plays of a song across its Plex tracks.
     func plays(_ i: Int) -> Int { playCount[i] ?? 0 }
 
     // MARK: Song details (lyrics, cover) from the site, kept for the session
 
-    struct Details { var lyrics: [Engine.LrcLine]; var image: URL? }
+    struct Details { var lyrics: [Engine.LrcLine] }
     private var details: [String: Details] = [:]
     func details(_ i: Int) async -> Details {
         let id = catalog[i].id
         if let d = details[id] { return d }
         if let url = URL(string: Engine.api + id + "/"), let (data, _) = try? await URLSession.shared.data(from: url),
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            let out = Details(lyrics: Engine.parseLrc(json["synced_lyrics"] as? String ?? ""), image: (json["image_url"] as? String).flatMap(URL.init(string:)))
+            let out = Details(lyrics: Engine.parseLrc(json["synced_lyrics"] as? String ?? ""))
             details[id] = out // only kept when it loaded, so a Wi-Fi blip doesn't hide the lyrics all session
             return out
         }
-        return Details(lyrics: [], image: nil)
+        return Details(lyrics: [])
     }
 }

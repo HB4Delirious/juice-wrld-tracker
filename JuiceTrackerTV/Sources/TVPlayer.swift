@@ -70,8 +70,7 @@ import SwiftUI
         if let url = Plex.streamURL(t) { player.replaceCurrentItem(with: AVPlayerItem(url: url)); player.play(); playing = true }
         updateNowPlaying()
         Task {
-            let art = await TVStore.shared.details(i).image ?? Plex.artURL(t)
-            guard current == i, let art, let (data, _) = try? await URLSession.shared.data(from: art), let image = UIImage(data: data), current == i else { return }
+            guard let art = TVStore.shared.art(i), let image = await ArtCache.image(art, side: 600), current == i else { return }
             cover = image
             withAnimation(.easeInOut(duration: 1.2)) { palette = CoverPalette(image: image) }
             var info = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]

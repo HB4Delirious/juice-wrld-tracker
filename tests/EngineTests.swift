@@ -274,6 +274,9 @@ import Foundation
             expect(server.count == 1 && server[0]?.keys == ["2", "1"] && server[0]?.plays == 10,
                    "plex: Juice WRLD tracks only, a missing title read from the file name, most played first, plays added up")
             expect(eraSticker("DRFL", fallback: 0) == "jt-era-race" && eraSticker("Something new", fallback: 7) == "jt-sticker2", "era stickers: by name, else a doodle")
+            expect(Engine.imageURL("/assets/jute.webp")?.absoluteString == "https://juicewrldapi.com/assets/jute.webp"
+                   && Engine.imageURL("Compilation/4. Cover Art/a b.jpg")?.absoluteString == "https://juicewrldapi.com/juicewrld/files/download/?path=Compilation%2F4.%20Cover%20Art%2Fa%20b.jpg"
+                   && Engine.imageURL(" ") == nil, "artwork: site assets by path, cover-art files through the download link")
             let ny = TimeZone(identifier: "America/New_York")!
             func at(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
             expect(Engine.localDay(at("2026-03-11T00:30:00Z"), ny) == Engine.localDay(at("2026-03-10T15:00:00Z"), ny)

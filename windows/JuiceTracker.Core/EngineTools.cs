@@ -229,6 +229,16 @@ public static partial class Engine
 
     /// Days since 1970 counted in the clock's own time zone: the daily games' "today", which turns over at local midnight
     /// (counted in UTC, it turned over at 7 pm in New York while the saved round still said "today").
+    /// <summary>A song's picture from the site's image_url: "/assets/…" is on the site itself; any other path is a file
+    /// served through the download link.</summary>
+    public static Uri? ImageUrl(string? path)
+    {
+        var p = (path ?? "").Trim();
+        if (p.Length == 0) return null;
+        if (p.StartsWith("http://") || p.StartsWith("https://")) return Uri.TryCreate(p, UriKind.Absolute, out var u) ? u : null;
+        if (p.StartsWith('/')) return new Uri("https://juicewrldapi.com" + p);
+        return new Uri("https://juicewrldapi.com/juicewrld/files/download/?path=" + Uri.EscapeDataString(p));
+    }
     public static int LocalDay(DateTimeOffset now) => (int)Math.Floor((now.ToUnixTimeSeconds() + now.Offset.TotalSeconds) / 86400);
     /// About how big the site's file for a song is, from the bitrate it lists for that file's format (the highest when
     /// the format isn't listed) and its length; 12 MB when it lists neither.

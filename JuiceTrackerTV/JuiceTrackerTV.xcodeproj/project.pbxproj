@@ -13,6 +13,7 @@
 		2BC2A46A12EFBE8EC4DEF7F8 /* TVPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */; };
 		5AC5D357E88A4D3904166144 /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
 		5BA67192C8D8A838D66E2DB5 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF964D9F533C35CE82CDE761 /* PlayerView.swift */; };
+		B0EFCF6F516F9C070D8EF445 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8256EDEF3A4A970A37D52AA5 /* Art.swift */; };
 		BD8B76B98914D46F29F76C4C /* TVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A07A73758C0B197357B82FC /* TVApp.swift */; };
 		CA85CE33F27E56846F25829C /* Figtree.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C2909F11ED53AD63E10912E3 /* Figtree.ttf */; };
 		CB95A38E548B3F377DBF484A /* Browse.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC69C90EDDB8F4983D8547E4 /* Browse.swift */; };
@@ -27,6 +28,7 @@
 		427EE11340A820146B5E6D56 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		556129D4258E7F58035AA10F /* TVStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStore.swift; sourceTree = "<group>"; };
 		6EE28A0929486D274CF00698 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		8256EDEF3A4A970A37D52AA5 /* Art.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
 		864E1C0570057F4490B4EE0A /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
 		8A07A73758C0B197357B82FC /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
 		9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PermanentMarker-Regular.ttf"; sourceTree = "<group>"; };
@@ -63,6 +65,7 @@
 		87169B56768D6C7DE3D20F6C /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				8256EDEF3A4A970A37D52AA5 /* Art.swift */,
 				BC69C90EDDB8F4983D8547E4 /* Browse.swift */,
 				024271E1DFA01C57660C5B6C /* Games.swift */,
 				BB917EC55D33FFF66D8A6222 /* Listen.swift */,
@@ -165,6 +168,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B0EFCF6F516F9C070D8EF445 /* Art.swift in Sources */,
 				CB95A38E548B3F377DBF484A /* Browse.swift in Sources */,
 				0D1A47F42B01B96730E4538E /* Engine.swift in Sources */,
 				CE05C3E4E5A53633F0245211 /* Games.swift in Sources */,

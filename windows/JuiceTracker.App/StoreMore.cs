@@ -220,7 +220,7 @@ public sealed partial class Store
     public async Task<(byte[] Jpeg, int Width, int Height)> ArtworkAsync(EngineSong song)
     {
         var json = await DetailsAsync(song);
-        if (json?["image_url"]?.GetValue<string>() is not { Length: > 0 } img || !Uri.TryCreate(new Uri("https://juicewrldapi.com"), img, out var url)) throw new EngineError($"The site has no picture for “{song.Name}”");
+        if (Engine.ImageUrl(json?["image_url"]?.GetValue<string>()) is not { } url) throw new EngineError($"The site has no picture for “{song.Name}”");
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var bytes = await http.GetByteArrayAsync(url);
         var src = new BitmapImage(); src.BeginInit(); src.StreamSource = new MemoryStream(bytes); src.CacheOption = BitmapCacheOption.OnLoad; src.EndInit(); src.Freeze();

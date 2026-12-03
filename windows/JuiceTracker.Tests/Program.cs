@@ -251,6 +251,9 @@ foreach (var c in fx["csvCases"]!.AsArray())
            && Engine.DateSentence("First Teased August 16, 2019", "Previewed") == "First teased August 16, 2019."
            && Engine.DateSentence("Surfaced\n", "Surfaced") == "", () => "story: the site's own date label leads, once, on one line");
     var ny = TimeSpan.FromHours(-5); // New York in March, before the clocks change
+    Expect(Engine.ImageUrl("/assets/jute.webp")?.AbsoluteUri == "https://juicewrldapi.com/assets/jute.webp"
+           && Engine.ImageUrl("Compilation/4. Cover Art/a b.jpg")?.AbsoluteUri == "https://juicewrldapi.com/juicewrld/files/download/?path=Compilation%2F4.%20Cover%20Art%2Fa%20b.jpg"
+           && Engine.ImageUrl(" ") == null, () => "artwork: site assets by path, cover-art files through the download link");
     Expect(Engine.LocalDay(new DateTimeOffset(2026, 3, 10, 19, 30, 0, ny)) == Engine.LocalDay(new DateTimeOffset(2026, 3, 10, 10, 0, 0, ny))
            && Engine.LocalDay(new DateTimeOffset(2026, 3, 10, 23, 30, 0, ny)) + 1 == Engine.LocalDay(new DateTimeOffset(2026, 3, 11, 0, 30, 0, ny)), () => "daily games: the day turns over at local midnight, not UTC's");
     Expect(Engine.EstimatedBytes(new EngineSong { Bitrate = "1411kbps (.wav)", Length = "3:00" }) == 31_747_500 && Engine.EstimatedBytes(new EngineSong()) == 12_000_000

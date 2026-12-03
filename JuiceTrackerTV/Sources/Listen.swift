@@ -9,7 +9,7 @@ struct SongRow: View {
         let s = store.catalog[song]
         Button(action: action) {
             HStack(spacing: 24) {
-                Image(eraSticker(s.era, fallback: song)).resizable().scaledToFit().frame(width: 60, height: 60)
+                Artwork(song: song, side: 76)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(s.name).font(JT.body(30, .semibold)).lineLimit(1)
                     Text(Engine.eraName(s)).font(JT.body(22)).foregroundColor(.secondary).lineLimit(1)
@@ -33,6 +33,7 @@ struct PlaylistsScreen: View {
             if let p = open, store.playlists.indices.contains(p) {
                 let songs = store.playlists[p].songs
                 HStack(spacing: 30) {
+                    Mosaic(songs: Array(songs.prefix(4)), side: 130)
                     Button { open = nil } label: { Label("All playlists", systemImage: "chevron.left") }
                     Button { TVPlayer.shared.play(songs) } label: { Label("Play", systemImage: "play.fill") }
                     Button { TVPlayer.shared.play(songs.shuffled()) } label: { Label("Shuffle", systemImage: "shuffle") }
@@ -51,9 +52,9 @@ struct PlaylistsScreen: View {
                         ForEach(store.playlists.indices, id: \.self) { p in
                             Button { open = p } label: {
                                 VStack(spacing: 14) {
-                                    Image(eraSticker(store.playlists[p].title, fallback: p)).resizable().scaledToFit().frame(height: 150)
+                                    Mosaic(songs: Array(store.playlists[p].songs.prefix(4)), side: 260)
                                     Text(store.playlists[p].title).font(JT.body(28, .semibold)).lineLimit(1)
-                                    Text("\(store.playlists[p].songs.count) songs").font(JT.body(22)).foregroundColor(.secondary)
+                                    Text("\(store.playlists[p].songs.count) song\(store.playlists[p].songs.count == 1 ? "" : "s")").font(JT.body(22)).foregroundColor(.secondary)
                                 }
                                 .padding(30).frame(maxWidth: .infinity)
                             }

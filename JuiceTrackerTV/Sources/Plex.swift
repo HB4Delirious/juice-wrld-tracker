@@ -17,7 +17,11 @@ enum Plex {
     }
     static var server: String { UserDefaults.standard.string(forKey: "plexServer") ?? "" }
     static var serverName: String { UserDefaults.standard.string(forKey: "plexServerName") ?? "" }
-    static var token: String? { Keychain.read("plex-token") }
+    private static var memo: String??
+    static var token: String? {
+        if let memo { return memo }
+        let t = Keychain.read("plex-token"); memo = .some(t); return t
+    }
     static var signedIn: Bool { !server.isEmpty && token != nil }
 
     private static func request(_ url: URL, method: String = "GET", token: String? = nil, timeout: TimeInterval = 20) async throws -> Any {
@@ -61,7 +65,7 @@ enum Plex {
                 .compactMap { $0["uri"] as? String }
             for uri in connections {
                 guard let url = URL(string: uri + "/identity"), (try? await request(url, token: token, timeout: 6)) != nil else { continue }
-                Keychain.write("plex-token", token)
+                Keychain.write("plex-token", token); memo = nil
                 UserDefaults.standard.set(uri, forKey: "plexServer")
                 UserDefaults.standard.set(s["name"] as? String ?? "Plex", forKey: "plexServerName")
                 return
@@ -70,7 +74,7 @@ enum Plex {
         throw Failure(errorDescription: servers.isEmpty ? "This Plex account has no server." : "Your Plex server didn't answer from this Apple TV.")
     }
     static func signOut() {
-        Keychain.write("plex-token", nil)
+        Keychain.write("plex-token", nil); memo = nil
         UserDefaults.standard.removeObject(forKey: "plexServer"); UserDefaults.standard.removeObject(forKey: "plexServerName")
     }
 

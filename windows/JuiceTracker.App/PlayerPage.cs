@@ -652,7 +652,7 @@ public sealed class PlayerPage : Grid, IRefresh
             if (i >= 0 && await store.DetailsAsync(store.Catalog[i]) is { } json && playing == file)
             {
                 synced = MyLyrics.Synced(store.Catalog[i], json);
-                if (json["image_url"]?.GetValue<string>() is { Length: > 0 } img && Uri.TryCreate(new Uri("https://juicewrldapi.com"), img, out var url))
+                if (Engine.ImageUrl(json["image_url"]?.GetValue<string>()) is { } url)
                     try { ShowArt(new BitmapImage(url), playing ?? ""); } catch (Exception) { }
             }
             line = -2;

@@ -92,6 +92,7 @@ struct TriviaScreen: View {
                 }
             }
             if picked != nil {
+                Reveal(song: q.song, side: 150)
                 Button(n + 1 < round.count ? "Next question" : "See the score") { n += 1; picked = nil; TVPlayer.shared.stopClip(); playClip() }
             }
         }
@@ -138,7 +139,7 @@ struct HeardleScreen: View {
             }
             if done {
                 Text(won ? "Got it with \(Int(Self.steps[list.count - 1])) second\(list.count == 1 ? "" : "s")!" : "Out of tries. It was:").font(JT.body(30, .bold))
-                Text(store.catalog[answer].name).font(JT.marker(50)).foregroundColor(JT.lavender)
+                Reveal(song: answer)
                 Text("A new song tomorrow.").font(JT.body(24)).foregroundColor(JT.muted)
             } else {
                 HStack(spacing: 30) {
@@ -185,7 +186,7 @@ struct WordleScreen: View {
             VStack(alignment: .leading, spacing: 20) {
                 if done {
                     Text(won ? "Got it in \(list.count)!" : "Out of tries. It was:").font(JT.body(32, .bold))
-                    Text(store.catalog[song].name).font(JT.marker(50)).foregroundColor(JT.lavender)
+                    Reveal(song: song)
                     Text("A new title tomorrow.").font(JT.body(24)).foregroundColor(JT.muted)
                 } else {
                     Text("Guess today's song title, \(letters.count) letters. Green is the right spot, yellow is elsewhere in the title.")
@@ -277,7 +278,9 @@ struct TierListScreen: View {
                                 ScrollView(.horizontal) {
                                     LazyHStack(spacing: 14) {
                                         ForEach(row, id: \.self) { i in
-                                            Button { choosing = i } label: { Text(store.catalog[i].name).font(JT.body(24, .semibold)).lineLimit(1).frame(maxWidth: 360) }
+                                            Button { choosing = i } label: {
+                                                HStack(spacing: 14) { Artwork(song: i, side: 56, radius: 10); Text(store.catalog[i].name).font(JT.body(24, .semibold)).lineLimit(1).frame(maxWidth: 320, alignment: .leading) }
+                                            }
                                         }
                                         if row.isEmpty { Text("Nothing here yet").font(JT.body(22)).foregroundColor(.secondary).frame(height: 100) }
                                     }
@@ -294,6 +297,22 @@ struct TierListScreen: View {
         .confirmationDialog(choosing.map { store.catalog[$0].name } ?? "", isPresented: Binding(get: { choosing != nil }, set: { if !$0 { choosing = nil } })) {
             ForEach(tiers, id: \.self) { t in Button("Tier \(t)") { if let i = choosing { set(i, t) }; choosing = nil } }
             if let i = choosing, placed[store.catalog[i].id] != nil { Button("Take it off the list", role: .destructive) { set(i, nil); choosing = nil } }
+        }
+    }
+}
+
+/// The answer shown with its artwork and era.
+private struct Reveal: View {
+    let song: Int
+    var side: CGFloat = 220
+    @EnvironmentObject private var store: TVStore
+    var body: some View {
+        HStack(spacing: 28) {
+            Artwork(song: song, side: side).shadow(color: JT.lavender.opacity(0.45), radius: 24)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(store.catalog[song].name).font(JT.marker(side > 180 ? 50 : 38)).foregroundColor(JT.lavender).lineLimit(2)
+                Text(Engine.eraName(store.catalog[song])).font(JT.body(26)).foregroundColor(JT.muted)
+            }
         }
     }
 }

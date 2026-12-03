@@ -236,7 +236,7 @@ private struct QueuePanel: View {
 
     private func row(_ i: Int, _ sub: String) -> some View {
         HStack(spacing: 12) {
-            Image(eraSticker(store.catalog[i].era, fallback: i)).resizable().scaledToFit().frame(width: 38, height: 38)
+            Artwork(song: i, side: 48, radius: 9)
             VStack(alignment: .leading, spacing: 0) {
                 Text(store.catalog[i].name).font(JT.body(21, .semibold)).foregroundColor(.white).lineLimit(1)
                 Text(sub).font(JT.body(16)).foregroundColor(JT.muted).lineLimit(1)

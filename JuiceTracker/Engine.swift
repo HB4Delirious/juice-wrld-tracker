@@ -1808,3 +1808,15 @@ extension Engine {
         }
     }
 }
+
+extension Engine {
+    /// A song's picture from the site's image_url: "/assets/…" is on the site itself; any other path ("Compilation/4.
+    /// Cover Art/…") is a file served through the download link (as a plain relative URL it was a 404).
+    static func imageURL(_ path: String) -> URL? {
+        let p = path.trimmingCharacters(in: .whitespacesAndNewlines)
+        if p.isEmpty { return nil }
+        if p.hasPrefix("http://") || p.hasPrefix("https://") { return URL(string: p) }
+        if p.hasPrefix("/") { return URL(string: "https://juicewrldapi.com" + p) }
+        return URL(string: "https://juicewrldapi.com/juicewrld/files/download/?path=" + encodeURIComponent(p))
+    }
+}

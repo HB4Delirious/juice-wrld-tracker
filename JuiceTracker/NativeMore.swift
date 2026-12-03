@@ -44,7 +44,7 @@ struct SongExtras {
         var x = SongExtras()
         x.lyrics = (json["lyrics"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         x.synced = Engine.parseLrc(json["synced_lyrics"] as? String ?? "")
-        if let path = json["image_url"] as? String, !path.isEmpty { x.image = URL(string: path, relativeTo: URL(string: "https://juicewrldapi.com"))?.absoluteURL }
+        x.image = Engine.imageURL(json["image_url"] as? String ?? "")
         x.instrumentals = [json["instrumentals"] as? String ?? "", json["instrumental_names"] as? String ?? ""]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty && $0 != "N/A" }.joined(separator: "\n")
         x.snippets = (json["snippets"] as? [Any] ?? []).map { "\($0)" }

@@ -155,16 +155,17 @@ struct TimelineScreen: View {
                         let mine = songs.filter(owned.contains)
                         Button { TVPlayer.shared.play(mine) } label: {
                             VStack(alignment: .leading, spacing: 10) {
+                                Artwork(song: mine.first ?? songs[0], side: 288, radius: 18)
                                 Text(monthLabel(m)).font(JT.marker(36)).foregroundColor(JT.mist)
                                 Text("\(mine.count) of \(songs.count) songs").font(JT.body(20)).foregroundColor(JT.muted)
-                                ForEach(songs.prefix(9), id: \.self) { i in
+                                ForEach(songs.prefix(5), id: \.self) { i in
                                     Text(store.catalog[i].name).font(JT.body(22, owned.contains(i) ? .semibold : .regular))
                                         .foregroundColor(owned.contains(i) ? JT.have : JT.muted.opacity(0.7)).lineLimit(1)
                                 }
-                                if songs.count > 9 { Text("and \(songs.count - 9) more").font(JT.body(20)).foregroundColor(.secondary) }
+                                if songs.count > 5 { Text("and \(songs.count - 5) more").font(JT.body(20)).foregroundColor(.secondary) }
                                 Spacer(minLength: 0)
                             }
-                            .padding(26).frame(width: 340, height: 560, alignment: .topLeading)
+                            .padding(26).frame(width: 340, height: 640, alignment: .topLeading)
                         }
                         .buttonStyle(.card)
                     }
