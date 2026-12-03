@@ -25,6 +25,7 @@ struct TriviaScreen: View {
     @State private var score = 0
     @State private var picked: String?
 
+    private let typeSticker = ["mixed": "jt-sparkles", "era": "jt-era-globe", "producer": "jt-era-vinyl", "year": "jt-era-race", "release": "jt-check", "listen": "jt-era-mic"]
     private let types = [("mixed", "Mixed"), ("era", "Eras"), ("producer", "Producers"), ("year", "Years"), ("release", "Released?"), ("listen", "Name that song")]
 
     var body: some View {
@@ -45,18 +46,18 @@ struct TriviaScreen: View {
     }
 
     private var setup: some View {
-        VStack(alignment: .leading, spacing: 30) {
-            Text("Ten questions about the songs.").font(JT.body(30)).foregroundColor(JT.muted)
-            HStack(spacing: 20) {
-                ForEach(types, id: \.0) { t in
-                    Button(t.1) { type = t.0 }.tint(type == t.0 ? JT.lavender : nil)
-                }
+        VStack(alignment: .leading, spacing: 34) {
+            Text("Ten questions about the songs. Pick what they're about.").font(JT.body(28)).foregroundColor(JT.muted)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 36), count: 6), spacing: 36) {
+                ForEach(types, id: \.0) { t in ChoiceCard(image: typeSticker[t.0] ?? "jt-sparkles", title: t.1, picked: type == t.0) { type = t.0 } }
             }
-            HStack(spacing: 20) {
-                Button("Every song") { pool = "all" }.tint(pool == "all" ? JT.lavender : nil)
-                Button("Songs I have") { pool = "library" }.tint(pool == "library" ? JT.lavender : nil)
+            HStack(alignment: .center, spacing: 36) {
+                ChoiceCard(image: "jt-planet", title: "Every song", picked: pool == "all") { pool = "all" }.frame(width: 300)
+                ChoiceCard(image: "jt-heart", title: "Songs I have", picked: pool == "library") { pool = "library" }.frame(width: 300)
+                Spacer()
+                Button { start() } label: { Label("Start", systemImage: "play.fill").font(JT.body(36, .bold)).padding(.horizontal, 40).padding(.vertical, 10) }
+                    .buttonStyle(.borderedProminent).tint(JT.lavender)
             }
-            Button("Start") { start() }.font(JT.body(34, .bold))
             if type == "listen" && store.trackFor.count < 4 { Text("Name that song needs at least 4 of your songs on Plex.").font(JT.body(24)).foregroundColor(JT.missing) }
         }
     }
@@ -109,9 +110,9 @@ struct HeardleScreen: View {
         let pool = store.heardlePool
         Screen(title: "Heardle") {
             if pool.isEmpty {
-                Text("Heardle plays clips of your own songs: sign in to Plex in Settings.").font(JT.body(28)).foregroundColor(JT.muted)
+                EmptyState(image: "jt-era-mic", text: "Heardle plays clips of your own songs. Sign in to Plex in Settings.")
             } else {
-                game(pool[(Engine.localDay(Date()) * 7919) % pool.count])
+                game(pool[(Engine.localDay(Date()) * 7919) % pool.count]).glassPanel().frame(maxWidth: 1500, alignment: .leading)
             }
         }
         .onDisappear { TVPlayer.shared.stopClip() }
@@ -169,7 +170,7 @@ struct WordleScreen: View {
     var body: some View {
         let pool = store.wordlePool
         Screen(title: "Wordle") {
-            if pool.isEmpty { Text("The catalog is still loading.").font(JT.body(28)).foregroundColor(JT.muted) }
+            if pool.isEmpty { EmptyState(image: "jt-sparkles", text: "The catalog is still loading.") }
             else { let a = pool[(Engine.localDay(Date()) * 7919) % pool.count]; game(a.word, song: a.song) }
         }
     }
@@ -287,6 +288,7 @@ struct TierListScreen: View {
                     }
                     .padding(24)
                 }
+                .glassPanel()
             }
         }
         .confirmationDialog(choosing.map { store.catalog[$0].name } ?? "", isPresented: Binding(get: { choosing != nil }, set: { if !$0 { choosing = nil } })) {

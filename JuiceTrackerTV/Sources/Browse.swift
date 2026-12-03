@@ -19,6 +19,7 @@ struct StatsScreen: View {
                         stat("\(plays)", "plays on Plex")
                         stat(String(format: "%.0f", hours), "hours listened")
                     }
+                    .glassPanel(24)
                     Text("Most played").font(JT.marker(40)).foregroundColor(JT.mist)
                     if top.isEmpty { Text("Play some songs and your favorites show up here.").font(JT.body(26)).foregroundColor(JT.muted) }
                     ScrollView {
@@ -38,6 +39,7 @@ struct StatsScreen: View {
                         .padding(20)
                     }
                 }
+                .glassPanel()
             }
         }
     }

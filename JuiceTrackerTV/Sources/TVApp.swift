@@ -70,7 +70,7 @@ struct SettingsScreen: View {
         Screen(title: "Settings") {
             VStack(alignment: .leading, spacing: 26) {
                 if signedIn {
-                    Text("Playing from Plex: \(Plex.serverName)").font(JT.body(32, .semibold)).foregroundColor(JT.mist)
+                    Label("Playing from Plex: \(Plex.serverName)", systemImage: "checkmark.circle.fill").font(JT.body(34, .bold)).foregroundColor(JT.have)
                     Text("\(store.trackFor.count) of \(store.catalog.count) catalog songs found in your library.").font(JT.body(26)).foregroundColor(JT.muted)
                     HStack(spacing: 30) {
                         Button("Read the library again") { Task { await store.loadLibrary() } }
@@ -83,11 +83,19 @@ struct SettingsScreen: View {
                     Text(code).font(.system(size: 90, weight: .heavy, design: .monospaced)).foregroundColor(JT.mist).kerning(14)
                     Button("Cancel") { linking?.cancel(); code = "" }
                 } else {
-                    Text("Juice Tracker plays your songs from your Plex server.").font(JT.body(30)).foregroundColor(JT.muted)
-                    Button("Sign in to Plex") { link() }
+                    HStack(spacing: 30) {
+                        Image("jt-logo").resizable().scaledToFit().frame(height: 110)
+                        Text("Juice Tracker plays your songs from your Plex server. Sign in once and your library, playlists and play counts show up.")
+                            .font(JT.body(30)).foregroundColor(JT.mist)
+                    }
+                    Button { link() } label: { Label("Sign in to Plex", systemImage: "person.crop.circle.badge.checkmark").font(JT.body(30, .bold)) }
+                        .buttonStyle(.borderedProminent).tint(JT.lavender)
                 }
                 if !error.isEmpty { Text(error).font(JT.body(26)).foregroundColor(JT.missing) }
             }
+            .frame(maxWidth: 1200, alignment: .leading)
+            .glassPanel()
+            Text("Juice Tracker for Apple TV · songs from your Plex server, details from juicewrldapi.com").font(JT.body(20)).foregroundColor(JT.muted.opacity(0.7))
         }
     }
 

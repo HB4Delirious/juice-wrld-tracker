@@ -12,6 +12,8 @@ import SwiftUI
     @Published private(set) var playing = false
     @Published var time: Double = 0
     @Published private(set) var length: Double = 0
+    @Published private(set) var cover: UIImage?
+    @Published private(set) var palette = CoverPalette.fallback
 
     private let player = AVPlayer()
     private let clipPlayer = AVPlayer()
@@ -19,6 +21,7 @@ import SwiftUI
     private var endObserver: NSObjectProtocol?
 
     var current: Int? { queue.indices.contains(index) ? queue[index] : nil }
+    var upNext: [Int] { Array(queue.dropFirst(index + 1)) }
 
     private init() {
         try? AVAudioSession.sharedInstance().setCategory(.playback)
@@ -61,15 +64,16 @@ import SwiftUI
     func seek(by seconds: Double) { player.seek(to: CMTime(seconds: max(0, time + seconds), preferredTimescale: 600)) }
 
     private func load() {
-        guard let i = current, let t = TVStore.shared.trackFor[i], let url = Plex.streamURL(t) else { return }
+        guard let i = current, let t = TVStore.shared.trackFor[i] else { return }
         stopClip()
-        player.replaceCurrentItem(with: AVPlayerItem(url: url))
-        length = t.seconds; time = 0
-        player.play(); playing = true
+        length = t.seconds; time = 0; cover = nil
+        if let url = Plex.streamURL(t) { player.replaceCurrentItem(with: AVPlayerItem(url: url)); player.play(); playing = true }
         updateNowPlaying()
         Task {
             let art = await TVStore.shared.details(i).image ?? Plex.artURL(t)
-            guard current == i, let art, let (data, _) = try? await URLSession.shared.data(from: art), let image = UIImage(data: data) else { return }
+            guard current == i, let art, let (data, _) = try? await URLSession.shared.data(from: art), let image = UIImage(data: data), current == i else { return }
+            cover = image
+            withAnimation(.easeInOut(duration: 1.2)) { palette = CoverPalette(image: image) }
             var info = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
             info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
             MPNowPlayingInfoCenter.default().nowPlayingInfo = info

@@ -51,6 +51,17 @@ import SwiftUI
                 if catalog.isEmpty { status = "Couldn't load the catalog: \(error.localizedDescription)"; return }
             }
         }
+        #if DEBUG
+        // Simulator screenshots without Plex: launch with -demo for a pretend library of every 4th song (no audio).
+        if ProcessInfo.processInfo.arguments.contains("-demo") {
+            trackFor = Dictionary(uniqueKeysWithValues: stride(from: 0, to: catalog.count, by: 4).map { i in
+                (i, Plex.Track(key: "\(i)", title: catalog[i].name, artist: "Juice WRLD", file: "", part: "", thumb: "", plays: i % 7 * 3, lastPlayed: 0, seconds: 180))
+            })
+            playCount = trackFor.mapValues(\.plays); status = ""
+            TVPlayer.shared.play(Array(ownedSorted.dropFirst(40)))
+            return
+        }
+        #endif
         await loadLibrary()
     }
 
