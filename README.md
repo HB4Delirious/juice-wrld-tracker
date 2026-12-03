@@ -8,6 +8,8 @@ Juice WRLD collection tracker: compares the juicewrldapi.com catalog against you
   fonts and hand-drawn outlines. `JuiceTracker.Core` is the engine in C#, checked against the same frozen answers as
   the Swift engine; `JuiceTracker.App` is the app. Each release has `JuiceTracker.exe`, one self-contained file
   (no install, no .NET needed).
+- `JuiceTrackerTV/` — the Apple TV app (tvOS 18+), SwiftUI, playing your songs from Plex. It compiles the same
+  `Engine.swift` as the Mac app.
 
 ## Build
 
@@ -36,6 +38,18 @@ CI (`.github/workflows/build.yml`) builds the DMG on every push and PR; pushing 
 A song's **Download** button saves the file from juicewrldapi.com straight into the folder your era's songs live in, adds it to your library and tags it.
 
 The sidebar's **Ambient music** toggle plays your matched songs, shuffled, at very low volume. It's on by default and remembers when you turn it off.
+
+## Apple TV app
+
+Player, Playlists, Stats, Badges, Timeline, Trivia, Heardle, Wordle and a Tier list. The TV can't see your music
+folder, so songs stream from your Plex server: Settings shows a code to enter at plex.tv/link, then the app finds your
+server, matches its Juice WRLD tracks to the catalog and reads your playlists and play counts. Lyrics and covers come
+from juicewrldapi.com. File tools (Tag fixer, Duplicates, File health, Organize, Export) are Mac and Windows only.
+
+Open `JuiceTrackerTV/JuiceTrackerTV.xcodeproj` and Run on an Apple TV simulator, or on your Apple TV (same Wi-Fi,
+paired in Xcode > Devices; sign with your Apple ID: a free account's install lasts 7 days, a paid one a year or
+TestFlight). The project is generated from `JuiceTrackerTV/project.yml` with `cd JuiceTrackerTV && xcodegen`; the
+result is committed, so building doesn't need XcodeGen. CI builds it on every push.
 
 ## Windows app
 
