@@ -67,7 +67,12 @@ import SwiftUI
         guard let i = current, let t = TVStore.shared.trackFor[i] else { return }
         stopClip()
         length = t.seconds; time = 0; cover = nil
-        if let url = Plex.streamURL(t) { player.replaceCurrentItem(with: AVPlayerItem(url: url)); player.play(); playing = true }
+        if let url = Plex.streamURL(t) ?? demoURL(i) {
+            let item = AVPlayerItem(url: url)
+            player.replaceCurrentItem(with: item); player.play(); playing = true
+            // the meter listens to the song, so the player's visuals move with it
+            Task { if let mix = await LevelMeter.shared.mix(for: item.asset), player.currentItem === item { item.audioMix = mix } }
+        }
         updateNowPlaying()
         Task {
             guard let art = TVStore.shared.art(i), let image = await ArtCache.image(art, side: 600), current == i else { return }
@@ -77,6 +82,14 @@ import SwiftUI
             info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
             MPNowPlayingInfoCenter.default().nowPlayingInfo = info
         }
+    }
+
+    /// Debug builds launched with -demo (no Plex in the simulator) play the site's file of the song instead.
+    private func demoURL(_ i: Int) -> URL? {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-demo") { return URL(string: Engine.fileUrl(TVStore.shared.catalog[i])) }
+        #endif
+        return nil
     }
 
     private func updateNowPlaying() {
