@@ -15,7 +15,7 @@ import SwiftUI
 
     private let player = AVPlayer()
     private let clipPlayer = AVPlayer()
-    private var clipStop: Task<Void, Never>?
+    private var clipEnd: Any?
     private var endObserver: NSObjectProtocol?
 
     var current: Int? { queue.indices.contains(index) ? queue[index] : nil }
@@ -95,15 +95,18 @@ import SwiftUI
     func clip(_ song: Int, from: Double, seconds: Double) {
         guard let t = TVStore.shared.trackFor[song], let url = Plex.streamURL(t) else { return }
         if playing { pause() }
-        clipStop?.cancel()
+        stopClip()
         clipPlayer.replaceCurrentItem(with: AVPlayerItem(url: url))
-        clipPlayer.seek(to: CMTime(seconds: from, preferredTimescale: 600)) { [weak self] _ in
-            Task { @MainActor in
-                guard let self else { return }
-                self.clipPlayer.play()
-                self.clipStop = Task { try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9)); if !Task.isCancelled { self.clipPlayer.pause() } }
-            }
+        let end = CMTime(seconds: from + seconds, preferredTimescale: 600)
+        clipEnd = clipPlayer.addBoundaryTimeObserver(forTimes: [NSValue(time: end)], queue: .main) { [weak self] in
+            MainActor.assumeIsolated { self?.clipPlayer.pause() }
+        }
+        clipPlayer.seek(to: CMTime(seconds: from, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+            Task { @MainActor in self?.clipPlayer.play() }
         }
     }
-    func stopClip() { clipStop?.cancel(); clipPlayer.pause() }
+    func stopClip() {
+        clipPlayer.pause()
+        if let clipEnd { clipPlayer.removeTimeObserver(clipEnd); self.clipEnd = nil }
+    }
 }

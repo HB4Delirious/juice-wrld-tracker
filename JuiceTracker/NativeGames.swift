@@ -137,7 +137,7 @@ struct WordleScreen: View {
                 if n < 0 { Color.clear.frame(width: 14, height: 46) } else {
                     let letter = n < chars.count ? String(chars[n]) : ""
                     Text(letter).font(JT.body(22, .heavy)).foregroundColor(.white).frame(width: 46, height: 46)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(scored ? [tileGrey, tileYellow, tileGreen][score[n]] : Color.white.opacity(0.05)))
+                        .background(RoundedRectangle(cornerRadius: 8).fill(n < score.count ? [tileGrey, tileYellow, tileGreen][score[n]] : Color.white.opacity(0.05)))
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(scored ? 0 : letter.isEmpty ? 0.15 : 0.5)))
                 }
             }

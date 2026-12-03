@@ -74,7 +74,7 @@ struct SettingsScreen: View {
                     Text("\(store.trackFor.count) of \(store.catalog.count) catalog songs found in your library.").font(JT.body(26)).foregroundColor(JT.muted)
                     HStack(spacing: 30) {
                         Button("Read the library again") { Task { await store.loadLibrary() } }
-                        Button("Sign out of Plex") { Plex.signOut(); signedIn = false; store.trackFor = [:]; store.songOf = [:]; store.playlists = [] }
+                        Button("Sign out of Plex") { Plex.signOut(); signedIn = false; store.trackFor = [:]; store.songOf = [:]; store.playCount = [:]; store.playlists = [] }
                     }
                 } else if !code.isEmpty {
                     Text("On your phone or computer, go to").font(JT.body(30)).foregroundColor(JT.muted)

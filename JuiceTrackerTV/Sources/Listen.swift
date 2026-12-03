@@ -26,13 +26,12 @@ struct SongRow: View {
 
 struct PlayerScreen: View {
     @EnvironmentObject private var store: TVStore
-    @ObservedObject private var player = TVPlayer.shared
-    @State private var details: TVStore.Details?
+    private let player = TVPlayer.shared
 
     var body: some View {
         Screen(title: "Player") {
             HStack(alignment: .top, spacing: 70) {
-                nowPlaying.frame(width: 720)
+                NowPlaying().frame(width: 720)
                 VStack(alignment: .leading, spacing: 20) {
                     HStack(spacing: 30) {
                         Button { player.play(store.ownedSorted.shuffled()) } label: { Label("Shuffle all", systemImage: "shuffle") }
@@ -49,10 +48,20 @@ struct PlayerScreen: View {
                 }
             }
         }
-        .task(id: player.current) { details = nil; if let i = player.current { details = await store.details(i) } }
+    }
+}
+
+/// The song playing, its controls and lyrics: the only part redrawn as the song plays.
+private struct NowPlaying: View {
+    @EnvironmentObject private var store: TVStore
+    @ObservedObject private var player = TVPlayer.shared
+    @State private var details: TVStore.Details?
+
+    var body: some View {
+        content.task(id: player.current) { details = nil; if let i = player.current { details = await store.details(i) } }
     }
 
-    @ViewBuilder private var nowPlaying: some View {
+    @ViewBuilder private var content: some View {
         if let i = player.current {
             let s = store.catalog[i]
             VStack(alignment: .leading, spacing: 22) {

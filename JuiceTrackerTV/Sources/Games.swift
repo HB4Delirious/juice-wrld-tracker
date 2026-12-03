@@ -5,13 +5,14 @@ import SwiftUI
 
 private let tileGreen = Color(red: 0.36, green: 0.72, blue: 0.36), tileYellow = Color(red: 0.86, green: 0.70, blue: 0.20), tileGrey = Color.white.opacity(0.14)
 
-/// "d<day>|a,b,c" → today's list, or empty when it was saved another day.
-private func savedToday(_ saved: String) -> [String] {
+/// "d<day>:<answer>|a,b,c" → today's guesses. Keyed by the answer too: new songs in the catalog or library can move
+/// today's answer, and old guesses must never be scored against another title (a different length crashed Wordle).
+private func savedToday(_ saved: String, answer: String) -> [String] {
     let parts = saved.split(separator: "|", omittingEmptySubsequences: false)
-    guard parts.count == 2, parts[0] == "d\(Engine.localDay(Date()))" else { return [] }
+    guard parts.count == 2, parts[0] == "d\(Engine.localDay(Date())):\(answer)" else { return [] }
     return parts[1].split(separator: ",").map(String.init)
 }
-private func saveToday(_ list: [String]) -> String { "d\(Engine.localDay(Date()))|" + list.joined(separator: ",") }
+private func saveToday(_ list: [String], answer: String) -> String { "d\(Engine.localDay(Date())):\(answer)|" + list.joined(separator: ",") }
 
 // MARK: - Trivia
 
@@ -104,15 +105,8 @@ struct HeardleScreen: View {
     @State private var query = ""
     static let steps: [Double] = [1, 2, 4, 7, 11, 16]
 
-    /// Songs you have on Plex, one per title, in a fixed order.
-    private var pool: [Int] {
-        var seen = Set<String>()
-        return store.ownedSorted.filter { seen.insert(Engine.normalize(store.catalog[$0].name)).inserted }
-            .sorted { Engine.normalize(store.catalog[$0].name) < Engine.normalize(store.catalog[$1].name) }
-    }
-
     var body: some View {
-        let pool = self.pool
+        let pool = store.heardlePool
         Screen(title: "Heardle") {
             if pool.isEmpty {
                 Text("Heardle plays clips of your own songs: sign in to Plex in Settings.").font(JT.body(28)).foregroundColor(JT.muted)
@@ -126,7 +120,7 @@ struct HeardleScreen: View {
     private func name(_ id: String) -> String? { store.catalog.first { $0.id == id }?.name }
 
     @ViewBuilder private func game(_ answer: Int) -> some View {
-        let list = savedToday(saved), target = Engine.normalize(store.catalog[answer].name)
+        let round = store.catalog[answer].id, list = savedToday(saved, answer: round), target = Engine.normalize(store.catalog[answer].name)
         let won = list.last.flatMap(name).map { Engine.normalize($0) == target } ?? false
         let done = won || list.count >= 6
         let seconds = done ? 16 : Self.steps[min(list.count, 5)]
@@ -148,14 +142,14 @@ struct HeardleScreen: View {
             } else {
                 HStack(spacing: 30) {
                     TextField("Search a title", text: $query).frame(width: 700)
-                    Button("Skip (+\(Int(Self.steps[min(list.count + 1, 5)] - Self.steps[min(list.count, 5)]))s)") { saved = saveToday(list + ["-"]) }
+                    Button("Skip (+\(Int(Self.steps[min(list.count + 1, 5)] - Self.steps[min(list.count, 5)]))s)") { saved = saveToday(list + ["-"], answer: round) }
                 }
                 let key = Engine.normalize(query)
                 if !key.isEmpty {
-                    let hits = pool.filter { Engine.normalize(store.catalog[$0].name).contains(key) }.prefix(6)
+                    let hits = store.heardlePool.filter { Engine.normalize(store.catalog[$0].name).contains(key) }.prefix(6)
                     HStack(spacing: 20) {
                         ForEach(Array(hits), id: \.self) { i in
-                            Button(store.catalog[i].name) { saved = saveToday(list + [store.catalog[i].id]); query = "" }
+                            Button(store.catalog[i].name) { saved = saveToday(list + [store.catalog[i].id], answer: round); query = "" }
                         }
                     }
                 }
@@ -172,15 +166,8 @@ struct WordleScreen: View {
     @State private var typed = ""
     @State private var note = ""
 
-    /// Every title that makes a puzzle, one song per title, in a fixed order.
-    private var pool: [(word: String, song: Int)] {
-        var seen = Set<String>(), out: [(String, Int)] = []
-        for (i, s) in store.catalog.enumerated() { if let w = Engine.wordleWord(s.name), seen.insert(w).inserted { out.append((w, i)) } }
-        return out.sorted { $0.0 < $1.0 }
-    }
-
     var body: some View {
-        let pool = self.pool
+        let pool = store.wordlePool
         Screen(title: "Wordle") {
             if pool.isEmpty { Text("The catalog is still loading.").font(JT.body(28)).foregroundColor(JT.muted) }
             else { let a = pool[(Engine.localDay(Date()) * 7919) % pool.count]; game(a.word, song: a.song) }
@@ -188,10 +175,10 @@ struct WordleScreen: View {
     }
 
     @ViewBuilder private func game(_ answer: String, song: Int) -> some View {
-        let letters = answer.filter { $0 != " " }, list = savedToday(saved)
+        let letters = answer.filter { $0 != " " }, list = savedToday(saved, answer: answer)
         let won = list.last == letters, done = won || list.count >= 6
-        HStack(alignment: .top, spacing: 70) {
-            VStack(alignment: .leading, spacing: 10) {
+        HStack(alignment: .top, spacing: 40) {
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(0..<6, id: \.self) { r in row(answer, r < list.count ? list[r] : (r == list.count && !done ? typed : ""), scored: r < list.count) }
             }
             VStack(alignment: .leading, spacing: 20) {
@@ -213,12 +200,12 @@ struct WordleScreen: View {
         let score = scored ? Engine.wordleScore(text, answer) : [], chars = Array(text)
         var next = 0
         let cells: [Int] = answer.map { c in if c == " " { return -1 }; defer { next += 1 }; return next }
-        return HStack(spacing: 8) {
+        return HStack(spacing: 6) {
             ForEach(Array(cells.enumerated()), id: \.offset) { _, n in
-                if n < 0 { Color.clear.frame(width: 24, height: 70) } else {
+                if n < 0 { Color.clear.frame(width: 18, height: 54) } else {
                     let letter = n < chars.count ? String(chars[n]) : ""
-                    Text(letter).font(JT.body(36, .heavy)).foregroundColor(.white).frame(width: 70, height: 70)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(scored ? [tileGrey, tileYellow, tileGreen][score[n]] : Color.white.opacity(0.05)))
+                    Text(letter).font(JT.body(28, .heavy)).foregroundColor(.white).frame(width: 54, height: 54)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(n < score.count ? [tileGrey, tileYellow, tileGreen][score[n]] : Color.white.opacity(0.05)))
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(scored ? 0 : letter.isEmpty ? 0.15 : 0.5), lineWidth: 2))
                 }
             }
@@ -242,7 +229,7 @@ struct WordleScreen: View {
                 Button { if !typed.isEmpty { typed.removeLast() } } label: { Label("Delete", systemImage: "delete.left") }
                 Button("Guess") {
                     guard typed.count == length else { note = "The title has \(length) letters."; return }
-                    note = ""; saved = saveToday(list + [typed]); typed = ""
+                    note = ""; saved = saveToday(list + [typed], answer: answer); typed = ""
                 }
             }
         }

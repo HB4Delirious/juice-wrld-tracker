@@ -170,7 +170,7 @@ public sealed class WordlePage : ToolPage
         {
             if (c == ' ') { row.Children.Add(new Border { Width = 14 }); continue; }
             var letter = n < text.Length ? text[n].ToString() : "";
-            var fill = scored ? (score[n] switch { 2 => Games.Green, 1 => Games.Yellow, _ => Games.Grey }) : Color.FromArgb(13, 255, 255, 255);
+            var fill = scored && n < score.Length ? (score[n] switch { 2 => Games.Green, 1 => Games.Yellow, _ => Games.Grey }) : Color.FromArgb(13, 255, 255, 255);
             row.Children.Add(new Border
             {
                 Width = 46, Height = 46, Margin = new Thickness(0, 0, 5, 0), CornerRadius = new CornerRadius(8), Background = JT.Brush(fill),

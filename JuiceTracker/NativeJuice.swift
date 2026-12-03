@@ -6,20 +6,6 @@ import SwiftUI
 
 // MARK: - Era stickers
 
-/// The sticker that fits an era: a race car for DRFL, a halo for LND, a demon for FD, balloons for the party eras,
-/// 999 flash for the 999 eras, and so on. Other eras get one of the tattoo-flash doodles.
-func eraSticker(_ name: String, fallback n: Int) -> String {
-    let k = name.lowercased()
-    let rules: [(String, [String])] = [
-        ("jt-era-race", ["drfl", "death race"]), ("jt-era-halo", ["lnd", "legends"]), ("jt-era-demon", ["fd", "fighting demons"]),
-        ("jt-era-party", ["tpne", "tpp", "party"]), ("jt-era-999", ["999"]), ("jt-sticker2", ["gb&gr", "goodbye"]),
-        ("jt-era-globe", ["wod", "wrld on drugs"]), ("jt-era-vinyl", ["vinyl"]), ("jt-era-mic", ["soundcloud", "smule", "youtube", "session"]),
-    ]
-    for (image, keys) in rules where keys.contains(where: { key in
-        key.count <= 4 ? k.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "&" }).contains { $0 == key } || k.hasPrefix(key + " ") || k == key : k.contains(key)
-    }) { return image }
-    return "jt-sticker\(n % 6 + 1)"
-}
 
 // MARK: - Era themes
 

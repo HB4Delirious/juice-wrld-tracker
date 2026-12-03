@@ -1772,3 +1772,39 @@ extension Engine {
         return out
     }
 }
+
+// MARK: - Shared by the Mac and Apple TV apps
+
+/// The sticker that fits an era: a race car for DRFL, a halo for LND, a demon for FD, balloons for the party eras,
+/// 999 flash for the 999 eras, and so on. Other eras get one of the tattoo-flash doodles.
+func eraSticker(_ name: String, fallback n: Int) -> String {
+    let k = name.lowercased()
+    let rules: [(String, [String])] = [
+        ("jt-era-race", ["drfl", "death race"]), ("jt-era-halo", ["lnd", "legends"]), ("jt-era-demon", ["fd", "fighting demons"]),
+        ("jt-era-party", ["tpne", "tpp", "party"]), ("jt-era-999", ["999"]), ("jt-sticker2", ["gb&gr", "goodbye"]),
+        ("jt-era-globe", ["wod", "wrld on drugs"]), ("jt-era-vinyl", ["vinyl"]), ("jt-era-mic", ["soundcloud", "smule", "youtube", "session"]),
+    ]
+    for (image, keys) in rules where keys.contains(where: { key in
+        key.count <= 4 ? k.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "&" }).contains { $0 == key } || k.hasPrefix(key + " ") || k == key : k.contains(key)
+    }) { return image }
+    return "jt-sticker\(n % 6 + 1)"
+}
+
+extension Engine {
+    /// Music on a media server (Plex) matched to the catalog: only Juice WRLD tracks (by file path or artist tag), the
+    /// file name standing in for a missing title. Each song gets its tracks' keys, most played first, and their plays added up.
+    static func matchServer(catalog: [EngineSong], tracks: [(key: String, title: String, artist: String, file: String, plays: Int)]) -> [Int: (keys: [String], plays: Int)] {
+        var files: [LibraryFile] = [], plays: [String: Int] = [:]
+        for t in tracks {
+            let tags: Tags = ["title": t.title, "artist": t.artist]
+            guard countsAsJuice(path: t.file, tags: tags) else { continue }
+            let title = t.title.isEmpty ? titleFromFilename(t.file) : t.title
+            plays[t.key] = t.plays
+            files.append(LibraryFile(path: t.key, ext: extOf(t.file), tags: tags, title: title, key: normalize(title), stem: stemOf(t.file),
+                                     fromTags: !t.title.isEmpty, size: 0))
+        }
+        return match(catalog: catalog, files: files, overrides: [:]).owned.mapValues { keys in
+            (keys.sorted { plays[$0, default: 0] > plays[$1, default: 0] }, keys.reduce(0) { $0 + plays[$1, default: 0] })
+        }
+    }
+}

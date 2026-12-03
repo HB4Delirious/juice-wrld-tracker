@@ -5,16 +5,30 @@ import SwiftUI
 @MainActor final class TVStore: ObservableObject {
     static let shared = TVStore()
 
-    @Published var catalog: [EngineSong] = []
+    @Published var catalog: [EngineSong] = [] { didSet { derive() } }
     @Published var eras: [String: EraInfo] = [:]
-    @Published var trackFor: [Int: Plex.Track] = [:]   // song index → the Plex track that plays it
+    @Published var trackFor: [Int: Plex.Track] = [:] { didSet { derive() } }  // song index → the Plex track that plays it
     @Published var songOf: [String: Int] = [:]         // Plex track key → song index
+    @Published var playCount: [Int: Int] = [:]         // song index → plays of all its tracks
+    // Worked out once when the catalog or library changes, not on every screen update.
+    @Published private(set) var ownedSorted: [Int] = []
+    @Published private(set) var heardlePool: [Int] = []                       // your songs, one per title
+    @Published private(set) var wordlePool: [(word: String, song: Int)] = []  // titles that make a puzzle
     @Published var playlists: [(title: String, songs: [Int])] = []
     @Published var status = ""
     @Published var busy = false
 
     var owned: Set<Int> { Set(trackFor.keys) }
-    var ownedSorted: [Int] { trackFor.keys.sorted { catalog[$0].name.localizedCompare(catalog[$1].name) == .orderedAscending } }
+
+    private func derive() {
+        let names = catalog.map { Engine.normalize($0.name) }
+        ownedSorted = trackFor.keys.filter { $0 < catalog.count }.sorted { catalog[$0].name.localizedCompare(catalog[$1].name) == .orderedAscending }
+        var seen = Set<String>()
+        heardlePool = ownedSorted.filter { seen.insert(names[$0]).inserted }.sorted { names[$0] < names[$1] }
+        var words = Set<String>(), pool: [(String, Int)] = []
+        for (i, s) in catalog.enumerated() { if let w = Engine.wordleWord(s.name), words.insert(w).inserted { pool.append((w, i)) } }
+        wordlePool = pool.sorted { $0.0 < $1.0 }
+    }
 
     private struct Cached: Codable { var songs: [EngineSong]; var eras: [String: EraInfo]; var at: Date }
     private var cacheURL: URL { FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("catalog.json") }
@@ -45,8 +59,12 @@ import SwiftUI
         status = "Reading your Plex library…"
         do {
             let tracks = try await Plex.tracks()
-            let (byKey, songOf) = Self.match(catalog, tracks)
-            trackFor = byKey; self.songOf = songOf
+            let byKey = Dictionary(tracks.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+            let found = Engine.matchServer(catalog: catalog, tracks: tracks.map { ($0.key, $0.title, $0.artist, $0.file, $0.plays) })
+            var songOf: [String: Int] = [:]
+            for (i, f) in found { for k in f.keys { songOf[k] = i } }
+            playCount = found.mapValues(\.plays); self.songOf = songOf
+            trackFor = found.compactMapValues { $0.keys.first.flatMap { byKey[$0] } }
             playlists = try await Plex.playlists().map { p in (p.title, p.keys.compactMap { songOf[$0] }) }.filter { !$0.songs.isEmpty }
             status = ""
         } catch {
@@ -54,30 +72,8 @@ import SwiftUI
         }
     }
 
-    /// Plex tracks matched to catalog songs by title and file name, keeping only Juice WRLD ones. The track played most
-    /// stands for a song that has several files.
-    nonisolated static func match(_ catalog: [EngineSong], _ tracks: [Plex.Track]) -> ([Int: Plex.Track], [String: Int]) {
-        var byKey: [String: Plex.Track] = [:], files: [LibraryFile] = []
-        for t in tracks {
-            let tags: Tags = ["title": t.title, "artist": t.artist]
-            guard Engine.countsAsJuice(path: t.file, tags: tags) else { continue }
-            let title = t.title.isEmpty ? Engine.titleFromFilename(t.file) : t.title
-            byKey[t.key] = t
-            files.append(LibraryFile(path: t.key, ext: Engine.extOf(t.file), tags: tags, title: title, key: Engine.normalize(title),
-                                     stem: Engine.stemOf(t.file), fromTags: !t.title.isEmpty, size: 0))
-        }
-        let m = Engine.match(catalog: catalog, files: files, overrides: [:])
-        var trackFor: [Int: Plex.Track] = [:], songOf: [String: Int] = [:]
-        for (i, keys) in m.owned {
-            let list = keys.compactMap { byKey[$0] }
-            if let best = list.max(by: { $0.plays < $1.plays }) { trackFor[i] = best }
-            for t in list { songOf[t.key] = i }
-        }
-        return (trackFor, songOf)
-    }
-
     /// Total plays of a song across its Plex tracks.
-    func plays(_ i: Int) -> Int { trackFor[i]?.plays ?? 0 }
+    func plays(_ i: Int) -> Int { playCount[i] ?? 0 }
 
     // MARK: Song details (lyrics, cover) from the site, kept for the session
 
@@ -86,13 +82,12 @@ import SwiftUI
     func details(_ i: Int) async -> Details {
         let id = catalog[i].id
         if let d = details[id] { return d }
-        var out = Details(lyrics: [], image: nil)
         if let url = URL(string: Engine.api + id + "/"), let (data, _) = try? await URLSession.shared.data(from: url),
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            out.lyrics = Engine.parseLrc(json["synced_lyrics"] as? String ?? "")
-            out.image = (json["image_url"] as? String).flatMap(URL.init(string:))
+            let out = Details(lyrics: Engine.parseLrc(json["synced_lyrics"] as? String ?? ""), image: (json["image_url"] as? String).flatMap(URL.init(string:)))
+            details[id] = out // only kept when it loaded, so a Wi-Fi blip doesn't hide the lyrics all session
+            return out
         }
-        details[id] = out
-        return out
+        return Details(lyrics: [], image: nil)
     }
 }

@@ -268,6 +268,12 @@ import Foundation
             let round = Engine.triviaRound(catalog: quiz, owned: [0, 1, 2, 3], type: "era", pool: "all", clip: { _ in nil })
             expect(round.count == 10 && round.allSatisfy { $0.options.contains($0.answer) && Set($0.options).count == $0.options.count && $0.answer == quiz[$0.song].era }
                    && Engine.triviaRound(catalog: quiz, owned: [0, 1, 2, 3], type: "listen", pool: "all", clip: { _ in nil }).isEmpty, "trivia: a round of 10 with the answer among distinct options; no clips, no listening round")
+            let server = Engine.matchServer(catalog: [song("a", "Lucid Dreams", "GB&GR"), song("b", "Robbery", "DRFL")], tracks: [
+                ("1", "Lucid Dreams", "Juice WRLD", "/m/Lucid Dreams.mp3", 3), ("2", "", "", "/m/Juice WRLD/02 - Lucid Dreams (v2).flac", 7),
+                ("3", "Robbery", "Someone Else", "/m/other/Robbery.mp3", 9)])
+            expect(server.count == 1 && server[0]?.keys == ["2", "1"] && server[0]?.plays == 10,
+                   "plex: Juice WRLD tracks only, a missing title read from the file name, most played first, plays added up")
+            expect(eraSticker("DRFL", fallback: 0) == "jt-era-race" && eraSticker("Something new", fallback: 7) == "jt-sticker2", "era stickers: by name, else a doodle")
             let ny = TimeZone(identifier: "America/New_York")!
             func at(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
             expect(Engine.localDay(at("2026-03-11T00:30:00Z"), ny) == Engine.localDay(at("2026-03-10T15:00:00Z"), ny)
