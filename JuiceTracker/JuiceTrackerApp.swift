@@ -51,6 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         JTFonts.register()
         _ = NowPlaying.shared // follows the player for lyrics, artwork and the visualizer
         DesktopWidgets.apply() // the widgets you had on
+        Task.detached(priority: .utility) { _ = AmbientPlayer.playLog } // the play history parsed now, off the main thread, not by the first page that asks
         Shortcuts.apply()      // your keyboard shortcuts
         // macOS would otherwise quietly quit the app once its window is closed, defeating "Keep running".
         ProcessInfo.processInfo.automaticTerminationSupportEnabled = false

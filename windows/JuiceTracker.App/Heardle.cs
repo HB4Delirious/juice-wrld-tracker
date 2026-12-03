@@ -66,7 +66,8 @@ public sealed class HeardlePage : ToolPage
         {
             if (!Me.HeardleDaily) return unlimitedGuesses;
             var parts = Me.HeardleSaved.Split('|');
-            return parts.Length == 4 && string.Join('|', parts[..3]) == Key ? [.. parts[3].Split(',', StringSplitOptions.RemoveEmptyEntries)] : [];
+            var saved = string.Join('|', parts[..Math.Min(3, parts.Length)]); // today's date: saved by v1.46, same answer
+            return parts.Length == 4 && (saved == Key || saved == $"{Today}|{Me.HeardleEra}|{Me.HeardleIntro}") ? [.. parts[3].Split(',', StringSplitOptions.RemoveEmptyEntries)] : [];
         }
         set { if (Me.HeardleDaily) { Me.HeardleSaved = $"{Key}|{string.Join(',', value)}"; Store.Shared.SavePersonal(); } else unlimitedGuesses = value; }
     }

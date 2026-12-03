@@ -217,6 +217,13 @@ public static class Updater
             {
                 try { File.Move(exe + ".old", exe, true); break; }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException && tries < 10) { await Task.Delay(500); } // held, or access denied for a moment
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    // still held: say where the app is, since an automatic update shows no error
+                    try { File.Delete(tmp); } catch (Exception) { }
+                    try { Inbox.Add("The update couldn't finish", $"Juice Tracker is saved as {exe}.old. Rename it to {Path.GetFileName(exe)} to open it again."); } catch (Exception) { }
+                    throw;
+                }
             }
             try { File.Delete(tmp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the abandoned download; the next update downloads it again
             throw new EngineError("The new version couldn't be put in place (another program had it open), so you still have this one. Try again in a minute.");
