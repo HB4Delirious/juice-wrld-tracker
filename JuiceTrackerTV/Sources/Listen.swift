@@ -15,6 +15,7 @@ struct SongRow: View {
                     Text(Engine.eraName(s)).font(JT.body(22)).foregroundColor(.secondary).lineLimit(1)
                 }
                 Spacer()
+                NowPlayingBars(song: song)
                 if store.plays(song) > 0 { Text("\(store.plays(song)) plays").font(JT.body(22)).foregroundColor(.secondary) }
             }
             .padding(.vertical, 6)
@@ -64,6 +65,55 @@ struct PlaylistsScreen: View {
                     .padding(40)
                 }
             }
+        }
+    }
+}
+
+// MARK: - Search
+
+/// Type a name to find your songs; before you type, your most played. Press a song to play from it.
+struct SearchScreen: View {
+    @EnvironmentObject private var store: TVStore
+    @State private var query = ""
+
+    var body: some View {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        let songs = q.isEmpty ? Array(store.ownedSorted.sorted { store.plays($0) > store.plays($1) }.prefix(24))
+                              : store.ownedSorted.filter { store.catalog[$0].name.localizedStandardContains(q) || Engine.eraName(store.catalog[$0]).localizedStandardContains(q) }
+        NavigationStack {
+            ZStack {
+                SkyBackground()
+                if store.trackFor.isEmpty {
+                    EmptyState(image: "jt-sticker2", text: "Sign in to Plex in Settings and your songs show up here to search.")
+                } else if songs.isEmpty {
+                    EmptyState(image: "jt-sticker3", text: "No songs match \u{201C}\(q)\u{201D}.")
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 30) {
+                            Text(q.isEmpty ? "Your most played" : "\(songs.count) song\(songs.count == 1 ? "" : "s")").font(JT.marker(40)).foregroundColor(JT.mist)
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 44), count: 6), spacing: 50) {
+                                ForEach(Array(songs.enumerated()), id: \.element) { n, i in
+                                    Button { TVPlayer.shared.play(songs, at: n) } label: {
+                                        VStack(alignment: .leading, spacing: 10) {
+                                            Artwork(song: i, side: 240, radius: 0)
+                                                .overlay(alignment: .bottomTrailing) { NowPlayingBars(song: i, color: .white).padding(14) }
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(store.catalog[i].name).font(JT.body(24, .semibold)).lineLimit(1)
+                                                Text(Engine.eraName(store.catalog[i])).font(JT.body(19)).foregroundColor(.secondary).lineLimit(1)
+                                            }
+                                            .padding(.horizontal, 14).padding(.bottom, 12)
+                                        }
+                                        .frame(width: 240)
+                                    }
+                                    .buttonStyle(.card)
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 80).padding(.top, 50).padding(.bottom, 30)
+                    }
+                }
+            }
+            .searchable(text: $query, prompt: "Song or era")
         }
     }
 }

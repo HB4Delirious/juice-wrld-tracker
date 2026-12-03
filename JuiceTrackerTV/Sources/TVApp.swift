@@ -30,6 +30,7 @@ struct RootView: View {
                 Tab("Tier list", systemImage: "list.number", value: "tiers") { TierListScreen() }
             }
             Tab("Settings", systemImage: "gear", value: "settings") { SettingsScreen() }
+            Tab("Search", systemImage: "magnifyingglass", value: "search") { SearchScreen() }
         }
         .tabViewStyle(.sidebarAdaptable)
         .background(SkyBackground())

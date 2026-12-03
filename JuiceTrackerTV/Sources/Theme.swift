@@ -19,16 +19,23 @@ enum JT {
 
 }
 
-/// Night sky behind every screen: the Mac app's gradient, a soft glow, and faint stars.
+/// Night sky behind every screen: the Mac app's gradient, aurora clouds drifting slowly across, and faint stars.
 struct SkyBackground: View {
+    @State private var drift = false
     var body: some View {
         ZStack {
             LinearGradient(colors: [JT.night, Color(red: 29 / 255, green: 11 / 255, blue: 64 / 255), Color(red: 60 / 255, green: 14 / 255, blue: 70 / 255)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [JT.lavender.opacity(0.12), .clear], center: UnitPoint(x: 0.85, y: 0.1), startRadius: 0, endRadius: 900)
+            Ellipse().fill(JT.lavender.opacity(0.16)).frame(width: 1300, height: 520).blur(radius: 140)
+                .offset(x: drift ? 520 : 260, y: drift ? -380 : -300).rotationEffect(.degrees(drift ? -8 : 6))
+            Ellipse().fill(JT.blue.opacity(0.13)).frame(width: 1100, height: 460).blur(radius: 140)
+                .offset(x: drift ? -620 : -380, y: drift ? 360 : 420).rotationEffect(.degrees(drift ? 10 : -4))
+            Ellipse().fill(JT.purple.opacity(0.18)).frame(width: 900, height: 900).blur(radius: 160)
+                .offset(x: drift ? 60 : -140, y: drift ? 80 : -40)
             Stars(count: 260, brightness: 0.6)
         }
         .ignoresSafeArea()
+        .onAppear { withAnimation(.easeInOut(duration: 24).repeatForever(autoreverses: true)) { drift = true } }
     }
 }
 
@@ -62,9 +69,12 @@ extension View {
 struct EmptyState: View {
     let image: String
     let text: String
+    @State private var bob = false // the sticker floats
     var body: some View {
         VStack(spacing: 28) {
             Image(image).resizable().scaledToFit().frame(height: 170).shadow(color: JT.lavender.opacity(0.5), radius: 30)
+                .offset(y: bob ? -14 : 8).rotationEffect(.degrees(bob ? 4 : -4))
+                .onAppear { withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { bob = true } }
             Text(text).font(JT.body(30, .medium)).foregroundColor(JT.muted).multilineTextAlignment(.center).frame(maxWidth: 900)
         }
         .frame(maxWidth: .infinity).padding(.top, 60)
@@ -95,7 +105,12 @@ struct ChoiceCard: View {
 /// A screen's title in marker lettering, as on the Mac.
 struct ScreenTitle: View {
     let text: String
-    var body: some View { Text(text).font(JT.marker(64)).foregroundColor(JT.mist) }
+    var body: some View {
+        Text(text).font(JT.marker(64))
+            .foregroundStyle(LinearGradient(colors: [JT.mist, Color(red: 1, green: 190 / 255, blue: 236 / 255), JT.lavender], startPoint: .leading, endPoint: .trailing))
+            .shadow(color: JT.lavender.opacity(0.55), radius: 18)
+            .shadow(color: .black.opacity(0.5), radius: 2, y: 3)
+    }
 }
 
 /// A card that grows and glows when the remote is on it.
@@ -170,6 +185,28 @@ struct RoundButtonStyle: ButtonStyle {
                 .shadow(color: style.tint.opacity(focused ? 0.8 : 0), radius: 16)
                 .scaleEffect(configuration.isPressed ? 0.92 : focused ? 1.15 : 1)
                 .animation(.easeOut(duration: 0.15), value: focused)
+        }
+    }
+}
+
+/// Three bars bouncing to the music beside the song that's playing (still when it's paused).
+struct NowPlayingBars: View {
+    let song: Int
+    var color: Color = JT.lavender
+    @ObservedObject private var player = TVPlayer.shared
+    var body: some View {
+        if player.current == song {
+            TimelineView(.animation(paused: !player.playing)) { ctx in
+                let m = LevelMeter.shared.peek, t = ctx.date.timeIntervalSinceReferenceDate
+                HStack(alignment: .bottom, spacing: 5) {
+                    ForEach(0..<3) { k in
+                        let wobble = 0.5 + 0.5 * sin(t * (7 + Double(k) * 3.1) + Double(k))
+                        Capsule().fill(color).frame(width: 7, height: 8 + 26 * CGFloat(player.playing ? max(0.15, Double(m) * wobble) : 0.15))
+                    }
+                }
+                .frame(height: 34, alignment: .bottom)
+                .shadow(color: color.opacity(0.8), radius: 6)
+            }
         }
     }
 }

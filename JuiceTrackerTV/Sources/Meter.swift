@@ -69,6 +69,9 @@ final class LevelMeter: @unchecked Sendable {
         lock.unlock()
     }
 
+    /// The loudness right now, without advancing the meter (for small indicators off the Player tab; its visuals call read).
+    var peek: Float { lock.lock(); defer { lock.unlock() }; return Date().timeIntervalSince(heard) < 0.25 ? rawLevel : 0 }
+
     /// The smoothed reading for this frame: quick to rise, slower to fall, and zero soon after the music stops.
     func read(at now: Date) -> Reading {
         lock.lock(); defer { lock.unlock() }

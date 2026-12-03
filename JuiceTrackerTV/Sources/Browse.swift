@@ -15,9 +15,9 @@ struct StatsScreen: View {
             HStack(alignment: .top, spacing: 70) {
                 VStack(alignment: .leading, spacing: 26) {
                     HStack(spacing: 50) {
-                        stat("\(owned.count)", "of \(store.catalog.count) songs")
-                        stat("\(plays)", "plays on Plex")
-                        stat(String(format: "%.0f", hours), "hours listened")
+                        stat(Double(owned.count), "of \(store.catalog.count) songs")
+                        stat(Double(plays), "plays on Plex")
+                        stat(hours, "hours listened")
                     }
                     .glassPanel(24)
                     Text("Most played").font(JT.marker(40)).foregroundColor(JT.mist)
@@ -44,11 +44,27 @@ struct StatsScreen: View {
         }
     }
 
-    private func stat(_ big: String, _ small: String) -> some View {
+    private func stat(_ big: Double, _ small: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(big).font(JT.marker(70)).foregroundColor(JT.lavender)
+            CountUp(target: big).font(JT.marker(70)).foregroundColor(JT.lavender).shadow(color: JT.lavender.opacity(0.6), radius: 14)
             Text(small).font(JT.body(24)).foregroundColor(JT.muted)
         }
+    }
+}
+
+/// A number that counts up from zero when it first shows.
+private struct CountUp: View {
+    let target: Double
+    @State private var shown = 0.0
+    var body: some View {
+        Counting(value: shown)
+            .onAppear { withAnimation(.easeOut(duration: 1.4)) { shown = target } }
+            .onChange(of: target) { _, t in withAnimation(.easeOut(duration: 0.6)) { shown = t } }
+    }
+    private struct Counting: View, Animatable {
+        var value: Double
+        var animatableData: Double { get { value } set { value = newValue } }
+        var body: some View { Text("\(Int(value.rounded()))").monospacedDigit() }
     }
 }
 
@@ -56,6 +72,7 @@ struct StatsScreen: View {
 private struct EraBar: View {
     let era: Engine.EraStat
     @FocusState private var focused: Bool
+    @State private var filled = false // the bar fills in when it first shows
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -66,7 +83,9 @@ private struct EraBar: View {
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.white.opacity(0.1))
-                    Capsule().fill(era.have == era.total ? JT.have : JT.lavender).frame(width: g.size.width * CGFloat(era.have) / CGFloat(max(era.total, 1)))
+                    Capsule().fill(era.have == era.total ? AnyShapeStyle(JT.have) : AnyShapeStyle(LinearGradient(colors: [JT.purple, JT.lavender], startPoint: .leading, endPoint: .trailing)))
+                        .frame(width: filled ? g.size.width * CGFloat(era.have) / CGFloat(max(era.total, 1)) : 0)
+                        .shadow(color: (era.have == era.total ? JT.have : JT.lavender).opacity(0.6), radius: 6)
                 }
             }
             .frame(height: 12)
@@ -75,6 +94,7 @@ private struct EraBar: View {
         .background(RoundedRectangle(cornerRadius: 16).fill(focused ? JT.raise : Color.clear))
         .scaleEffect(focused ? 1.03 : 1).animation(.easeOut(duration: 0.15), value: focused)
         .focusable().focused($focused)
+        .onAppear { withAnimation(.easeOut(duration: 1.1).delay(0.15)) { filled = true } }
     }
 }
 
@@ -117,6 +137,8 @@ struct BadgesScreen: View {
                             VStack(spacing: 12) {
                                 Image(b.image).resizable().scaledToFit().frame(height: 120)
                                     .saturation(b.earned ? 1 : 0).opacity(b.earned ? 1 : 0.4)
+                                    .shadow(color: b.earned ? JT.have.opacity(0.45) : .clear, radius: 18)
+                                    .overlay { if b.earned { Shine(image: b.image) } }
                                 Text(b.title).font(JT.body(24, .bold)).lineLimit(1)
                                 Text(b.detail).font(JT.body(18)).foregroundColor(.secondary).lineLimit(2).multilineTextAlignment(.center)
                                 ProgressView(value: Double(min(b.have, b.need)), total: Double(b.need)).tint(b.earned ? JT.have : JT.lavender)
@@ -130,6 +152,22 @@ struct BadgesScreen: View {
                 .padding(40)
             }
         }
+    }
+}
+
+/// A band of light sweeping across an earned badge every few seconds.
+private struct Shine: View {
+    let image: String
+    @State private var sweep = false
+    var body: some View {
+        GeometryReader { g in
+            LinearGradient(colors: [.clear, .white.opacity(0.75), .clear], startPoint: .leading, endPoint: .trailing)
+                .frame(width: g.size.width * 0.4).rotationEffect(.degrees(20))
+                .offset(x: sweep ? g.size.width * 1.3 : -g.size.width * 0.7)
+        }
+        .mask(Image(image).resizable().scaledToFit())
+        .allowsHitTesting(false)
+        .onAppear { withAnimation(.easeInOut(duration: 1.3).delay(Double.random(in: 0...2)).repeatForever(autoreverses: false).delay(2.5)) { sweep = true } }
     }
 }
 

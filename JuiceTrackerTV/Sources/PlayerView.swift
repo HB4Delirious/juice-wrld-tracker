@@ -9,7 +9,6 @@ struct PlayerScreen: View {
     @EnvironmentObject private var store: TVStore
     @ObservedObject private var player = TVPlayer.shared
     @State private var browsing = false
-    @State private var search = ""
     @AppStorage("playerPanels") private var panels = true // the queue and the song's details at the sides
     @State private var wave: (scale: CGFloat, alpha: Double) = (1, 0) // the ring that rolls out when a new song starts
 
@@ -35,12 +34,9 @@ struct PlayerScreen: View {
                         .font(JT.body(28, .semibold)).foregroundColor(JT.mist).padding(.horizontal, 30).padding(.vertical, 16)
                         .background(Capsule().fill(Color.black.opacity(0.6))).position(x: cx, y: h * 0.08)
                 }
-                // search, always up in the top right; typing opens Your songs filtered to it
-                TextField("Search songs", text: $search).font(JT.body(26)).frame(width: 560).focusSection()
-                    .position(x: w - 300, y: -30) // up in the safe area's top margin, level with the tab button
                 if browsing {
-                    SongPicker(search: search) { browsing = false; search = "" }
-                        .frame(width: 760, height: h - 150).position(x: w - 380 - 20, y: h / 2 + 50)
+                    SongPicker { browsing = false }
+                        .frame(width: 760, height: h - 60).position(x: w - 380 - 20, y: h / 2)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
             }
@@ -49,7 +45,6 @@ struct PlayerScreen: View {
         }
         .background(SpaceField(palette: palette).ignoresSafeArea())
         .onChange(of: player.current) { _, _ in rollWave() }
-        .onChange(of: search) { _, q in if !q.isEmpty { browsing = true } }
         // no screensaver while music plays here; it comes back when the music stops or you leave the Player tab
         .onChange(of: player.playing, initial: true) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -366,22 +361,19 @@ private struct ControlBar: View {
 
 /// Your songs, A to Z; press one to play from it. Menu on the remote closes the list.
 private struct SongPicker: View {
-    let search: String
     let close: () -> Void
     @EnvironmentObject private var store: TVStore
     var body: some View {
-        let all = store.ownedSorted, q = search.trimmingCharacters(in: .whitespaces)
-        let list = q.isEmpty ? all : all.filter { store.catalog[$0].name.localizedStandardContains(q) }
+        let list = store.ownedSorted
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text("Your songs").font(JT.marker(44)).foregroundColor(JT.mist)
                 Spacer()
                 Text("\(list.count)").font(JT.body(24)).foregroundColor(JT.muted)
             }
-            if list.isEmpty { Text("No songs match \u{201C}\(q)\u{201D}").font(JT.body(24)).foregroundColor(JT.muted).padding(.top, 10) }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
-                    ForEach(list, id: \.self) { i in SongRow(song: i) { TVPlayer.shared.play(all, at: all.firstIndex(of: i) ?? 0) } }
+                    ForEach(list, id: \.self) { i in SongRow(song: i) { TVPlayer.shared.play(list, at: list.firstIndex(of: i) ?? 0) } }
                 }
                 .padding(20)
             }
