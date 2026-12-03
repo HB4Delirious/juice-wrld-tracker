@@ -1,8 +1,9 @@
 import SwiftUI
 
-// The Mac app's Player on the TV: deep space in the song's colors, the black hole with its spinning disc, the clock over
-// it, the cover on a tilted glass card, the line being sung, the queue on a panel turned toward the middle, and the
-// control pill at the bottom. Your songs slide in from the right.
+// The Mac app's Player on the TV, spread over the whole screen: deep space in the song's colors, the black hole with its
+// spinning disc in the middle and the clock over it, the line being sung under it, the queue on a panel turned toward
+// the middle on the left, the song's details on one on the right, and the control pill at the bottom (which shows the
+// cover and title, so nothing repeats them). Your songs slide in from the right.
 
 struct PlayerScreen: View {
     @EnvironmentObject private var store: TVStore
@@ -14,18 +15,17 @@ struct PlayerScreen: View {
         let palette = player.palette
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
-            let hole = min(w * 0.19, h * 0.33), cx = w / 2, cy = h * 0.44
+            let hole = min(w * 0.235, h * 0.42), cx = w / 2, cy = h * 0.4
             ZStack {
                 Circle().stroke(AngularGradient(colors: [palette.a, palette.b, palette.c, palette.a], center: .center), lineWidth: 4)
                     .frame(width: hole, height: hole).blur(radius: 2).scaleEffect(wave.scale).opacity(wave.alpha)
                     .position(x: cx, y: cy)
                 BlackHole(palette: palette, size: hole, playing: player.playing).position(x: cx, y: cy)
-                PlayerClock(size: hole * 0.34, glow: palette.a).position(x: cx, y: cy - hole * 0.66)
-                let words = min(w * 0.36, 720)
-                KaraokeLine(glow: palette.a).frame(width: words).position(x: cx - hole * 0.04 + words / 2, y: cy + hole * 0.32)
-                CoverCard().frame(width: hole * 0.62).position(x: cx - hole * 0.42, y: cy + hole * 0.46)
-                QueuePanel().frame(width: 360).position(x: max(230, cx - hole * 1.75), y: cy)
-                ControlBar(browsing: $browsing).frame(width: min(w - 120, 1180)).position(x: cx, y: h - 80)
+                PlayerClock(size: hole * 0.32, glow: palette.a).position(x: cx, y: cy - hole * 0.68)
+                KaraokeLine(glow: palette.a).frame(width: min(w * 0.6, 1200), height: 170).position(x: cx, y: cy + hole * 0.78)
+                QueuePanel().frame(width: w * 0.24).position(x: w * 0.14, y: cy + 10)
+                SongDetails().frame(width: w * 0.24).position(x: w * 0.86, y: cy + 10)
+                ControlBar(browsing: $browsing).frame(width: min(w - 160, 1560)).position(x: cx, y: h - 84)
                 if store.trackFor.isEmpty {
                     Text(store.status.isEmpty ? "Sign in to Plex in Settings to play your music." : store.status)
                         .font(JT.body(28, .semibold)).foregroundColor(JT.mist).padding(.horizontal, 30).padding(.vertical, 16)
@@ -162,7 +162,7 @@ private struct KaraokeLine: View {
     @State private var lines: [Engine.LrcLine] = []
 
     var body: some View {
-        Group {
+        VStack(spacing: 14) {
             if !lines.isEmpty, let n = lines.lastIndex(where: { $0.at <= player.time + 0.1 }) {
                 let words = lines[n].line.split(separator: " ").map(String.init)
                 let (lit, singing) = Engine.litWords(lines, n, at: player.time)
@@ -172,40 +172,20 @@ private struct KaraokeLine: View {
                 })
                 .shadow(color: glow.opacity(0.55), radius: 14)
                 .id(n).transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                if n + 1 < lines.count {
+                    Text(lines[n + 1].line).font(JT.body(30, .bold)).foregroundColor(.white.opacity(0.32)).lineLimit(1).blur(radius: 1)
+                }
             } else if player.current == nil {
                 Text("Press play").foregroundColor(.white.opacity(0.5))
             }
         }
-        .font(JT.body(46, .heavy))
-        .lineLimit(3)
+        .font(JT.body(54, .heavy))
+        .lineLimit(2)
+        .multilineTextAlignment(.center)
         .shadow(color: .black.opacity(0.7), radius: 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(.easeOut(duration: 0.3), value: lines.lastIndex(where: { $0.at <= player.time + 0.1 }))
         .task(id: player.current) { lines = []; if let i = player.current { lines = await store.details(i).lyrics } }
-        .allowsHitTesting(false)
-    }
-}
-
-/// The cover on a glassy card, tilted toward the hole.
-private struct CoverCard: View {
-    @EnvironmentObject private var store: TVStore
-    @ObservedObject private var player = TVPlayer.shared
-    var body: some View {
-        let song = player.current.map { store.catalog[$0] }
-        VStack(spacing: 8) {
-            Color.clear.aspectRatio(1, contentMode: .fit)
-                .overlay(Group {
-                    if let img = player.cover { Image(uiImage: img).resizable().scaledToFill() } else { Image("jt-logo").resizable().scaledToFit().padding(36).opacity(0.85) }
-                })
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-            Text(song?.name ?? "Nothing playing").font(JT.body(24, .semibold)).foregroundColor(.white).lineLimit(1)
-            Text(song.map(Engine.eraName) ?? "Juice WRLD").font(JT.body(19)).foregroundColor(JT.mist.opacity(0.7)).lineLimit(1)
-        }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 22).fill(LinearGradient(colors: [Color.white.opacity(0.24), Color.white.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.white.opacity(0.3)))
-        .rotation3DEffect(.degrees(16), axis: (x: 0.15, y: 1, z: 0), perspective: 0.6)
-        .shadow(color: .black.opacity(0.6), radius: 24, y: 14)
         .allowsHitTesting(false)
     }
 }
@@ -216,31 +196,75 @@ private struct QueuePanel: View {
     @ObservedObject private var player = TVPlayer.shared
     var body: some View {
         let next = player.upNext
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Queue").font(JT.body(26, .bold)).foregroundColor(.white)
-                Text(next.isEmpty ? "Nothing after this" : "\(next.count) up next").font(JT.body(19)).foregroundColor(JT.muted)
+                Text("Queue").font(JT.marker(40)).foregroundColor(.white)
+                Text(next.isEmpty ? "Nothing after this" : "\(next.count) up next").font(JT.body(22)).foregroundColor(JT.muted)
             }
             .padding(.bottom, 6)
             if let i = player.current {
                 row(i, "Playing").padding(10).background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.14)))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.6), lineWidth: 2))
             }
-            ForEach(Array(next.prefix(7).enumerated()), id: \.offset) { _, i in row(i, "Up next").padding(.horizontal, 10) }
-            if next.count > 7 { Text("+\(next.count - 7) more").font(JT.body(18)).foregroundColor(JT.muted).padding(.leading, 10) }
+            ForEach(Array(next.prefix(6).enumerated()), id: \.offset) { _, i in row(i, "Up next").padding(.horizontal, 10) }
+            if next.count > 6 { Text("+\(next.count - 6) more").font(JT.body(20)).foregroundColor(JT.muted).padding(.leading, 10) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .rotation3DEffect(.degrees(24), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+        .rotation3DEffect(.degrees(18), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
         .allowsHitTesting(false)
     }
 
     private func row(_ i: Int, _ sub: String) -> some View {
         HStack(spacing: 12) {
-            Artwork(song: i, side: 48, radius: 9)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(store.catalog[i].name).font(JT.body(21, .semibold)).foregroundColor(.white).lineLimit(1)
-                Text(sub).font(JT.body(16)).foregroundColor(JT.muted).lineLimit(1)
+            Artwork(song: i, side: 62, radius: 11)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.catalog[i].name).font(JT.body(26, .semibold)).foregroundColor(.white).lineLimit(1)
+                Text(sub).font(JT.body(19)).foregroundColor(JT.muted).lineLimit(1)
             }
+        }
+    }
+}
+
+/// What's known about the song playing, on a panel turned toward the middle (the queue's mirror image).
+private struct SongDetails: View {
+    @EnvironmentObject private var store: TVStore
+    @ObservedObject private var player = TVPlayer.shared
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("This song").font(JT.marker(40)).foregroundColor(.white)
+            if let i = player.current {
+                let s = store.catalog[i], plays = store.plays(i)
+                fact("Era", Engine.eraName(s))
+                let with = s.artists.split(whereSeparator: { ",&".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && !Engine.hasArtist($0) }
+                if Engine.hasValue(s.recordDates) { fact("Recorded", plain(s.recordDates)) }
+                if Engine.hasValue(s.producers) { fact("Produced by", s.producers) }
+                if !with.isEmpty { fact("With", with.joined(separator: ", ")) }
+                if Engine.isReleased(s) { fact("Released", Engine.hasValue(s.release) ? plain(s.release) : "Yes") }
+                else if Engine.hasValue(s.leakDate) { fact("Leaked", plain(s.leakDate)) }
+                else { fact("Unreleased", s.category) }
+                if plays > 0 { fact("Plays", "\(plays) on Plex") }
+            } else {
+                Text("Play something and its era, recording date and producers show here.").font(JT.body(22)).foregroundColor(JT.muted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .rotation3DEffect(.degrees(-18), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+        .animation(.easeOut(duration: 0.3), value: player.current)
+        .allowsHitTesting(false)
+    }
+
+    /// "Recorded June 6-7, 2018." → "June 6-7, 2018": the site's lead word repeats the label.
+    private func plain(_ text: String) -> String {
+        text.replacingOccurrences(of: #"^\s*(recorded|surfaced|leaked|released)\s+"#, with: "", options: [.regularExpression, .caseInsensitive])
+            .trimmingCharacters(in: CharacterSet(charactersIn: ". ").union(.whitespacesAndNewlines))
+    }
+
+    private func fact(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(label.uppercased()).font(JT.body(17, .bold)).kerning(1.5).foregroundColor(player.palette.a.opacity(0.9))
+            Text(value).font(JT.body(25, .semibold)).foregroundColor(.white).lineLimit(2)
         }
     }
 }
