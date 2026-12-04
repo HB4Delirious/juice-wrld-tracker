@@ -10,7 +10,9 @@ import SwiftUI
     @Published private(set) var queue: [Int] = []
     @Published private(set) var index = 0
     @Published private(set) var playing = false
-    @Published var time: Double = 0
+    /// Where the song is, in its own object: it ticks 10 times a second, and only the lyrics and progress bar watch it.
+    let clock = PlayClock()
+    var time: Double { clock.time }
     @Published private(set) var length: Double = 0
     @Published private(set) var cover: UIImage?
     @Published private(set) var palette = CoverPalette.fallback
@@ -27,7 +29,7 @@ import SwiftUI
     private init() {
         try? AVAudioSession.sharedInstance().setCategory(.playback)
         player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.1, preferredTimescale: 600), queue: .main) { [weak self] t in
-            MainActor.assumeIsolated { self?.time = t.seconds.isFinite ? t.seconds : 0 }
+            MainActor.assumeIsolated { self?.clock.time = t.seconds.isFinite ? t.seconds : 0 }
         }
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: nil, queue: .main) { [weak self] note in
             MainActor.assumeIsolated {
@@ -67,7 +69,7 @@ import SwiftUI
     private func load() {
         guard let i = current, let t = TVStore.shared.trackFor[i] else { return }
         stopClip()
-        length = t.seconds; time = 0; cover = nil
+        length = t.seconds; clock.time = 0; cover = nil
         if let url = Plex.streamURL(t) ?? demoURL(i) {
             let item = AVPlayerItem(url: url)
             player.replaceCurrentItem(with: item); player.play(); playing = true
@@ -126,4 +128,8 @@ import SwiftUI
         clipPlayer.pause()
         if let clipEnd { clipPlayer.removeTimeObserver(clipEnd); self.clipEnd = nil }
     }
+}
+
+final class PlayClock: ObservableObject {
+    @Published var time: Double = 0
 }

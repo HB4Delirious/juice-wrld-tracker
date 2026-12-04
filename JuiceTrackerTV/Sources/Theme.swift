@@ -196,7 +196,7 @@ struct NowPlayingBars: View {
     @ObservedObject private var player = TVPlayer.shared
     var body: some View {
         if player.current == song {
-            TimelineView(.animation(paused: !player.playing)) { ctx in
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: !player.playing)) { ctx in
                 let m = LevelMeter.shared.peek, t = ctx.date.timeIntervalSinceReferenceDate
                 HStack(alignment: .bottom, spacing: 5) {
                     ForEach(0..<3) { k in

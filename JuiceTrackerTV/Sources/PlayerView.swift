@@ -21,7 +21,7 @@ struct PlayerScreen: View {
                 Circle().stroke(AngularGradient(colors: [palette.a, palette.b, palette.c, palette.a], center: .center), lineWidth: 4)
                     .frame(width: hole, height: hole).blur(radius: 2).scaleEffect(wave.scale).opacity(wave.alpha)
                     .position(x: cx, y: cy)
-                MusicCore(palette: palette, hole: hole).position(x: cx, y: cy)
+                MusicCore(palette: palette, hole: hole, playing: player.playing).position(x: cx, y: cy)
                 PlayerClock(size: hole * 0.32, glow: palette.a).position(x: cx, y: cy - hole * 0.68)
                 KaraokeLine(glow: palette.a).frame(width: min(w * 0.6, 1200), height: 170).position(x: cx, y: cy + hole * 0.78)
                 if panels {
@@ -72,86 +72,156 @@ private struct SpaceField: View {
 }
 
 /// Everything that moves with the music, drawn each frame from one reading of the meter so it all moves together: the
-/// glow swelling behind the hole, rings sent out on the beat, a ring of bars tracing the last few seconds, and the
-/// hole itself (its ring pulsing with the bass, its disc spinning faster and brighter as the song gets louder).
+/// glow swelling behind the hole, rings and sparks sent out on the beat, a ring of bars tracing the last few seconds, and
+/// the hole itself (its ring pulsing with the bass, its rim flashing on the beat, its disc spinning faster as it gets louder).
+///
+/// To keep the TV cool, every blurred or gradient piece is drawn once per song into a picture (`CoreArt`); a frame only
+/// moves, scales and fades those pictures, plus one small canvas for the bars and sparks. The frame clock stops a moment
+/// after the music does.
 private struct MusicCore: View {
     let palette: CoverPalette
     let hole: CGFloat
+    let playing: Bool
+    @State private var art: CoreArt?
+    @State private var asleep = false
+
     var body: some View {
-        TimelineView(.animation) { ctx in
-            let m = LevelMeter.shared.read(at: ctx.date)
-            ZStack {
-                Circle().fill(RadialGradient(colors: [palette.a.opacity(0.06 + 0.34 * Double(m.level)), palette.b.opacity(0.04 + 0.12 * Double(m.bass)), .clear],
-                                             center: .center, startRadius: hole * 0.4, endRadius: hole * (1.9 + 0.5 * CGFloat(m.bass))))
-                    .frame(width: hole * 5, height: hole * 5)
-                Canvas { g, size in
-                    let c = CGPoint(x: size.width / 2, y: size.height / 2)
-                    // beat rings
-                    for age in m.beats {
-                        let t = age / 1.6, r = hole * (0.56 + 1.25 * CGFloat(t))
-                        g.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
-                                 with: .color(palette.a.opacity(0.75 * (1 - t))), lineWidth: 5 * (1 - CGFloat(t)) + 1)
-                    }
-                    // the ring of bars: the newest reading at the top, older ones around, turning with the disc
-                    let n = m.history.count, turn = -m.spin * .pi / 180
-                    for k in 0..<n {
-                        let v = CGFloat(m.history[(k + n - 1) % n]), a = Double(k) / Double(n) * 2 * .pi + turn - .pi / 2
-                        let r0 = hole * 0.58, r1 = r0 + 4 + v * hole * 0.16
-                        var bar = Path()
-                        bar.move(to: CGPoint(x: c.x + cos(a) * r0, y: c.y + sin(a) * r0))
-                        bar.addLine(to: CGPoint(x: c.x + cos(a) * r1, y: c.y + sin(a) * r1))
-                        g.stroke(bar, with: .color((k % 2 == 0 ? palette.a : palette.b).opacity(0.25 + 0.6 * Double(v))), style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                    }
+        ZStack {
+            if let art {
+                TimelineView(.animation(paused: asleep)) { ctx in
+                    frame(LevelMeter.shared.read(at: ctx.date), art)
                 }
-                .frame(width: hole * 5, height: hole * 5)
-                BlackHole(palette: palette, size: hole, reading: m)
+                .transition(.opacity)
             }
         }
+        .frame(width: hole * 2.6, height: hole * 2.6)
         .allowsHitTesting(false)
+        .task(id: Key(palette: palette, hole: hole)) { withAnimation(.easeInOut(duration: 0.6)) { art = CoreArt(palette: palette, hole: hole) } }
+        .task(id: playing) {
+            if playing { asleep = false; return }
+            try? await Task.sleep(nanoseconds: 1_200_000_000) // let everything settle before the clock stops
+            if !Task.isCancelled { asleep = true }
+        }
+    }
+
+    private struct Key: Equatable { let palette: CoverPalette; let hole: CGFloat }
+
+    private func frame(_ m: LevelMeter.Reading, _ art: CoreArt) -> some View {
+        let bass = CGFloat(m.bass), level = CGFloat(m.level)
+        let flash = m.beats.last.map { max(0, 1 - $0.age / 0.3) } ?? 0 // the rim lights up right on the beat
+        let spin = Angle.degrees(-m.spin)
+        return ZStack {
+            art.glow.resizable().frame(width: hole * 5, height: hole * 5)
+                .scaleEffect(1 + 0.3 * bass).opacity(0.2 + 0.8 * Double(level))
+            ForEach(m.beats.indices, id: \.self) { k in
+                let t = m.beats[k].age / 1.6
+                art.beat.resizable().frame(width: hole * 1.2, height: hole * 1.2)
+                    .scaleEffect(1 + 1.7 * t).opacity(0.85 * pow(1 - t, 1.5))
+            }
+            Bars(reading: m, palette: palette, hole: hole).frame(width: hole * 2.3, height: hole * 2.3)
+            disc(art, near: false, spin: spin, level: level)
+            art.ring.resizable().frame(width: hole * 1.4, height: hole * 1.4)
+                .scaleEffect(1 + 0.12 * bass).opacity(0.4 + 0.6 * Double(bass))
+            art.halo.resizable().frame(width: hole * 1.9, height: hole * 1.9)
+                .scaleEffect(1 + 0.22 * bass).opacity(0.45 + 0.55 * Double(level))
+            art.hole.resizable().frame(width: hole * 1.3, height: hole * 1.3)
+            art.rim.resizable().frame(width: hole * 1.3, height: hole * 1.3).opacity(flash)
+            disc(art, near: true, spin: spin, level: level)
+        }
+        .scaleEffect(1 + 0.03 * bass + 0.025 * flash) // the whole thing punches with the kick
+    }
+
+    /// The tilted disc around the hole: its far half behind the hole, its near half in front.
+    private func disc(_ art: CoreArt, near: Bool, spin: Angle, level: CGFloat) -> some View {
+        let span = hole * 2.5
+        return ZStack {
+            art.disc.resizable().frame(width: span, height: span).opacity(0.75 + 0.25 * Double(level))
+            art.sparks.resizable().frame(width: span, height: span).rotationEffect(spin * (90.0 / 41.0)) // the inner sparks orbit faster
+        }
+        .rotationEffect(spin)
+        .scaleEffect(1 + 0.05 * level)
+        .scaleEffect(x: 1, y: 0.24)
+        .rotationEffect(.degrees(-8))
+        .frame(width: hole * 2.6, height: hole * 2.6)
+        .clipShape(HalfFrame(bottom: near))
     }
 }
 
-/// The hole: a black disc ringed in white, a glowing ring that pulses with the bass, and the tilted accretion disc
-/// spinning around it (its far half behind the hole, its near half in front).
-private struct BlackHole: View {
-    let palette: CoverPalette
-    let size: CGFloat
+/// The top or bottom half of a frame (clipping is cheap; a mask would draw offscreen every frame).
+private struct HalfFrame: Shape {
+    let bottom: Bool
+    func path(in r: CGRect) -> Path { Path(CGRect(x: r.minX, y: bottom ? r.midY : r.minY, width: r.width, height: r.height / 2)) }
+}
+
+/// The ring of bars around the hole (the last few seconds, turning with the disc) and the sparks thrown out on each beat:
+/// the only part drawn fresh every frame, on the GPU.
+private struct Bars: View {
     let reading: LevelMeter.Reading
-
+    let palette: CoverPalette
+    let hole: CGFloat
     var body: some View {
-        let bass = CGFloat(reading.bass), level = CGFloat(reading.level)
-        ZStack {
-            disc(near: false)
-            Circle().stroke(AngularGradient(colors: [palette.a, palette.b, palette.c, palette.a], center: .center), lineWidth: size * (0.045 + 0.04 * bass))
-                .frame(width: size * 1.1, height: size * 1.1).blur(radius: size * 0.03)
-                .scaleEffect(1 + 0.12 * bass).opacity(0.45 + 0.55 * Double(bass))
-            Circle().fill(Color.black).frame(width: size, height: size).shadow(color: palette.b.opacity(0.5 + 0.5 * Double(level)), radius: 24 + 60 * bass)
-            Circle().stroke(Color.white.opacity(0.95), lineWidth: 3).frame(width: size, height: size).shadow(color: .white.opacity(0.7), radius: 8 + 16 * bass)
-            disc(near: true)
+        Canvas { g, size in
+            let c = CGPoint(x: size.width / 2, y: size.height / 2), m = reading
+            let n = m.history.count, turn = -m.spin * .pi / 180
+            for k in 0..<n {
+                let v = CGFloat(m.history[(k + n - 1) % n]), a = Double(k) / Double(n) * 2 * .pi + turn - .pi / 2
+                let r0 = hole * 0.58, r1 = r0 + 4 + v * hole * 0.16
+                var bar = Path()
+                bar.move(to: CGPoint(x: c.x + cos(a) * r0, y: c.y + sin(a) * r0))
+                bar.addLine(to: CGPoint(x: c.x + cos(a) * r1, y: c.y + sin(a) * r1))
+                g.stroke(bar, with: .color((k % 2 == 0 ? palette.a : palette.b).opacity(0.25 + 0.6 * Double(v))), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            }
+            // sparks: each beat throws a burst from the rim that flies out and fades within a second
+            let colors = [palette.a, palette.b, Color.white]
+            for beat in m.beats where beat.age < 1 {
+                var seed = beat.seed
+                func next() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 11) / Double(UInt64(1) << 53) }
+                let t = beat.age, ease = 1 - pow(1 - t, 3)
+                for k in 0..<16 {
+                    let a = next() * 2 * .pi, speed = 0.5 + next() * 0.5, d = (3 + next() * 4) * (1 - t)
+                    let r = hole * (0.56 + 0.55 * speed * ease)
+                    g.fill(Path(ellipseIn: CGRect(x: c.x + cos(a) * r - d / 2, y: c.y + sin(a) * r - d / 2, width: d, height: d)),
+                           with: .color(colors[k % 3].opacity(1 - t)))
+                }
+            }
         }
-        .frame(width: size * 2.6, height: size * 2.6)
+        .drawingGroup()
     }
+}
 
-    private func disc(near: Bool) -> some View {
-        let span = size * 2.5, level = CGFloat(reading.level)
-        return ZStack {
-            Circle().stroke(AngularGradient(colors: [palette.a, palette.b.opacity(0.35), palette.c, palette.a.opacity(0.3), palette.b, palette.a], center: .center), lineWidth: size * 0.2)
-                .frame(width: size * 1.95, height: size * 1.95).blur(radius: size * 0.035).opacity(0.7 + 0.3 * Double(level))
-            Circle().stroke(AngularGradient(colors: [.white.opacity(0.8), palette.a.opacity(0.2), .white.opacity(0.55), palette.b.opacity(0.2), .white.opacity(0.8)], center: .center),
-                            lineWidth: size * 0.04)
-                .frame(width: size * 1.55, height: size * 1.55).blur(radius: size * 0.01)
-            Circle().stroke(palette.c.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [2, 16])).frame(width: size * 2.35, height: size * 2.35)
-            Sparks(colors: [palette.a, palette.b, .white]).frame(width: span, height: span)
-                .rotationEffect(.degrees(-reading.spin * 90 / 41)) // the inner sparks orbit faster
+/// The player's glows, rings, hole and disc in the song's colors, drawn once into pictures so a frame only has to move them.
+@MainActor private struct CoreArt {
+    let glow, beat, ring, halo, hole, rim, disc, sparks: Image
+
+    init(palette p: CoverPalette, hole s: CGFloat) {
+        func draw<V: View>(_ side: CGFloat, scale: CGFloat, _ v: V) -> Image {
+            let r = ImageRenderer(content: v.frame(width: side, height: side))
+            r.scale = scale
+            return Image(uiImage: r.uiImage ?? UIImage())
         }
-        .frame(width: span, height: span)
-        .rotationEffect(.degrees(-reading.spin))
-        .scaleEffect(1 + 0.05 * level)
-        .mask(LinearGradient(colors: [.black, .black.opacity(0.5)], startPoint: .leading, endPoint: .trailing)) // brighter on the side turning toward you
-        .scaleEffect(x: 1, y: 0.24)
-        .rotationEffect(.degrees(-8))
-        .frame(width: size * 2.6, height: size * 2.6)
-        .mask(VStack(spacing: 0) { Rectangle().opacity(near ? 0 : 1); Rectangle().opacity(near ? 1 : 0) })
+        let rainbow = AngularGradient(colors: [p.a, p.b, p.c, p.a], center: .center)
+        // soft, so a quarter of the pixels is plenty
+        glow = draw(s * 5, scale: 0.25, Circle().fill(RadialGradient(colors: [p.a.opacity(0.42), p.b.opacity(0.16), .clear], center: .center, startRadius: s * 0.4, endRadius: s * 2.3)))
+        halo = draw(s * 1.9, scale: 0.5, Circle().fill(RadialGradient(colors: [p.b.opacity(0.9), p.b.opacity(0.35), .clear], center: .center, startRadius: s * 0.46, endRadius: s * 0.92)))
+        beat = draw(s * 1.2, scale: 1, Circle().stroke(rainbow, lineWidth: 5).frame(width: s * 1.12, height: s * 1.12).blur(radius: 1.5))
+        ring = draw(s * 1.4, scale: 1, Circle().stroke(rainbow, lineWidth: s * 0.07).frame(width: s * 1.1, height: s * 1.1).blur(radius: s * 0.03))
+        hole = draw(s * 1.3, scale: 2, ZStack {
+            Circle().fill(Color.black).frame(width: s, height: s)
+            Circle().stroke(Color.white.opacity(0.95), lineWidth: 3).frame(width: s, height: s).shadow(color: .white.opacity(0.7), radius: 12)
+        })
+        rim = draw(s * 1.3, scale: 1, ZStack {
+            Circle().stroke(Color.white, lineWidth: 10).frame(width: s, height: s).blur(radius: 9)
+            Circle().stroke(Color.white, lineWidth: 3).frame(width: s, height: s)
+        })
+        disc = draw(s * 2.5, scale: 1.5, ZStack {
+            Circle().stroke(AngularGradient(colors: [p.a, p.b.opacity(0.35), p.c, p.a.opacity(0.3), p.b, p.a], center: .center), lineWidth: s * 0.2)
+                .frame(width: s * 1.95, height: s * 1.95).blur(radius: s * 0.035)
+            Circle().stroke(AngularGradient(colors: [.white.opacity(0.8), p.a.opacity(0.2), .white.opacity(0.55), p.b.opacity(0.2), .white.opacity(0.8)], center: .center),
+                            lineWidth: s * 0.04)
+                .frame(width: s * 1.55, height: s * 1.55).blur(radius: s * 0.01)
+            Circle().stroke(p.c.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [2, 16])).frame(width: s * 2.35, height: s * 2.35)
+        })
+        sparks = draw(s * 2.5, scale: 1.5, Sparks(colors: [p.a, p.b, .white]))
     }
 }
 
@@ -201,13 +271,14 @@ private struct KaraokeLine: View {
     let glow: Color
     @EnvironmentObject private var store: TVStore
     @ObservedObject private var player = TVPlayer.shared
+    @ObservedObject private var clock = TVPlayer.shared.clock
     @State private var lines: [Engine.LrcLine] = []
 
     var body: some View {
         VStack(spacing: 14) {
-            if !lines.isEmpty, let n = lines.lastIndex(where: { $0.at <= player.time + 0.1 }) {
+            if !lines.isEmpty, let n = lines.lastIndex(where: { $0.at <= clock.time + 0.1 }) {
                 let words = lines[n].line.split(separator: " ").map(String.init)
-                let (lit, singing) = Engine.litWords(lines, n, at: player.time)
+                let (lit, singing) = Engine.litWords(lines, n, at: clock.time)
                 (words.isEmpty ? Text("♪") : words.enumerated().reduce(Text("")) { line, w in
                     line + Text((w.offset == 0 ? "" : " ") + w.element)
                         .foregroundColor(w.offset == lit - 1 && singing ? glow : w.offset < lit ? .white : .white.opacity(0.28))
@@ -223,10 +294,11 @@ private struct KaraokeLine: View {
         }
         .font(JT.body(54, .heavy))
         .lineLimit(2)
+        .minimumScaleFactor(0.6)
         .multilineTextAlignment(.center)
         .shadow(color: .black.opacity(0.7), radius: 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .animation(.easeOut(duration: 0.3), value: lines.lastIndex(where: { $0.at <= player.time + 0.1 }))
+        .animation(.easeOut(duration: 0.3), value: lines.lastIndex(where: { $0.at <= clock.time + 0.1 }))
         .task(id: player.current) { lines = []; if let i = player.current { lines = await store.details(i).lyrics } }
         .allowsHitTesting(false)
     }
@@ -336,15 +408,7 @@ private struct ControlBar: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(song?.name ?? "Nothing playing").font(JT.body(23, .semibold)).foregroundColor(.white).lineLimit(1)
                     Text(song.map(Engine.eraName) ?? "Juice WRLD").font(JT.body(18)).foregroundColor(JT.muted).lineLimit(1)
-                    GeometryReader { g in
-                        let f = player.length > 0 ? min(1, player.time / player.length) : 0
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.15))
-                            Capsule().fill(LinearGradient(colors: [p.a, p.b], startPoint: .leading, endPoint: .trailing)).frame(width: g.size.width * f)
-                                .shadow(color: p.a.opacity(0.8), radius: 5)
-                        }
-                    }
-                    .frame(height: 5)
+                    Progress(palette: p).frame(height: 5)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -383,5 +447,21 @@ private struct SongPicker: View {
         .overlay(RoundedRectangle(cornerRadius: 30).stroke(Color.white.opacity(0.15)))
         .focusSection()
         .onExitCommand(perform: close)
+    }
+}
+
+/// How far through the song, under its title; the only part of the pill that watches the clock.
+private struct Progress: View {
+    let palette: CoverPalette
+    @ObservedObject private var clock = TVPlayer.shared.clock
+    var body: some View {
+        GeometryReader { g in
+            let length = TVPlayer.shared.length, f = length > 0 ? min(1, clock.time / length) : 0
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.15))
+                Capsule().fill(LinearGradient(colors: [palette.a, palette.b], startPoint: .leading, endPoint: .trailing)).frame(width: g.size.width * f)
+                    .shadow(color: palette.a.opacity(0.8), radius: 5)
+            }
+        }
     }
 }

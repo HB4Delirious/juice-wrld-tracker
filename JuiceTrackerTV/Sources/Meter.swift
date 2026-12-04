@@ -11,8 +11,10 @@ final class LevelMeter: @unchecked Sendable {
         var bass: Float       // 0…1, the low end (kicks, 808s)
         var spin: Double      // degrees the disc has turned (faster when it's loud)
         var history: [Float]  // the last readings, newest last: the ring of bars around the hole
-        var beats: [Double]   // seconds since each recent beat: the rings sent out from the hole
+        var beats: [Beat]     // the recent beats, newest last: the rings and sparks sent out from the hole
     }
+
+    struct Beat { var age: Double; var seed: UInt64 } // seconds since it hit; a number fixed for that beat (where its sparks fly)
 
     private let lock = NSLock()
     // written by the audio thread
@@ -87,6 +89,6 @@ final class LevelMeter: @unchecked Sendable {
         beatTimes.removeAll { now.timeIntervalSince($0) > 1.6 }
         spin += dt * (4 + Double(level) * 26) // degrees a second: a slow drift, faster with the music
         history.removeFirst(); history.append(max(level * 0.6, bass))
-        return Reading(level: level, bass: bass, spin: spin, history: history, beats: beatTimes.map { now.timeIntervalSince($0) })
+        return Reading(level: level, bass: bass, spin: spin, history: history, beats: beatTimes.map { Beat(age: now.timeIntervalSince($0), seed: UInt64(bitPattern: Int64($0.timeIntervalSinceReferenceDate * 1000))) })
     }
 }
