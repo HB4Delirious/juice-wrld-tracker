@@ -28,7 +28,7 @@ struct PlayerScreen: View {
                     QueuePanel().frame(width: w * 0.2).position(x: w * 0.12, y: cy + 10).transition(.move(edge: .leading).combined(with: .opacity))
                     SongDetails().frame(width: w * 0.2).position(x: w * 0.88, y: cy + 10).transition(.move(edge: .trailing).combined(with: .opacity))
                 }
-                ControlBar(browsing: $browsing, panels: $panels).frame(width: min(w - 160, 1560)).position(x: cx, y: h - 84)
+                ControlBar(browsing: $browsing, panels: $panels).frame(width: min(w - 240, 1320)).position(x: cx, y: h - 70)
                 if store.trackFor.isEmpty {
                     Text(store.status.isEmpty ? "Sign in to Plex in Settings to play your music." : store.status)
                         .font(JT.body(28, .semibold)).foregroundColor(JT.mist).padding(.horizontal, 30).padding(.vertical, 16)
@@ -392,32 +392,41 @@ private struct ControlBar: View {
 
     var body: some View {
         let p = player.palette, song = player.current.map { store.catalog[$0] }
-        HStack(spacing: 26) {
-            Button { player.play(store.ownedSorted.shuffled()) } label: { Image(systemName: "shuffle") }.buttonStyle(RoundButtonStyle(tint: p.a))
-            Button { player.previous() } label: { Image(systemName: "backward.fill") }.buttonStyle(RoundButtonStyle(tint: p.a))
+        let small = RoundButtonStyle(tint: p.a, size: 52)
+        HStack(spacing: 20) {
+            Button { player.play(store.ownedSorted.shuffled()) } label: { Image(systemName: "shuffle") }.buttonStyle(small)
+            Button { player.previous() } label: { Image(systemName: "backward.fill") }.buttonStyle(small)
             Button { player.current == nil ? player.play(store.ownedSorted.shuffled()) : player.toggle() } label: {
                 Image(systemName: player.playing ? "pause.fill" : "play.fill")
             }
-            .buttonStyle(RoundButtonStyle(tint: p.a, size: 84, filled: [p.a, p.b]))
-            Button { player.next() } label: { Image(systemName: "forward.fill") }.buttonStyle(RoundButtonStyle(tint: p.a))
-            HStack(spacing: 16) {
+            .buttonStyle(RoundButtonStyle(tint: p.a, size: 68, filled: [p.a, JT.lavender]))
+            Button { player.next() } label: { Image(systemName: "forward.fill") }.buttonStyle(small)
+            HStack(spacing: 14) {
                 Group {
                     if let img = player.cover { Image(uiImage: img).resizable().scaledToFill() } else { Image(systemName: "music.note").foregroundColor(JT.muted) }
                 }
-                .frame(width: 58, height: 58).background(Color.white.opacity(0.12)).clipShape(RoundedRectangle(cornerRadius: 11))
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(song?.name ?? "Nothing playing").font(JT.body(23, .semibold)).foregroundColor(.white).lineLimit(1)
-                    Text(song.map(Engine.eraName) ?? "Juice WRLD").font(JT.body(18)).foregroundColor(JT.muted).lineLimit(1)
-                    Progress(palette: p).frame(height: 5)
+                .frame(width: 48, height: 48).background(Color.white.opacity(0.12)).clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.15)))
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 10) {
+                        Text(song?.name ?? "Nothing playing").font(JT.body(21, .semibold)).foregroundColor(JT.mist).lineLimit(1)
+                        Text(song.map(Engine.eraName) ?? "Juice WRLD").font(JT.marker(17)).foregroundColor(JT.lavender).lineLimit(1).layoutPriority(1)
+                    }
+                    Progress(palette: p).frame(height: 4)
                 }
             }
             .frame(maxWidth: .infinity)
-            Button { panels.toggle() } label: { Image(systemName: panels ? "rectangle.center.inset.filled" : "rectangle.split.3x1") }.buttonStyle(RoundButtonStyle(tint: p.a))
-            Button { browsing.toggle() } label: { Image(systemName: browsing ? "xmark" : "music.note.list") }.buttonStyle(RoundButtonStyle(tint: p.a))
+            Button { panels.toggle() } label: { Image(systemName: panels ? "rectangle.center.inset.filled" : "rectangle.split.3x1") }.buttonStyle(small)
+            Button { browsing.toggle() } label: { Image(systemName: browsing ? "xmark" : "music.note.list") }.buttonStyle(small)
         }
-        .padding(.horizontal, 30).padding(.vertical, 14)
-        .background(Capsule().fill(Color(white: 0.11).opacity(0.9)))
-        .overlay(Capsule().stroke(Color.white.opacity(0.18)))
+        .padding(.horizontal, 22).padding(.vertical, 10)
+        // the app's night glass: deep purple under a frosted sheen, edged in lavender and the song's color
+        .background(
+            Capsule().fill(LinearGradient(colors: [JT.night.opacity(0.88), Color(red: 40 / 255, green: 14 / 255, blue: 76 / 255).opacity(0.88)], startPoint: .leading, endPoint: .trailing))
+                .overlay(Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.1), Color.white.opacity(0.02)], startPoint: .top, endPoint: .bottom)))
+                .shadow(color: p.a.opacity(0.35), radius: 24, y: 6)
+        )
+        .overlay(Capsule().stroke(LinearGradient(colors: [JT.lavender.opacity(0.55), p.a.opacity(0.4), JT.lavender.opacity(0.2)], startPoint: .leading, endPoint: .trailing), lineWidth: 1.5))
         .focusSection()
         .disabled(store.trackFor.isEmpty)
     }
