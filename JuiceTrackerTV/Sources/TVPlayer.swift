@@ -64,6 +64,7 @@ import SwiftUI
         if time > 3 || index == 0 { player.seek(to: .zero); return }
         index -= 1; load()
     }
+    func seek(to seconds: Double) { clock.time = seconds; player.seek(to: CMTime(seconds: max(0, seconds), preferredTimescale: 600)) }
     func seek(by seconds: Double) { player.seek(to: CMTime(seconds: max(0, time + seconds), preferredTimescale: 600)) }
 
     private func load() {

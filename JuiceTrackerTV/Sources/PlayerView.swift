@@ -389,19 +389,20 @@ private struct ControlBar: View {
     @Binding var panels: Bool
     @EnvironmentObject private var store: TVStore
     @ObservedObject private var player = TVPlayer.shared
+    @State private var scrub: Double? // where you've wheeled to while scrubbing; nil when not
 
     var body: some View {
         let p = player.palette, song = player.current.map { store.catalog[$0] }
-        let small = RoundButtonStyle(tint: p.a, size: 52)
+        let small = RoundButtonStyle(tint: p.a, size: 52), scrubbing = scrub != nil
         HStack(spacing: 20) {
-            Button { player.play(store.ownedSorted.shuffled()) } label: { Image(systemName: "shuffle") }.buttonStyle(small)
-            Button { player.previous() } label: { Image(systemName: "backward.fill") }.buttonStyle(small)
+            Button { player.play(store.ownedSorted.shuffled()) } label: { Image(systemName: "shuffle") }.buttonStyle(small).disabled(scrubbing)
+            Button { player.previous() } label: { Image(systemName: "backward.fill") }.buttonStyle(small).disabled(scrubbing)
             Button { player.current == nil ? player.play(store.ownedSorted.shuffled()) : player.toggle() } label: {
                 Image(systemName: player.playing ? "pause.fill" : "play.fill")
             }
-            .buttonStyle(RoundButtonStyle(tint: p.a, size: 68, filled: [p.a, JT.lavender]))
-            Button { player.next() } label: { Image(systemName: "forward.fill") }.buttonStyle(small)
-            HStack(spacing: 14) {
+            .buttonStyle(RoundButtonStyle(tint: p.a, size: 68, filled: [p.a, JT.lavender])).disabled(scrubbing)
+            Button { player.next() } label: { Image(systemName: "forward.fill") }.buttonStyle(small).disabled(scrubbing)
+            Button { scrubbing ? commit() : startScrub() } label: { HStack(spacing: 14) {
                 Group {
                     if let img = player.cover { Image(uiImage: img).resizable().scaledToFill() } else { Image(systemName: "music.note").foregroundColor(JT.muted) }
                 }
@@ -409,15 +410,21 @@ private struct ControlBar: View {
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.15)))
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 10) {
-                        Text(song?.name ?? "Nothing playing").font(JT.body(21, .semibold)).foregroundColor(JT.mist).lineLimit(1)
-                        Text(song.map(Engine.eraName) ?? "Juice WRLD").font(JT.marker(17)).foregroundColor(JT.lavender).lineLimit(1).layoutPriority(1)
+                        if let scrub {
+                            Text("\(clock(scrub)) / \(clock(player.length))").font(JT.body(21, .bold)).foregroundColor(JT.mist).monospacedDigit()
+                            Text("Circle the ring · press to play from here").font(JT.body(16)).foregroundColor(JT.muted).lineLimit(1)
+                        } else {
+                            Text(song?.name ?? "Nothing playing").font(JT.body(21, .semibold)).foregroundColor(JT.mist).lineLimit(1)
+                            Text(song.map(Engine.eraName) ?? "Juice WRLD").font(JT.marker(17)).foregroundColor(JT.lavender).lineLimit(1).layoutPriority(1)
+                        }
                     }
-                    Progress(palette: p).frame(height: 4)
+                    Progress(palette: p, at: scrub).frame(height: scrubbing ? 8 : 4)
                 }
-            }
+            } }
+            .buttonStyle(ScrubStyle(tint: p.a, active: scrubbing))
             .frame(maxWidth: .infinity)
-            Button { panels.toggle() } label: { Image(systemName: panels ? "rectangle.center.inset.filled" : "rectangle.split.3x1") }.buttonStyle(small)
-            Button { browsing.toggle() } label: { Image(systemName: browsing ? "xmark" : "music.note.list") }.buttonStyle(small)
+            Button { panels.toggle() } label: { Image(systemName: panels ? "rectangle.center.inset.filled" : "rectangle.split.3x1") }.buttonStyle(small).disabled(scrubbing)
+            Button { browsing.toggle() } label: { Image(systemName: browsing ? "xmark" : "music.note.list") }.buttonStyle(small).disabled(scrubbing)
         }
         .padding(.horizontal, 22).padding(.vertical, 10)
         // the app's night glass: deep purple under a frosted sheen, edged in lavender and the song's color
@@ -429,6 +436,53 @@ private struct ControlBar: View {
         .overlay(Capsule().stroke(LinearGradient(colors: [JT.lavender.opacity(0.55), p.a.opacity(0.4), JT.lavender.opacity(0.2)], startPoint: .leading, endPoint: .trailing), lineWidth: 1.5))
         .focusSection()
         .disabled(store.trackFor.isEmpty)
+        .onMoveCommand { dir in // while scrubbing, a click on the ring's left or right jumps 10 seconds
+            guard let s = scrub else { return }
+            if dir == .left { scrub = max(0, s - 10) } else if dir == .right { scrub = min(player.length, s + 10) }
+        }
+        .onExitCommand(perform: scrubbing ? { scrub = nil } : nil) // Menu leaves the song where it was
+        .animation(.easeOut(duration: 0.2), value: scrubbing)
+        .onChange(of: player.current) { _, _ in scrub = nil; RingWheel.shared.onTurn = nil }
+    }
+
+    /// Press the song in the bar: the ring now scrubs it, and the other buttons step aside so swipes stay here.
+    private func startScrub() {
+        guard player.current != nil, player.length > 0 else { return }
+        scrub = player.time
+        let perTurn = max(30, player.length / 3) // seconds for one full circle of the thumb
+        RingWheel.shared.onTurn = { radians in
+            guard let s = scrub else { return }
+            scrub = min(player.length, max(0, s + radians / (2 * .pi) * perTurn))
+        }
+    }
+
+    private func commit() {
+        if let scrub { player.seek(to: scrub) }
+        scrub = nil; RingWheel.shared.onTurn = nil
+    }
+
+    private func clock(_ seconds: Double) -> String { String(format: "%d:%02d", Int(seconds) / 60, Int(seconds) % 60) }
+}
+
+/// The song in the bar as a button: lit when the remote is on it, ringed in the song's color while scrubbing.
+private struct ScrubStyle: ButtonStyle {
+    let tint: Color
+    let active: Bool
+    func makeBody(configuration: Configuration) -> some View { Look(configuration: configuration, tint: tint, active: active) }
+    private struct Look: View {
+        let configuration: ButtonStyleConfiguration
+        let tint: Color
+        let active: Bool
+        @Environment(\.isFocused) private var focused
+        var body: some View {
+            configuration.label
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(Capsule().fill(Color.white.opacity(active ? 0.14 : focused ? 0.1 : 0)))
+                .overlay(Capsule().stroke(active ? tint : focused ? Color.white.opacity(0.35) : .clear, lineWidth: active ? 2 : 1))
+                .shadow(color: tint.opacity(active ? 0.7 : 0), radius: 12)
+                .scaleEffect(configuration.isPressed ? 0.98 : 1)
+                .animation(.easeOut(duration: 0.15), value: focused)
+        }
     }
 }
 
@@ -462,10 +516,11 @@ private struct SongPicker: View {
 /// How far through the song, under its title; the only part of the pill that watches the clock.
 private struct Progress: View {
     let palette: CoverPalette
+    var at: Double? // a scrub position to show instead of where the song is
     @ObservedObject private var clock = TVPlayer.shared.clock
     var body: some View {
         GeometryReader { g in
-            let length = TVPlayer.shared.length, f = length > 0 ? min(1, clock.time / length) : 0
+            let length = TVPlayer.shared.length, f = length > 0 ? min(1, (at ?? clock.time) / length) : 0
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.white.opacity(0.15))
                 Capsule().fill(LinearGradient(colors: [palette.a, palette.b], startPoint: .leading, endPoint: .trailing)).frame(width: g.size.width * f)
