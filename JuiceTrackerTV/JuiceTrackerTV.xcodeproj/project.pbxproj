@@ -14,6 +14,7 @@
 		35D9790E91BB777D368D1699 /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C73641BBDBFADF3A310014 /* Meter.swift */; };
 		5AC5D357E88A4D3904166144 /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
 		5BA67192C8D8A838D66E2DB5 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF964D9F533C35CE82CDE761 /* PlayerView.swift */; };
+		79F3FE828F38C52B6AC1E76D /* Wrapped.swift in Sources */ = {isa = PBXBuildFile; fileRef = 407052DE844F55015C4E2237 /* Wrapped.swift */; };
 		ACF55202EF92F5A67F227C9A /* Ring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79E5B5510173DCC7869EF0D /* Ring.swift */; };
 		B0EFCF6F516F9C070D8EF445 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8256EDEF3A4A970A37D52AA5 /* Art.swift */; };
 		BD8B76B98914D46F29F76C4C /* TVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A07A73758C0B197357B82FC /* TVApp.swift */; };
@@ -27,6 +28,7 @@
 
 /* Begin PBXFileReference section */
 		024271E1DFA01C57660C5B6C /* Games.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Games.swift; sourceTree = "<group>"; };
+		407052DE844F55015C4E2237 /* Wrapped.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wrapped.swift; sourceTree = "<group>"; };
 		427EE11340A820146B5E6D56 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		556129D4258E7F58035AA10F /* TVStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStore.swift; sourceTree = "<group>"; };
 		6EE28A0929486D274CF00698 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -81,6 +83,7 @@
 				8A07A73758C0B197357B82FC /* TVApp.swift */,
 				EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */,
 				556129D4258E7F58035AA10F /* TVStore.swift */,
+				407052DE844F55015C4E2237 /* Wrapped.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -187,6 +190,7 @@
 				2BC2A46A12EFBE8EC4DEF7F8 /* TVPlayer.swift in Sources */,
 				1BD74140A223E6B948E595CD /* TVStore.swift in Sources */,
 				E482A703C5A98B77DF895479 /* Theme.swift in Sources */,
+				79F3FE828F38C52B6AC1E76D /* Wrapped.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
