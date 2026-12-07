@@ -28,6 +28,7 @@ struct RootView: View {
                 Tab("Heardle", systemImage: "ear", value: "heardle") { HeardleScreen() }
                 Tab("Wordle", systemImage: "character.textbox", value: "wordle") { WordleScreen() }
                 Tab("Tier list", systemImage: "list.number", value: "tiers") { TierListScreen() }
+                Tab("Party", systemImage: "person.3", value: "party") { PartyScreen() }
             }
             Tab("Settings", systemImage: "gear", value: "settings") { SettingsScreen() }
             Tab("Search", systemImage: "magnifyingglass", value: "search") { SearchScreen() }
@@ -36,7 +37,17 @@ struct RootView: View {
         .background(SkyBackground())
         .preferredColorScheme(.dark)
         .environmentObject(store)
-        .task { TVSync.start(); await store.load() }
+        .task {
+            TVSync.start(); await store.load()
+            #if DEBUG
+            // simulator checks: -party trivia (or heardle) opens a party game at launch
+            let args = ProcessInfo.processInfo.arguments
+            if let k = args.firstIndex(of: "-party"), k + 1 < args.count {
+                try? await Task.sleep(nanoseconds: 1_000_000_000) // after the demo's jump to the Player
+                tab = "party"; PartyHost.shared.open(args[k + 1])
+            }
+            #endif
+        }
         .onReceive(TVPlayer.shared.$picked.dropFirst()) { _ in tab = "player" } // picking a song anywhere jumps to the Player
     }
 }

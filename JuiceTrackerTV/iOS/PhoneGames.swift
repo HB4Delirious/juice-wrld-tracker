@@ -16,6 +16,7 @@ private func saveToday(_ list: [String], answer: String) -> String { "d\(Engine.
 struct GamesScreen: View {
     var body: some View {
         Page(title: "Games") {
+            game("Party on TV", "jt-sticker6", "Play Trivia or Heardle on your Apple TV with friends' phones as buzzers.") { PhonePartyScreen() }
             game("Trivia", "jt-flash", "Ten questions about the songs.") { PhoneTrivia() }
             game("Heardle", "jt-era-mic", "Name today's song from a clip.") { PhoneHeardle() }
             game("Wordle", "jt-era-globe", "Guess today's song title.") { PhoneWordle() }

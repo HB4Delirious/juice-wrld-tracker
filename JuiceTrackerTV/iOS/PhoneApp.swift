@@ -35,7 +35,7 @@ struct PhoneRoot: View {
         .sheet(isPresented: $showPlayer) { PhonePlayer() }
         .preferredColorScheme(.dark)
         .environmentObject(store)
-        .task { TVSync.start(); await store.load() }
+        .task { TVSync.start(); PartyGuest.shared.start(); await store.load() }
         .onReceive(player.$picked.dropFirst()) { _ in showPlayer = true } // picking songs opens the player, as on the TV
     }
 }
