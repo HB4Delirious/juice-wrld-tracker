@@ -25,6 +25,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_juicetracker._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Juice Tracker finds your Mac, PC and iPhone on your network to keep your tier lists in sync and play what they send to your TV.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>PermanentMarker-Regular.ttf</string>

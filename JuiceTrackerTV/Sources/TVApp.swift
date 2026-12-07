@@ -36,7 +36,7 @@ struct RootView: View {
         .background(SkyBackground())
         .preferredColorScheme(.dark)
         .environmentObject(store)
-        .task { await store.load() }
+        .task { TVSync.start(); await store.load() }
         .onReceive(TVPlayer.shared.$picked.dropFirst()) { _ in tab = "player" } // picking a song anywhere jumps to the Player
     }
 }

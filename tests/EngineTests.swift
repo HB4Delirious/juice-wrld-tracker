@@ -325,6 +325,16 @@ import Foundation
             expect(same(got.entries, c["entries"]), "sync: \(name): entries \(got.entries)")
             expect(got.changed == c["changed"] as! [String], "sync: \(name): changed \(got.changed)")
         }
+        do {
+            let had: [String: [String: Any]] = ["wish/a": ["t": 50, "d": "B", "v": "2026-01-01"], "wish/b": ["t": 60, "d": "B", "v": "2026-01-02"],
+                                                "note/a": ["t": 70, "d": "B", "v": "hi"], "wishOrder": ["t": 10, "d": "B", "v": ["a"]]]
+            let r = Engine.syncStamp(had, current: ["wish/a": "2026-01-01", "note/a": "hello", "rating/a": 4], scope: ["wish/", "note/", "rating/"], device: "A", now: 65)
+            expect(r.stamped == ["note/a", "rating/a", "wish/b"], "sync stamp: what changed \(r.stamped)")
+            expect(r.entries["wish/b"]?["del"] as? Bool == true && r.entries["wish/b"]?["t"] as? Int64 == 65, "sync stamp: a dropped song becomes a removal")
+            expect(r.entries["note/a"]?["t"] as? Int64 == 71 && r.entries["note/a"]?["v"] as? String == "hello", "sync stamp: an edit is later than the old entry, even with a slow clock")
+            expect(Engine.sameJSON(r.entries["wishOrder"], had["wishOrder"]) && Engine.sameJSON(r.entries["wish/a"], had["wish/a"]), "sync stamp: unchanged and out-of-scope keys left alone")
+            expect(Engine.syncStamp(r.entries, current: ["wish/a": "2026-01-01", "note/a": "hello", "rating/a": 4], scope: ["wish/", "note/", "rating/"], device: "A", now: 90).stamped.isEmpty, "sync stamp: nothing new, nothing stamped")
+        }
 
         print("\(checks - failures) of \(checks) engine checks match the page")
         if failures > 0 { exit(1) }

@@ -1843,3 +1843,28 @@ extension Engine {
         return Array((b["d"] as? String ?? "").utf8).lexicographicallyPrecedes(Array((a["d"] as? String ?? "").utf8)) // a's id is larger, byte by byte (as C# compares)
     }
 }
+
+extension Engine {
+    /// Stamps this device's changes into the sync entries: `current` is what the app holds now (key → value) for the
+    /// keys starting with one of `scope`; any value that differs from its entry gets a new entry from this device, and
+    /// any entry in scope that's no longer held becomes a removal. Keys outside the scope (other devices' data) are
+    /// left alone. Returns the entries and the keys stamped.
+    static func syncStamp(_ entries: [String: [String: Any]], current: [String: Any], scope: [String], device: String, now: Int64)
+        -> (entries: [String: [String: Any]], stamped: [String]) {
+        var out = entries, stamped: [String] = []
+        func t(_ key: String) -> Int64 { max(now, ((entries[key]?["t"] as? NSNumber)?.int64Value ?? 0) + 1) } // later than what's there, whatever the clock says
+        for (key, value) in current where scope.contains(where: { key.hasPrefix($0) }) {
+            if let e = entries[key], e["del"] as? Bool != true, sameJSON(e["v"], value) { continue }
+            out[key] = ["t": t(key), "d": device, "v": value]; stamped.append(key)
+        }
+        for (key, e) in entries where current[key] == nil && e["del"] as? Bool != true && scope.contains(where: { key.hasPrefix($0) }) {
+            out[key] = ["t": t(key), "d": device, "del": true]; stamped.append(key)
+        }
+        return (out, stamped.sorted())
+    }
+
+    static func sameJSON(_ a: Any?, _ b: Any?) -> Bool {
+        guard let a, let b else { return a == nil && b == nil }
+        return (try? JSONSerialization.data(withJSONObject: [a], options: .sortedKeys)) == (try? JSONSerialization.data(withJSONObject: [b], options: .sortedKeys))
+    }
+}

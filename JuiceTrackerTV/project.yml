@@ -20,6 +20,7 @@ targets:
       - path: Fonts
         buildPhase: resources
       - path: ../JuiceTracker/Engine.swift  # the same engine as the Mac app
+      - path: ../JuiceTracker/Link.swift    # your other devices on the network (docs/link.md)
     info:
       path: Info.plist
       properties:
@@ -29,6 +30,8 @@ targets:
         UIBackgroundModes: [audio]          # the music keeps going while the screen saver shows
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true     # a Plex server on the home network without HTTPS
+        NSLocalNetworkUsageDescription: Juice Tracker finds your Mac, PC and iPhone on your network to keep your tier lists in sync and play what they send to your TV.
+        NSBonjourServices: [_juicetracker._tcp]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerTV

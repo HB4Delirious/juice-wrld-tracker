@@ -242,28 +242,47 @@ struct WordleScreen: View {
 
 struct TierListScreen: View {
     @EnvironmentObject private var store: TVStore
-    @AppStorage("tiers") private var raw = "{}"   // song id → tier
+    @AppStorage(TVSync.listsKey) private var raw = ""     // [TierList] as JSON, shared with your other devices
+    @AppStorage("tierListPick") private var pickId = ""
     @State private var choosing: Int?
     private let tiers = ["S", "A", "B", "C", "D"]
     private let colors: [Color] = [Color(red: 1, green: 0.42, blue: 0.45), Color(red: 1, green: 0.66, blue: 0.36), Color(red: 1, green: 0.86, blue: 0.38),
                                    Color(red: 0.55, green: 0.85, blue: 0.45), Color(red: 0.45, green: 0.65, blue: 1)]
 
-    private var placed: [String: String] { (try? JSONDecoder().decode([String: String].self, from: Data(raw.utf8))) ?? [:] }
-    private func set(_ song: Int, _ tier: String?) {
-        var p = placed; p[store.catalog[song].id] = tier
-        raw = (try? String(decoding: JSONEncoder().encode(p), as: UTF8.self)) ?? "{}"
+    private var lists: [TierList] {
+        let decoded = (try? JSONDecoder().decode([TierList].self, from: Data(raw.utf8))) ?? []
+        return decoded.isEmpty ? [TierList()] : decoded
+    }
+    private var list: TierList { lists.first { $0.id == pickId } ?? lists[0] }
+    private func save(_ edited: TierList) {
+        var all = lists
+        if let n = all.firstIndex(where: { $0.id == edited.id }) { all[n] = edited } else { all.append(edited) }
+        raw = (try? String(decoding: JSONEncoder().encode(all), as: UTF8.self)) ?? ""
+    }
+    private func set(_ song: Int, _ tier: Int?) {
+        var l = list, id = store.catalog[song].id
+        for n in l.rows.indices { l.rows[n].removeAll { $0 == id } }
+        if let tier { while l.rows.count <= tier { l.rows.append([]) }; l.rows[tier].append(id) }
+        save(l)
     }
 
     var body: some View {
-        let placed = self.placed
-        let mine = store.ownedSorted
+        let list = self.list, placed = Set(list.rows.joined())
+        let mine = store.ownedSorted, byId = Dictionary(store.catalog.indices.map { (store.catalog[$0].id, $0) }, uniquingKeysWith: { a, _ in a })
         Screen(title: "Tier list") {
+            HStack(spacing: 24) {
+                Menu {
+                    ForEach(lists) { l in Button(l.name) { pickId = l.id } }
+                } label: { Label(list.name, systemImage: "list.number") }
+                Button { let n = TierList(name: "Tier list \(lists.count + 1)"); save(n); pickId = n.id } label: { Label("New list", systemImage: "plus") }
+                Text("Lists sync with Juice Tracker on your Mac, PC and phone.").font(JT.body(22)).foregroundColor(JT.muted)
+            }
             HStack(alignment: .top, spacing: 60) {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Your songs: press one to rank it").font(JT.body(26, .semibold)).foregroundColor(JT.muted)
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 12) {
-                            ForEach(mine.filter { placed[store.catalog[$0].id] == nil }, id: \.self) { i in SongRow(song: i) { choosing = i } }
+                            ForEach(mine.filter { !placed.contains(store.catalog[$0].id) }, id: \.self) { i in SongRow(song: i) { choosing = i } }
                         }
                         .padding(24)
                     }
@@ -274,7 +293,7 @@ struct TierListScreen: View {
                         ForEach(Array(tiers.enumerated()), id: \.offset) { n, t in
                             HStack(alignment: .top, spacing: 18) {
                                 Text(t).font(JT.marker(54)).foregroundColor(.black).frame(width: 100, height: 100).background(RoundedRectangle(cornerRadius: 14).fill(colors[n]))
-                                let row = mine.filter { placed[store.catalog[$0].id] == t }
+                                let row = (n < list.rows.count ? list.rows[n] : []).compactMap { byId[$0] } // songs from other devices you don't have here show too
                                 ScrollView(.horizontal) {
                                     LazyHStack(spacing: 14) {
                                         ForEach(row, id: \.self) { i in
@@ -295,8 +314,8 @@ struct TierListScreen: View {
             }
         }
         .confirmationDialog(choosing.map { store.catalog[$0].name } ?? "", isPresented: Binding(get: { choosing != nil }, set: { if !$0 { choosing = nil } })) {
-            ForEach(tiers, id: \.self) { t in Button("Tier \(t)") { if let i = choosing { set(i, t) }; choosing = nil } }
-            if let i = choosing, placed[store.catalog[i].id] != nil { Button("Take it off the list", role: .destructive) { set(i, nil); choosing = nil } }
+            ForEach(Array(tiers.enumerated()), id: \.offset) { n, t in Button("Tier \(t)") { if let i = choosing { set(i, n) }; choosing = nil } }
+            if let i = choosing, placed.contains(store.catalog[i].id) { Button("Take it off the list", role: .destructive) { set(i, nil); choosing = nil } }
         }
     }
 }

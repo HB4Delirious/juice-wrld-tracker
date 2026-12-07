@@ -504,6 +504,9 @@ struct SettingsView: View {
                     .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
             } header: { Text("New songs").bold() }
             Section {
+                SyncSettings()
+            } header: { Text("Your other devices").bold() }
+            Section {
                 Picker("Crossfade between songs", selection: $crossfade) {
                     Text("Off").tag(0.0); Text("2 seconds").tag(2.0); Text("4 seconds").tag(4.0); Text("6 seconds").tag(6.0); Text("8 seconds").tag(8.0)
                 }
@@ -968,5 +971,18 @@ private struct InboxList: View {
             }
         }
         .padding(16).frame(width: 340).frame(maxHeight: 460)
+    }
+}
+
+/// Sync with the Apple TV, iPhone and other computers on your network (docs/link.md).
+private struct SyncSettings: View {
+    @ObservedObject private var sync = SyncStore.shared
+    @ObservedObject private var link = DeviceLink.shared
+    var body: some View {
+        Toggle("Keep my wishlist, notes, ratings, tier lists and games the same on my other devices", isOn: $sync.on)
+        Text(link.peers.isEmpty ? "No other Juice Tracker on your network right now. Open it on your Apple TV, iPhone or another computer on the same Wi-Fi."
+             : "Connected: " + link.peers.map(\.name).joined(separator: ", "))
+            .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+        if let last = sync.lastSync { Text("Last synced \(last.formatted(.relative(presentation: .named))).").font(.caption).foregroundColor(.secondary) }
     }
 }
