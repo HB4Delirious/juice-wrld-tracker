@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01992B0982BE881220E8632A /* Shelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 980F68258B9E59560E6F935B /* Shelf.swift */; };
 		02EFEF1F3472C9EB65B57AA8 /* Listen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB917EC55D33FFF66D8A6222 /* Listen.swift */; };
 		0382BA04430900C63BFD5235 /* TVStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556129D4258E7F58035AA10F /* TVStore.swift */; };
 		098ACFCA9C65264896190A99 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91210E8F50028A3885B56949 /* Remote.swift */; };
@@ -16,15 +17,18 @@
 		33EED99573ACD933982B8EEE /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864E1C0570057F4490B4EE0A /* Engine.swift */; };
 		35D9790E91BB777D368D1699 /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C73641BBDBFADF3A310014 /* Meter.swift */; };
 		3DDCBB703274219D598EAE5A /* CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3F1488654644E6079DC93B9 /* CarPlay.swift */; };
+		4540B093163BD7C914520509 /* JuiceTrackerTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 83D8FAB48CAA49A01D9BC25E /* JuiceTrackerTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4EE87504351D73388C78973A /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
 		5AC5D357E88A4D3904166144 /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
 		5B6A734D7ADD02B6CAE20ECD /* PhoneStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C9FF96017B5FF52DD756DF1 /* PhoneStats.swift */; };
 		5BA67192C8D8A838D66E2DB5 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF964D9F533C35CE82CDE761 /* PlayerView.swift */; };
+		5DDE313DC90141EE968B3A47 /* ContentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E7F62E92EB97EB135856E12 /* ContentProvider.swift */; };
 		6725DE7DE881898DFC540B86 /* Figtree.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C2909F11ED53AD63E10912E3 /* Figtree.ttf */; };
 		6DC23DC7690DE3BB18A2458D /* Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5CF39C9768A000FB4D69698 /* Link.swift */; };
 		7EB6F83C859F81FCDC2CB036 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 427EE11340A820146B5E6D56 /* Assets.xcassets */; };
 		8299E85E7CC88FEAD4E3EDD7 /* PhonePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA52FC6B681CFE0343B0B072 /* PhonePlayer.swift */; };
 		8B572C775752AB50AD4DA2CC /* Sync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8447EB7C701F24C65E71B70E /* Sync.swift */; };
+		98650F589D316E89660D5225 /* TopShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92992B3607CFFF4B69D70DE8 /* TopShelf.swift */; };
 		A0DE9DCBF9085C341DBAB1B9 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91210E8F50028A3885B56949 /* Remote.swift */; };
 		A1BA740F7668F6146341207D /* Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5CF39C9768A000FB4D69698 /* Link.swift */; };
 		ACF55202EF92F5A67F227C9A /* Ring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79E5B5510173DCC7869EF0D /* Ring.swift */; };
@@ -34,6 +38,7 @@
 		BD8B76B98914D46F29F76C4C /* TVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A07A73758C0B197357B82FC /* TVApp.swift */; };
 		C208225B478874764BAFCFF5 /* PhoneParty.swift in Sources */ = {isa = PBXBuildFile; fileRef = D51D9A7257900EE5F148EE7B /* PhoneParty.swift */; };
 		CA85CE33F27E56846F25829C /* Figtree.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C2909F11ED53AD63E10912E3 /* Figtree.ttf */; };
+		CAAFD049E04E3CE8791E4F7D /* Shelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 980F68258B9E59560E6F935B /* Shelf.swift */; };
 		CB4283B5A185D1BB19BAD330 /* PermanentMarker-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */; };
 		CB95A38E548B3F377DBF484A /* Browse.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC69C90EDDB8F4983D8547E4 /* Browse.swift */; };
 		CE05C3E4E5A53633F0245211 /* Games.swift in Sources */ = {isa = PBXBuildFile; fileRef = 024271E1DFA01C57660C5B6C /* Games.swift */; };
@@ -49,18 +54,47 @@
 		FE949FDDEEE56BFFCF9841CE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 427EE11340A820146B5E6D56 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		FA2531E55286652738E24297 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5D48793D3E3B592CD25E5CAF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 74E45C672DF2977245448A01;
+			remoteInfo = JuiceTrackerTopShelf;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A7A4502BD6A4082A473BB5CD /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4540B093163BD7C914520509 /* JuiceTrackerTopShelf.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		024271E1DFA01C57660C5B6C /* Games.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Games.swift; sourceTree = "<group>"; };
+		2E7F62E92EB97EB135856E12 /* ContentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentProvider.swift; sourceTree = "<group>"; };
+		35C45DF10E3D0C87202D6E10 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		427EE11340A820146B5E6D56 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4C9FF96017B5FF52DD756DF1 /* PhoneStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneStats.swift; sourceTree = "<group>"; };
 		555EDD41E2E5C2E21221FBC1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		556129D4258E7F58035AA10F /* TVStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStore.swift; sourceTree = "<group>"; };
 		6EE28A0929486D274CF00698 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		8256EDEF3A4A970A37D52AA5 /* Art.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
+		83D8FAB48CAA49A01D9BC25E /* JuiceTrackerTopShelf.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = JuiceTrackerTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8447EB7C701F24C65E71B70E /* Sync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sync.swift; sourceTree = "<group>"; };
 		864E1C0570057F4490B4EE0A /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
 		8A07A73758C0B197357B82FC /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
 		91210E8F50028A3885B56949 /* Remote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote.swift; sourceTree = "<group>"; };
+		92992B3607CFFF4B69D70DE8 /* TopShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopShelf.swift; sourceTree = "<group>"; };
+		980F68258B9E59560E6F935B /* Shelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shelf.swift; sourceTree = "<group>"; };
 		9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PermanentMarker-Regular.ttf"; sourceTree = "<group>"; };
 		A3F1488654644E6079DC93B9 /* CarPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlay.swift; sourceTree = "<group>"; };
 		A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneGames.swift; sourceTree = "<group>"; };
@@ -101,6 +135,7 @@
 				CE229745AE4DF8AB99DC80BC /* iOS */,
 				F1C35B6E00D276788674ADC1 /* JuiceTracker */,
 				87169B56768D6C7DE3D20F6C /* Sources */,
+				EA6E8FC3D09F8F1C7D286C00 /* TopShelf */,
 				B1CB52BBC5D299E9FF697844 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -120,6 +155,7 @@
 				C79E5B5510173DCC7869EF0D /* Ring.swift */,
 				8447EB7C701F24C65E71B70E /* Sync.swift */,
 				6EE28A0929486D274CF00698 /* Theme.swift */,
+				92992B3607CFFF4B69D70DE8 /* TopShelf.swift */,
 				8A07A73758C0B197357B82FC /* TVApp.swift */,
 				EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */,
 				556129D4258E7F58035AA10F /* TVStore.swift */,
@@ -131,6 +167,7 @@
 			isa = PBXGroup;
 			children = (
 				E9E9A17E012D427816E35607 /* JuiceTrackeriOS.app */,
+				83D8FAB48CAA49A01D9BC25E /* JuiceTrackerTopShelf.appex */,
 				CB0946D26927B5567464BE3F /* JuiceTrackerTV.app */,
 			);
 			name = Products;
@@ -152,6 +189,16 @@
 			path = iOS;
 			sourceTree = "<group>";
 		};
+		EA6E8FC3D09F8F1C7D286C00 /* TopShelf */ = {
+			isa = PBXGroup;
+			children = (
+				2E7F62E92EB97EB135856E12 /* ContentProvider.swift */,
+				35C45DF10E3D0C87202D6E10 /* Info.plist */,
+				980F68258B9E59560E6F935B /* Shelf.swift */,
+			);
+			path = TopShelf;
+			sourceTree = "<group>";
+		};
 		F1C35B6E00D276788674ADC1 /* JuiceTracker */ = {
 			isa = PBXGroup;
 			children = (
@@ -165,16 +212,35 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		74E45C672DF2977245448A01 /* JuiceTrackerTopShelf */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DAE34FF322D2DE5ACEDFF190 /* Build configuration list for PBXNativeTarget "JuiceTrackerTopShelf" */;
+			buildPhases = (
+				4BD1CCFB7E6528A9C833B5B7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JuiceTrackerTopShelf;
+			packageProductDependencies = (
+			);
+			productName = JuiceTrackerTopShelf;
+			productReference = 83D8FAB48CAA49A01D9BC25E /* JuiceTrackerTopShelf.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		AF711708C69E24D4F822C432 /* JuiceTrackerTV */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E16C213E6DF228DA15DCD3B7 /* Build configuration list for PBXNativeTarget "JuiceTrackerTV" */;
 			buildPhases = (
 				CD763B24205A770FFC7ECC13 /* Sources */,
 				C5400685E4C6882C7367429E /* Resources */,
+				A7A4502BD6A4082A473BB5CD /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5ADD5FE01D8E6E3BE5255DA9 /* PBXTargetDependency */,
 			);
 			name = JuiceTrackerTV;
 			packageProductDependencies = (
@@ -210,6 +276,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					74E45C672DF2977245448A01 = {
+						ProvisioningStyle = Automatic;
+					};
 					AF711708C69E24D4F822C432 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -233,6 +302,7 @@
 			projectRoot = "";
 			targets = (
 				AF711708C69E24D4F822C432 /* JuiceTrackerTV */,
+				74E45C672DF2977245448A01 /* JuiceTrackerTopShelf */,
 				D712761BBA049647CC91B317 /* JuiceTrackeriOS */,
 			);
 		};
@@ -263,6 +333,15 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		4BD1CCFB7E6528A9C833B5B7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5DDE313DC90141EE968B3A47 /* ContentProvider.swift in Sources */,
+				01992B0982BE881220E8632A /* Shelf.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C35D502DD9A46F52C62AA9C4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -302,15 +381,25 @@
 				5AC5D357E88A4D3904166144 /* Plex.swift in Sources */,
 				A0DE9DCBF9085C341DBAB1B9 /* Remote.swift in Sources */,
 				ACF55202EF92F5A67F227C9A /* Ring.swift in Sources */,
+				CAAFD049E04E3CE8791E4F7D /* Shelf.swift in Sources */,
 				8B572C775752AB50AD4DA2CC /* Sync.swift in Sources */,
 				BD8B76B98914D46F29F76C4C /* TVApp.swift in Sources */,
 				2BC2A46A12EFBE8EC4DEF7F8 /* TVPlayer.swift in Sources */,
 				1BD74140A223E6B948E595CD /* TVStore.swift in Sources */,
 				E482A703C5A98B77DF895479 /* Theme.swift in Sources */,
+				98650F589D316E89660D5225 /* TopShelf.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5ADD5FE01D8E6E3BE5255DA9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 74E45C672DF2977245448A01 /* JuiceTrackerTopShelf */;
+			targetProxy = FA2531E55286652738E24297 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		3C43708C608333B3993344EA /* Release */ = {
@@ -376,6 +465,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				"CODE_SIGN_ENTITLEMENTS[sdk=appletvsimulator*]" = TopShelf/TopShelf.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -405,6 +495,23 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		8B19FFEC1D270E78FF6C6F35 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=appletvsimulator*]" = TopShelf/TopShelf.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = TopShelf/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerTV.TopShelf;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
 		};
 		AE049B42460936F0FE098B12 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -471,6 +578,23 @@
 			};
 			name = Debug;
 		};
+		B6F49EBFA6029C4E3782687C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=appletvsimulator*]" = TopShelf/TopShelf.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = TopShelf/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerTV.TopShelf;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
 		D603814EAB22A9F6133A9C0D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -494,6 +618,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				"CODE_SIGN_ENTITLEMENTS[sdk=appletvsimulator*]" = TopShelf/TopShelf.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -523,6 +648,15 @@
 			buildConfigurations = (
 				74361FDEE1E27E88BE2CAC42 /* Debug */,
 				D603814EAB22A9F6133A9C0D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DAE34FF322D2DE5ACEDFF190 /* Build configuration list for PBXNativeTarget "JuiceTrackerTopShelf" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B6F49EBFA6029C4E3782687C /* Debug */,
+				8B19FFEC1D270E78FF6C6F35 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

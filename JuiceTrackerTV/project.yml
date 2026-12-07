@@ -23,6 +23,9 @@ targets:
         buildPhase: resources
       - path: ../JuiceTracker/Engine.swift  # the same engine as the Mac app
       - path: ../JuiceTracker/Link.swift    # your other devices on the network (docs/link.md)
+      - TopShelf/Shelf.swift
+    dependencies:
+      - target: JuiceTrackerTopShelf
     info:
       path: Info.plist
       properties:
@@ -34,11 +37,35 @@ targets:
           NSAllowsLocalNetworking: true     # a Plex server on the home network without HTTPS
         NSLocalNetworkUsageDescription: Juice Tracker finds your Mac, PC and iPhone on your network to keep your tier lists in sync and play what they send to your TV.
         NSBonjourServices: [_juicetracker._tcp]
+        CFBundleURLTypes:                   # Top Shelf picks open juicetracker://play?…
+          - CFBundleURLName: com.hb4delirious.JuiceTrackerTV
+            CFBundleURLSchemes: [juicetracker]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerTV
+        # The App Group the Top Shelf reads needs a paid team; until then only the simulator gets it, so device
+        # builds with the free team still sign (the shelf then shows the static image). Set it for every SDK after.
+        "CODE_SIGN_ENTITLEMENTS[sdk=appletvsimulator*]": TopShelf/TopShelf.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: App Icon & Top Shelf Image
         TARGETED_DEVICE_FAMILY: "3"
+        CODE_SIGN_STYLE: Automatic
+  JuiceTrackerTopShelf:
+    type: app-extension
+    platform: tvOS
+    sources:
+      - path: TopShelf
+        excludes: ["*.entitlements"]
+    info:
+      path: TopShelf/Info.plist
+      properties:
+        CFBundleDisplayName: Juice Tracker
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.tv-top-shelf
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentProvider
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerTV.TopShelf
+        "CODE_SIGN_ENTITLEMENTS[sdk=appletvsimulator*]": TopShelf/TopShelf.entitlements
         CODE_SIGN_STYLE: Automatic
   JuiceTrackeriOS:
     type: application

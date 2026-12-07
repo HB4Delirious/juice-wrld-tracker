@@ -38,7 +38,7 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .environmentObject(store)
         .task {
-            TVSync.start(); await store.load()
+            TVSync.start(); await store.load(); TopShelf.write(store)
             #if DEBUG
             // simulator checks: -party trivia (or heardle) opens a party game at launch
             let args = ProcessInfo.processInfo.arguments
@@ -48,6 +48,7 @@ struct RootView: View {
             }
             #endif
         }
+        .onOpenURL { url in Task { await TopShelf.open(url) } }
         .onReceive(TVPlayer.shared.$picked.dropFirst()) { _ in tab = "player" } // picking a song anywhere jumps to the Player
     }
 }
@@ -87,7 +88,7 @@ struct SettingsScreen: View {
                     Text("\(store.trackFor.count) of \(store.catalog.count) catalog songs found in your library.").font(JT.body(26)).foregroundColor(JT.muted)
                     HStack(spacing: 30) {
                         Button("Read the library again") { Task { await store.loadLibrary() } }
-                        Button("Sign out of Plex") { Plex.signOut(); signedIn = false; store.trackFor = [:]; store.songOf = [:]; store.playCount = [:]; store.playlists = [] }
+                        Button("Sign out of Plex") { Plex.signOut(); signedIn = false; store.trackFor = [:]; store.songOf = [:]; store.playCount = [:]; store.playlists = []; TopShelf.write(store) }
                     }
                 } else if !code.isEmpty {
                     Text("On your phone or computer, go to").font(JT.body(30)).foregroundColor(JT.muted)
