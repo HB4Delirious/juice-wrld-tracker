@@ -40,9 +40,9 @@ struct RootView: View {
         .task {
             TVSync.start(); await store.load(); TopShelf.write(store)
             #if DEBUG
-            // simulator checks: -party trivia (or heardle) opens a party game at launch
+            // simulator checks: -partygame trivia (or heardle) opens a party game at launch
             let args = ProcessInfo.processInfo.arguments
-            if let k = args.firstIndex(of: "-party"), k + 1 < args.count {
+            if let k = args.firstIndex(of: "-partygame"), k + 1 < args.count {
                 try? await Task.sleep(nanoseconds: 1_000_000_000) // after the demo's jump to the Player
                 tab = "party"; PartyHost.shared.open(args[k + 1])
             }
