@@ -8,28 +8,47 @@
 
 /* Begin PBXBuildFile section */
 		02EFEF1F3472C9EB65B57AA8 /* Listen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB917EC55D33FFF66D8A6222 /* Listen.swift */; };
+		0382BA04430900C63BFD5235 /* TVStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556129D4258E7F58035AA10F /* TVStore.swift */; };
 		0D1A47F42B01B96730E4538E /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864E1C0570057F4490B4EE0A /* Engine.swift */; };
 		1BD74140A223E6B948E595CD /* TVStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556129D4258E7F58035AA10F /* TVStore.swift */; };
 		2BC2A46A12EFBE8EC4DEF7F8 /* TVPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */; };
+		33EED99573ACD933982B8EEE /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864E1C0570057F4490B4EE0A /* Engine.swift */; };
 		35D9790E91BB777D368D1699 /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C73641BBDBFADF3A310014 /* Meter.swift */; };
+		4EE87504351D73388C78973A /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
 		5AC5D357E88A4D3904166144 /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
+		5B6A734D7ADD02B6CAE20ECD /* PhoneStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C9FF96017B5FF52DD756DF1 /* PhoneStats.swift */; };
 		5BA67192C8D8A838D66E2DB5 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF964D9F533C35CE82CDE761 /* PlayerView.swift */; };
+		6725DE7DE881898DFC540B86 /* Figtree.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C2909F11ED53AD63E10912E3 /* Figtree.ttf */; };
+		6DC23DC7690DE3BB18A2458D /* Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5CF39C9768A000FB4D69698 /* Link.swift */; };
+		7EB6F83C859F81FCDC2CB036 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 427EE11340A820146B5E6D56 /* Assets.xcassets */; };
+		8299E85E7CC88FEAD4E3EDD7 /* PhonePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA52FC6B681CFE0343B0B072 /* PhonePlayer.swift */; };
 		8B572C775752AB50AD4DA2CC /* Sync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8447EB7C701F24C65E71B70E /* Sync.swift */; };
 		A1BA740F7668F6146341207D /* Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5CF39C9768A000FB4D69698 /* Link.swift */; };
 		ACF55202EF92F5A67F227C9A /* Ring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79E5B5510173DCC7869EF0D /* Ring.swift */; };
 		B0EFCF6F516F9C070D8EF445 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8256EDEF3A4A970A37D52AA5 /* Art.swift */; };
+		B44615AEC1325164D4CA9453 /* PhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5352F7780753E84BA0C9434 /* PhoneApp.swift */; };
+		B7A6B637D48CB236DAC769CC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 555EDD41E2E5C2E21221FBC1 /* Assets.xcassets */; };
 		BD8B76B98914D46F29F76C4C /* TVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A07A73758C0B197357B82FC /* TVApp.swift */; };
 		CA85CE33F27E56846F25829C /* Figtree.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C2909F11ED53AD63E10912E3 /* Figtree.ttf */; };
+		CB4283B5A185D1BB19BAD330 /* PermanentMarker-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */; };
 		CB95A38E548B3F377DBF484A /* Browse.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC69C90EDDB8F4983D8547E4 /* Browse.swift */; };
 		CE05C3E4E5A53633F0245211 /* Games.swift in Sources */ = {isa = PBXBuildFile; fileRef = 024271E1DFA01C57660C5B6C /* Games.swift */; };
 		D301C84D939A1BC1F6E2ED99 /* PermanentMarker-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */; };
+		D485B10EAF3F4446F86DC83E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE28A0929486D274CF00698 /* Theme.swift */; };
+		D55DDB68A31B4064A4555EF0 /* Sync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8447EB7C701F24C65E71B70E /* Sync.swift */; };
+		E04F6901624712A329C82EE2 /* PhoneGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */; };
 		E482A703C5A98B77DF895479 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE28A0929486D274CF00698 /* Theme.swift */; };
+		E97CAF6E367701BD94AF7689 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8256EDEF3A4A970A37D52AA5 /* Art.swift */; };
+		EC02A1B227BC05AD5E448A9B /* TVPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */; };
+		FA729DA3B5104C23B30438AF /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C73641BBDBFADF3A310014 /* Meter.swift */; };
 		FE949FDDEEE56BFFCF9841CE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 427EE11340A820146B5E6D56 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		024271E1DFA01C57660C5B6C /* Games.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Games.swift; sourceTree = "<group>"; };
 		427EE11340A820146B5E6D56 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4C9FF96017B5FF52DD756DF1 /* PhoneStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneStats.swift; sourceTree = "<group>"; };
+		555EDD41E2E5C2E21221FBC1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		556129D4258E7F58035AA10F /* TVStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStore.swift; sourceTree = "<group>"; };
 		6EE28A0929486D274CF00698 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		8256EDEF3A4A970A37D52AA5 /* Art.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
@@ -37,16 +56,21 @@
 		864E1C0570057F4490B4EE0A /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
 		8A07A73758C0B197357B82FC /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
 		9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PermanentMarker-Regular.ttf"; sourceTree = "<group>"; };
+		A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneGames.swift; sourceTree = "<group>"; };
 		AF29AAE650B6FBC7ABEEC440 /* Plex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plex.swift; sourceTree = "<group>"; };
+		BA52FC6B681CFE0343B0B072 /* PhonePlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhonePlayer.swift; sourceTree = "<group>"; };
 		BB917EC55D33FFF66D8A6222 /* Listen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Listen.swift; sourceTree = "<group>"; };
 		BC69C90EDDB8F4983D8547E4 /* Browse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Browse.swift; sourceTree = "<group>"; };
 		C2909F11ED53AD63E10912E3 /* Figtree.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Figtree.ttf; sourceTree = "<group>"; };
 		C79E5B5510173DCC7869EF0D /* Ring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ring.swift; sourceTree = "<group>"; };
 		CB0946D26927B5567464BE3F /* JuiceTrackerTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JuiceTrackerTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF964D9F533C35CE82CDE761 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
+		E5352F7780753E84BA0C9434 /* PhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneApp.swift; sourceTree = "<group>"; };
+		E9E9A17E012D427816E35607 /* JuiceTrackeriOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JuiceTrackeriOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVPlayer.swift; sourceTree = "<group>"; };
 		F2C73641BBDBFADF3A310014 /* Meter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meter.swift; sourceTree = "<group>"; };
 		F5CF39C9768A000FB4D69698 /* Link.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Link.swift; sourceTree = "<group>"; };
+		FD8A8FFD95162C55B06F4F15 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -64,6 +88,7 @@
 			children = (
 				427EE11340A820146B5E6D56 /* Assets.xcassets */,
 				34501779381BF61FA42D57C0 /* Fonts */,
+				CE229745AE4DF8AB99DC80BC /* iOS */,
 				F1C35B6E00D276788674ADC1 /* JuiceTracker */,
 				87169B56768D6C7DE3D20F6C /* Sources */,
 				B1CB52BBC5D299E9FF697844 /* Products */,
@@ -93,9 +118,23 @@
 		B1CB52BBC5D299E9FF697844 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				E9E9A17E012D427816E35607 /* JuiceTrackeriOS.app */,
 				CB0946D26927B5567464BE3F /* JuiceTrackerTV.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		CE229745AE4DF8AB99DC80BC /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				555EDD41E2E5C2E21221FBC1 /* Assets.xcassets */,
+				FD8A8FFD95162C55B06F4F15 /* Info.plist */,
+				E5352F7780753E84BA0C9434 /* PhoneApp.swift */,
+				A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */,
+				BA52FC6B681CFE0343B0B072 /* PhonePlayer.swift */,
+				4C9FF96017B5FF52DD756DF1 /* PhoneStats.swift */,
+			);
+			path = iOS;
 			sourceTree = "<group>";
 		};
 		F1C35B6E00D276788674ADC1 /* JuiceTracker */ = {
@@ -129,6 +168,24 @@
 			productReference = CB0946D26927B5567464BE3F /* JuiceTrackerTV.app */;
 			productType = "com.apple.product-type.application";
 		};
+		D712761BBA049647CC91B317 /* JuiceTrackeriOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC6845FC2997415237E4EDDF /* Build configuration list for PBXNativeTarget "JuiceTrackeriOS" */;
+			buildPhases = (
+				C35D502DD9A46F52C62AA9C4 /* Sources */,
+				E98C2DD47E38DC4D1E1FE7BB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JuiceTrackeriOS;
+			packageProductDependencies = (
+			);
+			productName = JuiceTrackeriOS;
+			productReference = E9E9A17E012D427816E35607 /* JuiceTrackeriOS.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -139,6 +196,9 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					AF711708C69E24D4F822C432 = {
+						ProvisioningStyle = Automatic;
+					};
+					D712761BBA049647CC91B317 = {
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -158,6 +218,7 @@
 			projectRoot = "";
 			targets = (
 				AF711708C69E24D4F822C432 /* JuiceTrackerTV */,
+				D712761BBA049647CC91B317 /* JuiceTrackeriOS */,
 			);
 		};
 /* End PBXProject section */
@@ -173,9 +234,40 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E98C2DD47E38DC4D1E1FE7BB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7A6B637D48CB236DAC769CC /* Assets.xcassets in Resources */,
+				7EB6F83C859F81FCDC2CB036 /* Assets.xcassets in Resources */,
+				6725DE7DE881898DFC540B86 /* Figtree.ttf in Resources */,
+				CB4283B5A185D1BB19BAD330 /* PermanentMarker-Regular.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		C35D502DD9A46F52C62AA9C4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E97CAF6E367701BD94AF7689 /* Art.swift in Sources */,
+				33EED99573ACD933982B8EEE /* Engine.swift in Sources */,
+				6DC23DC7690DE3BB18A2458D /* Link.swift in Sources */,
+				FA729DA3B5104C23B30438AF /* Meter.swift in Sources */,
+				B44615AEC1325164D4CA9453 /* PhoneApp.swift in Sources */,
+				E04F6901624712A329C82EE2 /* PhoneGames.swift in Sources */,
+				8299E85E7CC88FEAD4E3EDD7 /* PhonePlayer.swift in Sources */,
+				5B6A734D7ADD02B6CAE20ECD /* PhoneStats.swift in Sources */,
+				4EE87504351D73388C78973A /* Plex.swift in Sources */,
+				D55DDB68A31B4064A4555EF0 /* Sync.swift in Sources */,
+				EC02A1B227BC05AD5E448A9B /* TVPlayer.swift in Sources */,
+				0382BA04430900C63BFD5235 /* TVStore.swift in Sources */,
+				D485B10EAF3F4446F86DC83E /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		CD763B24205A770FFC7ECC13 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -247,11 +339,11 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = appletvos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
@@ -273,6 +365,23 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerTV;
 				SDKROOT = appletvos;
 				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		74361FDEE1E27E88BE2CAC42 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = iOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerMobile;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -328,18 +437,35 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = appletvos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TVOS_DEPLOYMENT_TARGET = 18.0;
 			};
 			name = Debug;
+		};
+		D603814EAB22A9F6133A9C0D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = iOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerMobile;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		D9F53063179FA2F2C54D187E /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -366,6 +492,15 @@
 			buildConfigurations = (
 				AE049B42460936F0FE098B12 /* Debug */,
 				3C43708C608333B3993344EA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BC6845FC2997415237E4EDDF /* Build configuration list for PBXNativeTarget "JuiceTrackeriOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				74361FDEE1E27E88BE2CAC42 /* Debug */,
+				D603814EAB22A9F6133A9C0D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

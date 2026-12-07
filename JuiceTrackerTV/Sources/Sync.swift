@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Sync on the TV (docs/link.md): your tier lists stay the same here and on your Mac, PC and phone. The wishlist, notes
+// Sync on the TV and iPhone (docs/link.md): your tier lists stay the same here and on your Mac, PC and phone. The wishlist, notes
 // and ratings aren't shown on the TV; it keeps them and passes them on. The games stay per device (the TV's Heardle
 // and Wordle pick from your Plex songs, so their daily rounds aren't the computer's).
 
@@ -35,7 +35,11 @@ struct TierList: Codable, Identifiable, Equatable {
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { SyncStore.shared.changed() }
         }
+        #if os(tvOS)
         DeviceLink.shared.start(kind: "tv", name: UIDevice.current.name)
+        #else
+        DeviceLink.shared.start(kind: "phone", name: UIDevice.current.name)
+        #endif
     }
 
     private static func rawLists() -> [[String: Any]] {

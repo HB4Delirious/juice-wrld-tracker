@@ -98,7 +98,7 @@ struct ChoiceCard: View {
             .padding(24).frame(maxWidth: .infinity, minHeight: detail.isEmpty ? 170 : 220)
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(picked ? JT.lavender : .clear, lineWidth: 5))
         }
-        .buttonStyle(.card)
+        .cardButton()
     }
 }
 
@@ -118,7 +118,7 @@ struct FocusCard<Content: View>: View {
     let action: () -> Void
     @ViewBuilder let content: Content
     var body: some View {
-        Button(action: action) { content }.buttonStyle(.card)
+        Button(action: action) { content }.cardButton()
     }
 }
 
@@ -208,5 +208,16 @@ struct NowPlayingBars: View {
                 .shadow(color: color.opacity(0.8), radius: 6)
             }
         }
+    }
+}
+
+extension View {
+    /// The TV's lifting card style; a plain button elsewhere (the iPhone app shares this file).
+    @ViewBuilder func cardButton() -> some View {
+        #if os(tvOS)
+        buttonStyle(.card)
+        #else
+        buttonStyle(.plain)
+        #endif
     }
 }
