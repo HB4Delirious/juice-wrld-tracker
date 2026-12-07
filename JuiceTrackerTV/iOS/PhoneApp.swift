@@ -26,7 +26,11 @@ struct PhoneRoot: View {
         }
         .tint(JT.lavender)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if player.current != nil { MiniPlayer { showPlayer = true }.padding(.horizontal, 10).padding(.bottom, 54) }
+            VStack(spacing: 8) {
+                TVRemoteBar()
+                if player.current != nil { MiniPlayer { showPlayer = true } }
+            }
+            .padding(.horizontal, 10).padding(.bottom, 54)
         }
         .sheet(isPresented: $showPlayer) { PhonePlayer() }
         .preferredColorScheme(.dark)

@@ -35,6 +35,7 @@ struct TierList: Codable, Identifiable, Equatable {
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { SyncStore.shared.changed() }
         }
+        TVRemote.shared.start()
         #if os(tvOS)
         DeviceLink.shared.start(kind: "tv", name: UIDevice.current.name)
         #else

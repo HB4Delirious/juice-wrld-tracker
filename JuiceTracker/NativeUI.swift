@@ -1177,6 +1177,7 @@ struct SongCard: View {
                     HStack(spacing: 10) { RatingHearts(id: song.s.id); RarityChip(song: song) }.padding(.top, 4)
                 }
                 Spacer()
+                PlayOnTVButton(song: song)
                 Button("Close", action: close).keyboardShortcut(.cancelAction)
             }
             if let d {

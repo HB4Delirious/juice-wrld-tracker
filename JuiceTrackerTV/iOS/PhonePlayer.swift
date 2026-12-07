@@ -27,11 +27,37 @@ struct MiniPlayer: View {
     }
 }
 
+/// What your Apple TV is playing, with its controls, while it plays something sent from here (or anywhere).
+struct TVRemoteBar: View {
+    @EnvironmentObject private var store: TVStore
+    @ObservedObject private var remote = TVRemote.shared
+    var body: some View {
+        if let now = remote.now, let id = now.song, let i = store.catalog.firstIndex(where: { $0.id == id }) {
+            HStack(spacing: 12) {
+                Image(systemName: "appletv.fill").foregroundColor(JT.lavender)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(store.catalog[i].name).font(JT.body(15, .semibold)).foregroundColor(JT.mist).lineLimit(1)
+                    Text("On your TV").font(JT.body(12)).foregroundColor(JT.muted)
+                }
+                Spacer()
+                Button { remote.control("previous") } label: { Image(systemName: "backward.fill") }
+                Button { remote.control("toggle") } label: { Image(systemName: now.playing ? "pause.fill" : "play.fill").font(.title3) }
+                Button { remote.control("next") } label: { Image(systemName: "forward.fill") }
+            }
+            .foregroundColor(JT.mist)
+            .padding(10).padding(.horizontal, 6)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Color(red: 24 / 255, green: 12 / 255, blue: 60 / 255).opacity(0.94)))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(JT.blue.opacity(0.5)))
+        }
+    }
+}
+
 /// The full player: the cover glowing in its own colors with the music, the lyric being sung, a scrub bar and controls.
 struct PhonePlayer: View {
     @EnvironmentObject private var store: TVStore
     @ObservedObject private var player = TVPlayer.shared
     @ObservedObject private var clock = TVPlayer.shared.clock
+    @ObservedObject private var link = DeviceLink.shared // a TV appearing shows its Play on TV button
     @State private var lines: [Engine.LrcLine] = []
     @State private var scrub: Double?
     @Environment(\.dismiss) private var dismiss
@@ -70,6 +96,12 @@ struct PhonePlayer: View {
                     Button { player.next() } label: { Image(systemName: "forward.fill") }
                 }
                 .font(.system(size: 30)).foregroundColor(JT.mist)
+                ForEach(link.peers.filter { $0.kind == "tv" }, id: \.id) { tv in
+                    Button {
+                        TVRemote.shared.play(player.queue, at: player.index, position: clock.time, on: tv); dismiss()
+                    } label: { Label("Play on \(tv.name)", systemImage: "appletv") }
+                    .buttonStyle(.bordered).tint(p.a)
+                }
             }
             Spacer(minLength: 0)
         }

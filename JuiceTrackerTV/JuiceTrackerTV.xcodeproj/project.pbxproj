@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		02EFEF1F3472C9EB65B57AA8 /* Listen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB917EC55D33FFF66D8A6222 /* Listen.swift */; };
 		0382BA04430900C63BFD5235 /* TVStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556129D4258E7F58035AA10F /* TVStore.swift */; };
+		098ACFCA9C65264896190A99 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91210E8F50028A3885B56949 /* Remote.swift */; };
 		0D1A47F42B01B96730E4538E /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864E1C0570057F4490B4EE0A /* Engine.swift */; };
 		1BD74140A223E6B948E595CD /* TVStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556129D4258E7F58035AA10F /* TVStore.swift */; };
 		2BC2A46A12EFBE8EC4DEF7F8 /* TVPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */; };
@@ -24,6 +25,7 @@
 		7EB6F83C859F81FCDC2CB036 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 427EE11340A820146B5E6D56 /* Assets.xcassets */; };
 		8299E85E7CC88FEAD4E3EDD7 /* PhonePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA52FC6B681CFE0343B0B072 /* PhonePlayer.swift */; };
 		8B572C775752AB50AD4DA2CC /* Sync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8447EB7C701F24C65E71B70E /* Sync.swift */; };
+		A0DE9DCBF9085C341DBAB1B9 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91210E8F50028A3885B56949 /* Remote.swift */; };
 		A1BA740F7668F6146341207D /* Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5CF39C9768A000FB4D69698 /* Link.swift */; };
 		ACF55202EF92F5A67F227C9A /* Ring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79E5B5510173DCC7869EF0D /* Ring.swift */; };
 		B0EFCF6F516F9C070D8EF445 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8256EDEF3A4A970A37D52AA5 /* Art.swift */; };
@@ -56,6 +58,7 @@
 		8447EB7C701F24C65E71B70E /* Sync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sync.swift; sourceTree = "<group>"; };
 		864E1C0570057F4490B4EE0A /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
 		8A07A73758C0B197357B82FC /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
+		91210E8F50028A3885B56949 /* Remote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote.swift; sourceTree = "<group>"; };
 		9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PermanentMarker-Regular.ttf"; sourceTree = "<group>"; };
 		A3F1488654644E6079DC93B9 /* CarPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlay.swift; sourceTree = "<group>"; };
 		A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneGames.swift; sourceTree = "<group>"; };
@@ -108,6 +111,7 @@
 				F2C73641BBDBFADF3A310014 /* Meter.swift */,
 				DF964D9F533C35CE82CDE761 /* PlayerView.swift */,
 				AF29AAE650B6FBC7ABEEC440 /* Plex.swift */,
+				91210E8F50028A3885B56949 /* Remote.swift */,
 				C79E5B5510173DCC7869EF0D /* Ring.swift */,
 				8447EB7C701F24C65E71B70E /* Sync.swift */,
 				6EE28A0929486D274CF00698 /* Theme.swift */,
@@ -267,6 +271,7 @@
 				8299E85E7CC88FEAD4E3EDD7 /* PhonePlayer.swift in Sources */,
 				5B6A734D7ADD02B6CAE20ECD /* PhoneStats.swift in Sources */,
 				4EE87504351D73388C78973A /* Plex.swift in Sources */,
+				098ACFCA9C65264896190A99 /* Remote.swift in Sources */,
 				D55DDB68A31B4064A4555EF0 /* Sync.swift in Sources */,
 				EC02A1B227BC05AD5E448A9B /* TVPlayer.swift in Sources */,
 				0382BA04430900C63BFD5235 /* TVStore.swift in Sources */,
@@ -287,6 +292,7 @@
 				35D9790E91BB777D368D1699 /* Meter.swift in Sources */,
 				5BA67192C8D8A838D66E2DB5 /* PlayerView.swift in Sources */,
 				5AC5D357E88A4D3904166144 /* Plex.swift in Sources */,
+				A0DE9DCBF9085C341DBAB1B9 /* Remote.swift in Sources */,
 				ACF55202EF92F5A67F227C9A /* Ring.swift in Sources */,
 				8B572C775752AB50AD4DA2CC /* Sync.swift in Sources */,
 				BD8B76B98914D46F29F76C4C /* TVApp.swift in Sources */,

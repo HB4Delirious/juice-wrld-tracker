@@ -19,8 +19,9 @@ jobs:
           fetch-depth: 0  # tags and history, so make-dmg.sh can read the version and build number
       - run: scripts/test-engine.sh  # the engine must give the answers in tests/fixtures
       - run: scripts/make-dmg.sh
-      # the Apple TV app compiles the same Engine.swift, so an engine change must keep it building
+      # the Apple TV and iPhone apps compile the same Engine.swift, so an engine change must keep it building
       - run: xcodebuild -project JuiceTrackerTV/JuiceTrackerTV.xcodeproj -scheme JuiceTrackerTV -destination 'generic/platform=tvOS Simulator' CODE_SIGN_IDENTITY=- -quiet build
+      - run: xcodebuild -project JuiceTrackerTV/JuiceTrackerTV.xcodeproj -scheme JuiceTrackeriOS -destination 'generic/platform=iOS Simulator' CODE_SIGN_IDENTITY=- -quiet build
       # going live: the app's RTMP sender streams a test picture and tone into ffmpeg, which must be able to decode it
       - name: Live stream self-test
         timeout-minutes: 8

@@ -323,6 +323,8 @@ final class AmbientPlayer: NSObject {
         publish()
     }
     var isPlaying: Bool { player != nil && !isPaused }
+    /// The files coming after this one, in the order they'll play (Play on TV sends them along).
+    var comingPaths: [String] { (upNext.map(\.url) + order.reversed().map { items[$0].url }).map(\.path) }
     private var items: [(url: URL, title: String)] = []
     private var order: [Int] = []
     private var inOrder = false                          // era radio: the era's songs in recording order, not shuffled
