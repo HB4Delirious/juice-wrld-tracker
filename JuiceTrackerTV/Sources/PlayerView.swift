@@ -1,9 +1,13 @@
+import GameController
 import SwiftUI
 
 // The Mac app's Player on the TV, spread over the whole screen: deep space in the song's colors, the black hole with its
 // spinning disc in the middle and the clock over it, the line being sung under it, the queue on a panel turned toward
 // the middle on the left, the song's details on one on the right, and the control pill at the bottom (which shows the
 // cover and title, so nothing repeats them). Your songs slide in from the right.
+//
+// Party mode (the sparkles button) clears everything but the hole, grown big, and the lyrics under it, while the next
+// songs' covers drift by. Any click brings the controls back for a few seconds; Menu leaves party mode.
 
 struct PlayerScreen: View {
     @EnvironmentObject private var store: TVStore
@@ -11,24 +15,38 @@ struct PlayerScreen: View {
     @State private var browsing = false
     @AppStorage("playerPanels") private var panels = true // the queue and the song's details at the sides
     @State private var wave: (scale: CGFloat, alpha: Double) = (1, 0) // the ring that rolls out when a new song starts
+    @State private var party = ProcessInfo.processInfo.arguments.contains("-party") // -party: start in party mode (screenshots)
+    @State private var awake = true // party mode: the controls are showing
+    @State private var poke = 0 // party mode: bumped by any remote input, so the controls fade a few seconds after the last
 
     var body: some View {
         let palette = player.palette
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
-            let hole = min(w * 0.235, h * 0.42), cx = w / 2, cy = h * 0.4
+            let hole = party ? h * 0.56 : min(w * 0.235, h * 0.42), cx = w / 2, cy = h * (party ? 0.44 : 0.4)
             ZStack {
+                if party { Drift(songs: Array(player.upNext.prefix(5)), size: g.size, playing: player.playing).transition(.opacity) }
                 Circle().stroke(AngularGradient(colors: [palette.a, palette.b, palette.c, palette.a], center: .center), lineWidth: 4)
                     .frame(width: hole, height: hole).blur(radius: 2).scaleEffect(wave.scale).opacity(wave.alpha)
                     .position(x: cx, y: cy)
-                MusicCore(palette: palette, hole: hole, playing: player.playing).position(x: cx, y: cy)
-                PlayerClock(size: hole * 0.32, glow: palette.a).position(x: cx, y: cy - hole * 0.68)
-                KaraokeLine(glow: palette.a).frame(width: min(w * 0.6, 1200), height: 170).position(x: cx, y: cy + hole * 0.78)
-                if panels {
+                MusicCore(palette: palette, hole: hole, playing: player.playing, party: party).position(x: cx, y: cy)
+                if !party { PlayerClock(size: hole * 0.32, glow: palette.a).position(x: cx, y: cy - hole * 0.68).transition(.opacity) }
+                KaraokeLine(glow: palette.a, big: party).frame(width: party ? w * 0.8 : min(w * 0.6, 1200), height: 170)
+                    .position(x: cx, y: cy + hole * (party ? 0.7 : 0.78))
+                if panels && !party {
                     QueuePanel().frame(width: w * 0.2).position(x: w * 0.12, y: cy + 10).transition(.move(edge: .leading).combined(with: .opacity))
                     SongDetails().frame(width: w * 0.2).position(x: w * 0.88, y: cy + 10).transition(.move(edge: .trailing).combined(with: .opacity))
                 }
-                ControlBar(browsing: $browsing, panels: $panels).frame(width: min(w - 240, 1320)).position(x: cx, y: h - 70)
+                if !party || awake {
+                    ControlBar(browsing: $browsing, panels: $panels, party: $party).frame(width: min(w - 240, 1320)).position(x: cx, y: h - 70)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                if party && !awake { // takes the first click so it only wakes the controls
+                    Button { awake = true } label: { Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity) }
+                        .buttonStyle(Bare())
+                        .onMoveCommand { _ in awake = true }
+                        .onPlayPauseCommand { player.toggle(); awake = true }
+                }
                 if store.trackFor.isEmpty {
                     Text(store.status.isEmpty ? "Sign in to Plex in Settings to play your music." : store.status)
                         .font(JT.body(28, .semibold)).foregroundColor(JT.mist).padding(.horizontal, 30).padding(.vertical, 16)
@@ -42,12 +60,30 @@ struct PlayerScreen: View {
             }
             .animation(.easeOut(duration: 0.25), value: browsing)
             .animation(.easeInOut(duration: 0.35), value: panels)
+            .animation(.easeInOut(duration: 0.6), value: party)
+            .animation(.easeInOut(duration: 0.4), value: awake)
+            .onExitCommand(perform: party ? { party = false } : nil)
         }
         .background(SpaceField(palette: palette).ignoresSafeArea())
         .onChange(of: player.current) { _, _ in rollWave() }
         // no screensaver while music plays here; it comes back when the music stops or you leave the Player tab
         .onChange(of: player.playing, initial: true) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false; listen(false) }
+        .onChange(of: party, initial: true) { _, on in
+            awake = !on; browsing = false; listen(on)
+        }
+        .task(id: party && awake && !browsing ? poke : -1) { // the controls fade after 5 quiet seconds
+            guard party && awake && !browsing else { return }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            if !Task.isCancelled { awake = false }
+        }
+    }
+
+    /// Party mode: any touch or click on the remote counts as input (buttons swallow clicks before SwiftUI sees them).
+    private func listen(_ on: Bool) {
+        for c in GCController.controllers() {
+            c.microGamepad?.valueChangedHandler = on ? { _, _ in MainActor.assumeIsolated { poke &+= 1 } } : nil
+        }
     }
 
     /// A new song: a ring in its colors rolls out from the hole.
@@ -82,6 +118,7 @@ private struct MusicCore: View {
     let palette: CoverPalette
     let hole: CGFloat
     let playing: Bool
+    var party = false // more of everything: sparks, rings, glow, and the glow drifts through the cover's colors
     @State private var art: CoreArt?
     @State private var asleep = false
 
@@ -89,7 +126,7 @@ private struct MusicCore: View {
         ZStack {
             if let art {
                 TimelineView(.animation(paused: asleep)) { ctx in
-                    frame(LevelMeter.shared.read(at: ctx.date), art)
+                    frame(LevelMeter.shared.read(at: ctx.date), art, ctx.date)
                 }
                 .transition(.opacity)
             }
@@ -106,19 +143,24 @@ private struct MusicCore: View {
 
     private struct Key: Equatable { let palette: CoverPalette; let hole: CGFloat }
 
-    private func frame(_ m: LevelMeter.Reading, _ art: CoreArt) -> some View {
-        let bass = CGFloat(m.bass), level = CGFloat(m.level)
+    private func frame(_ m: LevelMeter.Reading, _ art: CoreArt, _ now: Date) -> some View {
+        let bass = CGFloat(m.bass), level = CGFloat(m.level), more: CGFloat = party ? 1 : 0
         let flash = m.beats.last.map { max(0, 1 - $0.age / 0.3) } ?? 0 // the rim lights up right on the beat
         let spin = Angle.degrees(-m.spin)
+        // party: crossfade the glow from one cover color to the next, 12 s each; otherwise only the first
+        let phase = party ? (now.timeIntervalSinceReferenceDate / 12).truncatingRemainder(dividingBy: 3) : 0
+        let from = Int(phase), mix = phase - Double(from), glowAlpha = min(1, 0.2 + 0.2 * Double(more) + 0.8 * Double(level))
         return ZStack {
-            art.glow.resizable().frame(width: hole * 5, height: hole * 5)
-                .scaleEffect(1 + 0.3 * bass).opacity(0.2 + 0.8 * Double(level))
+            ForEach(party ? [from, (from + 1) % 3] : [0], id: \.self) { k in
+                art.glows[k].resizable().frame(width: hole * 5, height: hole * 5)
+                    .scaleEffect(1 + (0.3 + 0.25 * more) * bass).opacity(glowAlpha * (k == from ? 1 - mix : mix))
+            }
             ForEach(m.beats.indices, id: \.self) { k in
                 let t = m.beats[k].age / 1.6
                 art.beat.resizable().frame(width: hole * 1.2, height: hole * 1.2)
-                    .scaleEffect(1 + 1.7 * t).opacity(0.85 * pow(1 - t, 1.5))
+                    .scaleEffect(1 + (1.7 + 1.3 * more) * t).opacity(0.85 * pow(1 - t, 1.5))
             }
-            Bars(reading: m, palette: palette, hole: hole).frame(width: hole * 2.3, height: hole * 2.3)
+            Bars(reading: m, palette: palette, hole: hole, party: party).frame(width: hole * 2.3, height: hole * 2.3)
             disc(art, near: false, spin: spin, level: level)
             art.ring.resizable().frame(width: hole * 1.4, height: hole * 1.4)
                 .scaleEffect(1 + 0.12 * bass).opacity(0.4 + 0.6 * Double(bass))
@@ -159,6 +201,7 @@ private struct Bars: View {
     let reading: LevelMeter.Reading
     let palette: CoverPalette
     let hole: CGFloat
+    var party = false
     var body: some View {
         Canvas { g, size in
             let c = CGPoint(x: size.width / 2, y: size.height / 2), m = reading
@@ -177,9 +220,9 @@ private struct Bars: View {
                 var seed = beat.seed
                 func next() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 11) / Double(UInt64(1) << 53) }
                 let t = beat.age, ease = 1 - pow(1 - t, 3)
-                for k in 0..<16 {
+                for k in 0..<(party ? 36 : 16) {
                     let a = next() * 2 * .pi, speed = 0.5 + next() * 0.5, d = (3 + next() * 4) * (1 - t)
-                    let r = hole * (0.56 + 0.55 * speed * ease)
+                    let r = hole * (0.56 + (party ? 0.9 : 0.55) * speed * ease)
                     g.fill(Path(ellipseIn: CGRect(x: c.x + cos(a) * r - d / 2, y: c.y + sin(a) * r - d / 2, width: d, height: d)),
                            with: .color(colors[k % 3].opacity(1 - t)))
                 }
@@ -191,7 +234,8 @@ private struct Bars: View {
 
 /// The player's glows, rings, hole and disc in the song's colors, drawn once into pictures so a frame only has to move them.
 @MainActor private struct CoreArt {
-    let glow, beat, ring, halo, hole, rim, disc, sparks: Image
+    let glows: [Image] // the glow led by each of the cover's three colors (party mode cycles them)
+    let beat, ring, halo, hole, rim, disc, sparks: Image
 
     init(palette p: CoverPalette, hole s: CGFloat) {
         func draw<V: View>(_ side: CGFloat, scale: CGFloat, _ v: V) -> Image {
@@ -201,7 +245,9 @@ private struct Bars: View {
         }
         let rainbow = AngularGradient(colors: [p.a, p.b, p.c, p.a], center: .center)
         // soft, so a quarter of the pixels is plenty
-        glow = draw(s * 5, scale: 0.25, Circle().fill(RadialGradient(colors: [p.a.opacity(0.42), p.b.opacity(0.16), .clear], center: .center, startRadius: s * 0.4, endRadius: s * 2.3)))
+        glows = [(p.a, p.b), (p.b, p.c), (p.c, p.a)].map { lead, edge in
+            draw(s * 5, scale: 0.25, Circle().fill(RadialGradient(colors: [lead.opacity(0.42), edge.opacity(0.16), .clear], center: .center, startRadius: s * 0.4, endRadius: s * 2.3)))
+        }
         halo = draw(s * 1.9, scale: 0.5, Circle().fill(RadialGradient(colors: [p.b.opacity(0.9), p.b.opacity(0.35), .clear], center: .center, startRadius: s * 0.46, endRadius: s * 0.92)))
         beat = draw(s * 1.2, scale: 1, Circle().stroke(rainbow, lineWidth: 5).frame(width: s * 1.12, height: s * 1.12).blur(radius: 1.5))
         ring = draw(s * 1.4, scale: 1, Circle().stroke(rainbow, lineWidth: s * 0.07).frame(width: s * 1.1, height: s * 1.1).blur(radius: s * 0.03))
@@ -269,6 +315,7 @@ private struct PlayerClock: View {
 /// The line being sung, its words lighting up as the song gets to them; the word being sung takes the song's color.
 private struct KaraokeLine: View {
     let glow: Color
+    var big = false
     @EnvironmentObject private var store: TVStore
     @ObservedObject private var player = TVPlayer.shared
     @ObservedObject private var clock = TVPlayer.shared.clock
@@ -292,7 +339,7 @@ private struct KaraokeLine: View {
                 Text("Press play").foregroundColor(.white.opacity(0.5))
             }
         }
-        .font(JT.body(54, .heavy))
+        .font(JT.body(big ? 78 : 54, .heavy))
         .lineLimit(2)
         .minimumScaleFactor(0.6)
         .multilineTextAlignment(.center)
@@ -387,6 +434,7 @@ private struct SongDetails: View {
 private struct ControlBar: View {
     @Binding var browsing: Bool
     @Binding var panels: Bool
+    @Binding var party: Bool
     @EnvironmentObject private var store: TVStore
     @ObservedObject private var player = TVPlayer.shared
     @State private var scrub: Double? // where you've wheeled to while scrubbing; nil when not
@@ -425,6 +473,7 @@ private struct ControlBar: View {
             .frame(maxWidth: .infinity)
             Button { panels.toggle() } label: { Image(systemName: panels ? "rectangle.center.inset.filled" : "rectangle.split.3x1") }.buttonStyle(small).disabled(scrubbing)
             Button { browsing.toggle() } label: { Image(systemName: browsing ? "xmark" : "music.note.list") }.buttonStyle(small).disabled(scrubbing)
+            Button { party.toggle() } label: { Image(systemName: party ? "sparkles.slash" : "sparkles") }.buttonStyle(small).disabled(scrubbing)
         }
         .padding(.horizontal, 22).padding(.vertical, 10)
         // the app's night glass: deep purple under a frosted sheen, edged in lavender and the song's color
@@ -527,5 +576,34 @@ private struct Progress: View {
                     .shadow(color: palette.a.opacity(0.8), radius: 5)
             }
         }
+    }
+}
+
+/// A button that draws only its label (the invisible party-mode catcher).
+private struct Bare: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label }
+}
+
+/// Party mode: the next songs' covers drifting slowly across the dark, each in its own lane.
+private struct Drift: View {
+    let songs: [Int]
+    let size: CGSize
+    let playing: Bool
+    private static let lanes: [Double] = [0.14, 0.84, 0.3, 0.68, 0.5]
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !playing)) { ctx in // slow, so 30 fps is plenty
+            let t = ctx.date.timeIntervalSinceReferenceDate
+            ZStack {
+                ForEach(Array(songs.enumerated()), id: \.offset) { k, i in
+                    let f = (t / 90 + Double(k) / Double(songs.count)).truncatingRemainder(dividingBy: 1), side: CGFloat = 200
+                    let x = k % 2 == 0 ? f : 1 - f // every other lane drifts the other way
+                    Artwork(song: i, side: side)
+                        .rotationEffect(.degrees(sin(t / 7 + Double(k)) * 8))
+                        .opacity(0.32)
+                        .position(x: -side + x * (size.width + 2 * side), y: size.height * Self.lanes[k] + sin(t / 5 + Double(k) * 2) * 30)
+                }
+            }
+        }
+        .allowsHitTesting(false)
     }
 }
