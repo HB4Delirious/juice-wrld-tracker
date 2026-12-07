@@ -300,6 +300,35 @@ foreach (var c in fx["csvCases"]!.AsArray())
     }
 }
 
+// Sync merge (docs/link.md): every case in tests/fixtures/sync.json, the same ones the Swift engine passes.
+foreach (var c in JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "sync.json")))!["cases"]!.AsArray())
+{
+    var (entries, changed) = Engine.SyncMerge(c!["local"]!.AsObject(), c["remote"]!.AsObject());
+    Expect(JsonNode.DeepEquals(entries, c["entries"]), () => $"sync: {S(c["name"])}: entries {entries.ToJsonString()}");
+    Expect(changed.SequenceEqual(c["changed"]!.AsArray().Select(S)), () => $"sync: {S(c["name"])}: changed {string.Join(",", changed)}");
+}
+
+// Link loopback: two devices on 127.0.0.1 say hello and swap documents; each ends up with the other's entries.
+{
+    var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); listener.Start();
+    JsonObject docA = new() { ["note/a1"] = new JsonObject { ["t"] = 100L, ["d"] = "A", ["v"] = "from A" } };
+    JsonObject docB = new() { ["note/a1"] = new JsonObject { ["t"] = 50L, ["d"] = "B", ["v"] = "older" }, ["wish/b1"] = new JsonObject { ["t"] = 7L, ["d"] = "B", ["v"] = "2026-12-01T10:00:00Z" } };
+    LinkNode a = new("A", "windows", "PC A") { Document = () => (JsonObject)docA.DeepClone() }, b = new("B", "windows", "PC B") { Document = () => (JsonObject)docB.DeepClone() };
+    var gotA = new TaskCompletionSource<List<string>>(); var gotB = new TaskCompletionSource<List<string>>();
+    a.Received = (_, e) => { var m = Engine.SyncMerge(docA, e); docA = m.Entries; gotA.TrySetResult(m.Changed); };
+    b.Received = (_, e) => { var m = Engine.SyncMerge(docB, e); docB = m.Entries; gotB.TrySetResult(m.Changed); };
+    using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+    var serve = Task.Run(async () => { using var c = await listener.AcceptTcpClientAsync(stop.Token); var s = c.GetStream(); await b.RunAsync(s, s, stop.Token); });
+    using var client = new System.Net.Sockets.TcpClient(); await client.ConnectAsync(System.Net.IPAddress.Loopback, ((System.Net.IPEndPoint)listener.LocalEndpoint).Port);
+    var run = Task.Run(() => a.RunAsync(client.GetStream(), client.GetStream(), stop.Token));
+    var both = await Task.WhenAll(gotA.Task.WaitAsync(stop.Token), gotB.Task.WaitAsync(stop.Token));
+    Expect(both[0].SequenceEqual(["wish/b1"]) && both[1].SequenceEqual(["note/a1"]), () => $"link: changed A {string.Join(",", both[0])}, B {string.Join(",", both[1])}");
+    Expect(JsonNode.DeepEquals(docA, docB), () => $"link: documents differ: {docA.ToJsonString()} vs {docB.ToJsonString()}");
+    Expect(a.Peers.Single().Name == "PC B" && b.Peers.Single().Id == "A", () => "link: each side knows the other after hello");
+    stop.Cancel(); client.Close(); listener.Stop();
+    try { await Task.WhenAll(serve, run); } catch (OperationCanceledException) { }
+}
+
 Console.WriteLine($"{checks - failures} of {checks} engine checks match the page");
 return failures > 0 ? 1 : 0;
 

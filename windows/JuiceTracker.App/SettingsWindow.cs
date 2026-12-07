@@ -26,8 +26,8 @@ public sealed class SettingsWindow : Window
         Background = JT.Brush(Color.FromRgb(20, 10, 44)); WindowStartupLocation = WindowStartupLocation.CenterOwner;
         System.Windows.Documents.TextElement.SetFontFamily(this, JT.Body);
         Content = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        Store.Shared.Changed += Build;
-        Closed += (_, _) => Store.Shared.Changed -= Build;
+        Store.Shared.Changed += Build; Link.Changed += FillSync;
+        Closed += (_, _) => { Store.Shared.Changed -= Build; Link.Changed -= FillSync; };
         Build();
     }
 
@@ -232,6 +232,12 @@ public sealed class SettingsWindow : Window
         var keyRow = UI.Row(10, UI.Text("Stream Key", 14, JT.Muted), liveKey, saveKey); keyRow.Margin = new Thickness(0, 8, 0, 0);
         body.Children.Add(keyRow); body.Children.Add(liveStatus);
 
+        Section("Sync with your other devices");
+        Check("Keep your wishlist, notes, ratings, tier lists, Heardle and Wordle, and trivia bests the same as Juice Tracker on your Mac, Apple TV and phone (on the same network, no account)",
+              store.Me.SyncOn, v => { store.Me.SyncOn = v; if (v) _ = Link.StartAsync(); else Link.Stop(); });
+        body.Children.Add(UI.Muted("The first time, Windows Firewall may ask whether Juice Tracker can use the network: allow it on private networks.", 12, wrap: true).Also(t => t.Margin = new Thickness(0, 6, 0, 0)));
+        body.Children.Add(syncInfo); FillSync();
+
         Section("Your data");
         body.Children.Add(UI.Muted("Your wishlist, notes, ratings, matches and settings are saved on this computer, in:", 13));
         var path = UI.Link(Store.DataDir, () => Process.Start(new ProcessStartInfo("explorer.exe", Store.DataDir) { UseShellExecute = true }), 13);
@@ -240,6 +246,19 @@ public sealed class SettingsWindow : Window
 
         Section("About");
         body.Children.Add(UI.Muted($"Juice Tracker for Windows {typeof(SettingsWindow).Assembly.GetName().Version?.ToString(3)}. Song information comes from juicewrldapi.com; your files never leave this computer.", 13));
+    }
+
+    readonly StackPanel syncInfo = new() { Margin = new Thickness(0, 8, 0, 0) };
+    /// The devices seen right now and the last sync, redrawn on their own so a sync doesn't rebuild the window.
+    void FillSync()
+    {
+        syncInfo.Children.Clear();
+        if (!Store.Shared.Me.SyncOn) return;
+        var devices = Link.Devices;
+        syncInfo.Children.Add(UI.Text(devices.Count == 0 ? "No other devices found right now. Open Juice Tracker on another device on this network."
+            : "On this network now: " + string.Join(", ", devices.Select(d => d.Connected ? d.Name : $"{d.Name} (connecting…)")), 14, wrap: true));
+        syncInfo.Children.Add(UI.Muted(Link.LastSync is { } t ? $"Last synced {t:MMM d, h:mm:ss tt}." : "Not synced yet.", 12));
+        if (Link.Status.Length > 0) syncInfo.Children.Add(UI.Muted(Link.Status, 12, wrap: true));
     }
 
     static string Crossfade(double s) => s == 0 ? "Off" : $"{s:0} seconds";
