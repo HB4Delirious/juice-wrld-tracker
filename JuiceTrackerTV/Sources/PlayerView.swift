@@ -204,31 +204,44 @@ private struct Bars: View {
     var party = false
     var body: some View {
         Canvas { g, size in
-            let c = CGPoint(x: size.width / 2, y: size.height / 2), m = reading
-            let n = m.history.count, turn = -m.spin * .pi / 180
-            for k in 0..<n {
-                let v = CGFloat(m.history[(k + n - 1) % n]), a = Double(k) / Double(n) * 2 * .pi + turn - .pi / 2
-                let r0 = hole * 0.58, r1 = r0 + 4 + v * hole * 0.16
-                var bar = Path()
-                bar.move(to: CGPoint(x: c.x + cos(a) * r0, y: c.y + sin(a) * r0))
-                bar.addLine(to: CGPoint(x: c.x + cos(a) * r1, y: c.y + sin(a) * r1))
-                g.stroke(bar, with: .color((k % 2 == 0 ? palette.a : palette.b).opacity(0.25 + 0.6 * Double(v))), style: StrokeStyle(lineWidth: 4, lineCap: .round))
-            }
-            // sparks: each beat throws a burst from the rim that flies out and fades within a second
-            let colors = [palette.a, palette.b, Color.white]
-            for beat in m.beats where beat.age < 1 {
-                var seed = beat.seed
-                func next() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 11) / Double(UInt64(1) << 53) }
-                let t = beat.age, ease = 1 - pow(1 - t, 3)
-                for k in 0..<(party ? 36 : 16) {
-                    let a = next() * 2 * .pi, speed = 0.5 + next() * 0.5, d = (3 + next() * 4) * (1 - t)
-                    let r = hole * (0.56 + (party ? 0.9 : 0.55) * speed * ease)
-                    g.fill(Path(ellipseIn: CGRect(x: c.x + cos(a) * r - d / 2, y: c.y + sin(a) * r - d / 2, width: d, height: d)),
-                           with: .color(colors[k % 3].opacity(1 - t)))
-                }
-            }
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            drawBars(&g, c)
+            drawSparks(&g, c)
         }
         .drawingGroup()
+    }
+
+    // split out of the Canvas closure: as one expression it timed out the type checker on CI
+    private func drawBars(_ g: inout GraphicsContext, _ c: CGPoint) {
+        let m = reading, n = m.history.count, turn: Double = -m.spin * .pi / 180
+        for k in 0..<n {
+            let v = CGFloat(m.history[(k + n - 1) % n])
+            let a: Double = Double(k) / Double(n) * 2 * .pi + turn - .pi / 2
+            let r0: CGFloat = hole * 0.58, r1: CGFloat = r0 + 4 + v * hole * 0.16
+            var bar = Path()
+            bar.move(to: CGPoint(x: c.x + cos(a) * r0, y: c.y + sin(a) * r0))
+            bar.addLine(to: CGPoint(x: c.x + cos(a) * r1, y: c.y + sin(a) * r1))
+            let color: Color = (k % 2 == 0 ? palette.a : palette.b).opacity(0.25 + 0.6 * Double(v))
+            g.stroke(bar, with: .color(color), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+        }
+    }
+
+    // sparks: each beat throws a burst from the rim that flies out and fades within a second
+    private func drawSparks(_ g: inout GraphicsContext, _ c: CGPoint) {
+        let colors: [Color] = [palette.a, palette.b, Color.white]
+        let count = party ? 36 : 16, reach: Double = party ? 0.9 : 0.55
+        for beat in reading.beats where beat.age < 1 {
+            var seed = beat.seed
+            func next() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 11) / Double(UInt64(1) << 53) }
+            let t: Double = beat.age, ease: Double = 1 - pow(1 - t, 3)
+            for k in 0..<count {
+                let a: Double = next() * 2 * .pi, speed: Double = 0.5 + next() * 0.5
+                let d = CGFloat((3 + next() * 4) * (1 - t))
+                let r: CGFloat = hole * CGFloat(0.56 + reach * speed * ease)
+                let dot = CGRect(x: c.x + cos(a) * r - d / 2, y: c.y + sin(a) * r - d / 2, width: d, height: d)
+                g.fill(Path(ellipseIn: dot), with: .color(colors[k % 3].opacity(1 - t)))
+            }
+        }
     }
 }
 
