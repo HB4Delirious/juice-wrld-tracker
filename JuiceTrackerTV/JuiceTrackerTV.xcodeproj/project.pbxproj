@@ -14,6 +14,7 @@
 		2BC2A46A12EFBE8EC4DEF7F8 /* TVPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */; };
 		33EED99573ACD933982B8EEE /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864E1C0570057F4490B4EE0A /* Engine.swift */; };
 		35D9790E91BB777D368D1699 /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C73641BBDBFADF3A310014 /* Meter.swift */; };
+		3DDCBB703274219D598EAE5A /* CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3F1488654644E6079DC93B9 /* CarPlay.swift */; };
 		4EE87504351D73388C78973A /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
 		5AC5D357E88A4D3904166144 /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
 		5B6A734D7ADD02B6CAE20ECD /* PhoneStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C9FF96017B5FF52DD756DF1 /* PhoneStats.swift */; };
@@ -56,12 +57,14 @@
 		864E1C0570057F4490B4EE0A /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
 		8A07A73758C0B197357B82FC /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
 		9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PermanentMarker-Regular.ttf"; sourceTree = "<group>"; };
+		A3F1488654644E6079DC93B9 /* CarPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlay.swift; sourceTree = "<group>"; };
 		A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneGames.swift; sourceTree = "<group>"; };
 		AF29AAE650B6FBC7ABEEC440 /* Plex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plex.swift; sourceTree = "<group>"; };
 		BA52FC6B681CFE0343B0B072 /* PhonePlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhonePlayer.swift; sourceTree = "<group>"; };
 		BB917EC55D33FFF66D8A6222 /* Listen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Listen.swift; sourceTree = "<group>"; };
 		BC69C90EDDB8F4983D8547E4 /* Browse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Browse.swift; sourceTree = "<group>"; };
 		C2909F11ED53AD63E10912E3 /* Figtree.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Figtree.ttf; sourceTree = "<group>"; };
+		C692AB10BDE9DD124681D634 /* CarPlay.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CarPlay.entitlements; sourceTree = "<group>"; };
 		C79E5B5510173DCC7869EF0D /* Ring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ring.swift; sourceTree = "<group>"; };
 		CB0946D26927B5567464BE3F /* JuiceTrackerTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JuiceTrackerTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF964D9F533C35CE82CDE761 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
@@ -128,6 +131,8 @@
 			isa = PBXGroup;
 			children = (
 				555EDD41E2E5C2E21221FBC1 /* Assets.xcassets */,
+				C692AB10BDE9DD124681D634 /* CarPlay.entitlements */,
+				A3F1488654644E6079DC93B9 /* CarPlay.swift */,
 				FD8A8FFD95162C55B06F4F15 /* Info.plist */,
 				E5352F7780753E84BA0C9434 /* PhoneApp.swift */,
 				A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */,
@@ -253,6 +258,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E97CAF6E367701BD94AF7689 /* Art.swift in Sources */,
+				3DDCBB703274219D598EAE5A /* CarPlay.swift in Sources */,
 				33EED99573ACD933982B8EEE /* Engine.swift in Sources */,
 				6DC23DC7690DE3BB18A2458D /* Link.swift in Sources */,
 				FA729DA3B5104C23B30438AF /* Meter.swift in Sources */,
@@ -372,6 +378,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = iOS/CarPlay.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = iOS/Info.plist;
@@ -454,6 +461,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = iOS/CarPlay.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = iOS/Info.plist;
