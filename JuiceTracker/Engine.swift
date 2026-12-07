@@ -1820,3 +1820,26 @@ extension Engine {
         return URL(string: "https://juicewrldapi.com/juicewrld/files/download/?path=" + encodeURIComponent(p))
     }
 }
+
+// MARK: - Sync (docs/link.md)
+
+extension Engine {
+    /// Merges another device's sync entries into ours: per key the newer entry wins (larger `t`, then larger device id
+    /// `d`; a tie on both keeps ours). Returns the merged entries and, sorted, the keys the other side won, which are the
+    /// ones to apply to this device's data.
+    static func syncMerge(_ local: [String: [String: Any]], _ remote: [String: [String: Any]]) -> (entries: [String: [String: Any]], changed: [String]) {
+        var out = local, changed: [String] = []
+        for (key, theirs) in remote {
+            if let ours = local[key], !syncNewer(theirs, than: ours) { continue }
+            out[key] = theirs
+            changed.append(key)
+        }
+        return (out, changed.sorted())
+    }
+
+    static func syncNewer(_ a: [String: Any], than b: [String: Any]) -> Bool {
+        let ta = (a["t"] as? NSNumber)?.int64Value ?? 0, tb = (b["t"] as? NSNumber)?.int64Value ?? 0
+        if ta != tb { return ta > tb }
+        return Array((b["d"] as? String ?? "").utf8).lexicographicallyPrecedes(Array((a["d"] as? String ?? "").utf8)) // a's id is larger, byte by byte (as C# compares)
+    }
+}

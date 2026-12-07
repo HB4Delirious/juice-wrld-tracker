@@ -317,6 +317,15 @@ import Foundation
             } catch { expect(false, "\(name): adding cover art failed: \(error.localizedDescription)") }
         }
 
+        // Sync merge (docs/link.md): the cases the C# engine checks too.
+        let sync = try JSONSerialization.jsonObject(with: Data(contentsOf: dir.appendingPathComponent("sync.json"))) as! [String: Any]
+        for c in sync["cases"] as! [[String: Any]] {
+            let name = c["name"] as! String
+            let got = Engine.syncMerge(c["local"] as! [String: [String: Any]], c["remote"] as! [String: [String: Any]])
+            expect(same(got.entries, c["entries"]), "sync: \(name): entries \(got.entries)")
+            expect(got.changed == c["changed"] as! [String], "sync: \(name): changed \(got.changed)")
+        }
+
         print("\(checks - failures) of \(checks) engine checks match the page")
         if failures > 0 { exit(1) }
     }
