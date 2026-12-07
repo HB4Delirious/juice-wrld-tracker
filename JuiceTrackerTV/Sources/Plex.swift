@@ -103,6 +103,19 @@ enum Plex {
         }
         return out
     }
+    /// Every track play on the server since `start`, oldest first: the track's key and when it was played.
+    static func history(since start: Date) async throws -> [(key: String, at: Date)] {
+        var out: [(key: String, at: Date)] = [], from = 0
+        while true {
+            let page = try await call("/status/sessions/history/all?sort=viewedAt:asc&viewedAt%3E=\(Int(start.timeIntervalSince1970))"
+                                      + "&X-Plex-Container-Start=\(from)&X-Plex-Container-Size=500")["Metadata"] as? [[String: Any]] ?? []
+            for p in page where p["type"] as? String == "track" {
+                if let key = p["ratingKey"] as? String, let at = (p["viewedAt"] as? NSNumber)?.doubleValue { out.append((key, Date(timeIntervalSince1970: at))) }
+            }
+            if page.count < 500 { return out }
+            from += 500
+        }
+    }
     /// Your audio playlists, with their tracks' keys in order.
     static func playlists() async throws -> [(title: String, keys: [String])] {
         var out: [(String, [String])] = []

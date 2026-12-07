@@ -4,6 +4,7 @@ import SwiftUI
 
 struct StatsScreen: View {
     @EnvironmentObject private var store: TVStore
+    @State private var wrapped = false
 
     var body: some View {
         let owned = store.owned
@@ -12,6 +13,23 @@ struct StatsScreen: View {
         let plays = owned.reduce(0) { $0 + store.plays($1) }
         let hours = owned.reduce(0.0) { $0 + Double(store.plays($1)) * (store.trackFor[$1]?.seconds ?? 0) } / 3600
         Screen(title: "Stats") {
+            if WrappedReview.showing {
+                Button { wrapped = true } label: {
+                    HStack(spacing: 30) {
+                        Image("jt-planet").resizable().scaledToFit().frame(height: 90)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Your \(String(WrappedReview.year)) Wrapped").font(JT.marker(48)).foregroundColor(JT.mist)
+                            Text("Your year with Juice WRLD, in a few slides.").font(JT.body(24)).foregroundColor(JT.muted)
+                        }
+                        Spacer()
+                        Image(systemName: "play.fill").font(.system(size: 40)).foregroundColor(JT.mist)
+                    }
+                    .padding(.horizontal, 40).padding(.vertical, 20).frame(width: 1640)
+                    .background(LinearGradient(colors: [JT.purple, JT.lavender.opacity(0.75)], startPoint: .leading, endPoint: .trailing))
+                }
+                .buttonStyle(.card)
+                .fullScreenCover(isPresented: $wrapped) { WrappedStory().environmentObject(store) }
+            }
             HStack(alignment: .top, spacing: 70) {
                 VStack(alignment: .leading, spacing: 26) {
                     HStack(spacing: 50) {
@@ -53,7 +71,7 @@ struct StatsScreen: View {
 }
 
 /// A number that counts up from zero when it first shows.
-private struct CountUp: View {
+struct CountUp: View {
     let target: Double
     @State private var shown = 0.0
     var body: some View {
