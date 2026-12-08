@@ -88,13 +88,16 @@ struct PhonePlayer: View {
 
     var body: some View {
         GeometryReader { g in
-            let panels = g.size.width > g.size.height * 1.15 && g.size.width >= 820
-            VStack(spacing: 0) {
-                header
-                stage(panels: panels).frame(maxHeight: .infinity)
-                pill.frame(maxWidth: 620)
+            let wide = g.size.width > g.size.height * 1.15
+            VStack(spacing: 8) {
+                stage(panels: wide && g.size.width >= 820).frame(maxHeight: .infinity)
+                    .overlay(alignment: .topLeading) {
+                        Button { dismiss() } label: { Image(systemName: "chevron.down").font(.title3.bold()).foregroundColor(JT.mist).frame(width: 44, height: 44) }
+                            .accessibilityLabel("Close the player")
+                    }
+                pill(wide: wide).frame(maxWidth: wide ? 980 : 620)
             }
-            .padding(.horizontal, 16).padding(.bottom, 10)
+            .padding(.horizontal, 12).padding(.bottom, 6)
         }
         .background(SpaceField(palette: player.palette).ignoresSafeArea())
         .offset(y: drag)
@@ -106,25 +109,17 @@ struct PhonePlayer: View {
         .preferredColorScheme(.dark)
     }
 
-    private var header: some View {
-        ZStack {
-            Text("Now playing").font(JT.body(14, .semibold)).foregroundColor(JT.muted)
-            HStack {
-                Button { dismiss() } label: { Image(systemName: "chevron.down").font(.title3.bold()).frame(width: 44, height: 44) }
-                    .accessibilityLabel("Close the player")
-                Spacer()
-            }
-        }
-        .foregroundColor(JT.mist).padding(.top, 6)
-    }
-
-    /// The hole with the clock over it and the lyrics under it, sized to the room left; the panels beside it when wide.
+    /// The clock, the hole and the lyrics, as big as the room allows and centered in it; the panels beside them when wide.
+    /// From the top: the clock (about 0.93 of the hole over its center), the hole, then the lyrics from 0.62 under it.
     private func stage(panels: Bool) -> some View {
         GeometryReader { g in
             let p = player.palette, w = g.size.width, h = g.size.height
-            let side = panels ? w * 0.24 : 0, mid = w - side * 2
-            let hole = max(60, min(mid * 0.4, h * 0.34)), cx = w / 2, cy = h * 0.46
-            let words = min(1, max(0.45, hole / 300)), below = cy + hole * 0.62 // the TV's hole is ~450 points
+            let side = panels ? min(w * 0.25, 340) : 0, mid = w - side * 2
+            // the lyrics take about 0.55 of the hole (never under 96); so the whole stack is about 2.1 holes tall
+            let hole = max(80, min(mid * 0.5, (h - 30) / 2.1))
+            let words = min(1, max(0.5, hole / 300)) // the TV's hole is ~450 points with these words at 1
+            let lyrics = max(96, hole * 0.55), tall = hole * 1.55 + lyrics + 10
+            let cx = w / 2, cy = max(0, (h - tall) / 2) + hole * 0.93 + 10, below = cy + hole * 0.62
             ZStack {
                 Circle().stroke(AngularGradient(colors: [p.a, p.b, p.c, p.a], center: .center), lineWidth: 3)
                     .frame(width: hole, height: hole).blur(radius: 2).scaleEffect(wave.scale).opacity(wave.alpha)
@@ -133,62 +128,90 @@ struct PhonePlayer: View {
                 PlayerClock(size: hole * 0.32, glow: p.a, scale: words).position(x: cx, y: cy - hole * 0.72)
                 KaraokeLine(glow: p.a, scale: words).frame(width: mid - 16, height: max(0, h - below)).position(x: cx, y: (h + below) / 2)
                 if panels {
-                    let s = max(0.5, side / 384) // the TV's panels are ~384 points wide
-                    QueuePanel(scale: s).frame(width: side).position(x: side / 2, y: cy)
-                    SongDetails(scale: s).frame(width: side).position(x: w - side / 2, y: cy)
+                    let s = max(0.55, side / 384) // the TV's panels are ~384 points wide
+                    QueuePanel(scale: s).frame(width: side).position(x: side / 2, y: h / 2)
+                    SongDetails(scale: s).frame(width: side).position(x: w - side / 2, y: h / 2)
                 }
             }
         }
     }
 
-    /// The pill at the bottom: the song, its progress, and shuffle, previous, play/pause, next and the queue.
-    private var pill: some View {
-        let p = player.palette, song = player.current.map { store.catalog[$0] }
-        return VStack(spacing: 10) {
-            HStack(spacing: 12) {
-                if let i = player.current { Artwork(song: i, side: 46, radius: 9) }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(song?.name ?? "Nothing playing").font(JT.marker(20)).foregroundColor(JT.mist).lineLimit(1).minimumScaleFactor(0.6)
-                    if let song { Text(Engine.eraName(song)).font(JT.body(13, .medium)).foregroundColor(p.a).lineLimit(1) }
+    /// The pill at the bottom: the song, its progress, and shuffle, previous, play/pause, next and the queue. Stacked in
+    /// three rows when upright; one row when wide, so the hole keeps the height.
+    @ViewBuilder private func pill(wide: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: wide ? 24 : 26, style: .continuous)
+        Group {
+            if wide {
+                HStack(spacing: 16) {
+                    nowPlaying.frame(maxWidth: 240, alignment: .leading)
+                    buttons(play: 50).frame(width: 260)
+                    progress
+                    tvButtons
                 }
-                Spacer(minLength: 0)
-                ForEach(link.peers.filter { $0.kind == "tv" }, id: \.id) { tv in
-                    Button {
-                        TVRemote.shared.play(player.queue, at: player.index, position: clock.time, on: tv); dismiss()
-                    } label: { Image(systemName: "appletv.fill").font(.title3).frame(width: 40, height: 40) }
-                    .accessibilityLabel("Play on \(tv.name)")
+                .padding(.horizontal, 14).padding(.vertical, 8)
+            } else {
+                VStack(spacing: 6) {
+                    HStack(spacing: 12) { nowPlaying; Spacer(minLength: 0); tvButtons }
+                    progress
+                    buttons(play: 58).padding(.horizontal, 8)
                 }
+                .padding(14)
             }
-            VStack(spacing: 2) {
-                Slider(value: Binding(get: { scrub ?? clock.time }, set: { scrub = $0 }), in: 0...max(player.length, 1)) { editing in
-                    if !editing, let s = scrub { player.seek(to: s); scrub = nil }
-                }
-                .tint(p.a)
-                HStack { Text(clockText(scrub ?? clock.time)); Spacer(); Text("-" + clockText(player.length - (scrub ?? clock.time))) }
-                    .font(JT.body(12).monospacedDigit()).foregroundColor(JT.muted)
-            }
-            HStack {
-                Button { player.play(store.ownedSorted.shuffled()) } label: { Image(systemName: "shuffle") }.accessibilityLabel("Shuffle everything")
-                Spacer()
-                Button { player.previous() } label: { Image(systemName: "backward.fill") }.accessibilityLabel("Previous song")
-                Spacer()
-                Button { player.toggle() } label: {
-                    Image(systemName: player.playing ? "pause.fill" : "play.fill").font(.system(size: 28))
-                        .frame(width: 66, height: 66).background(Circle().fill(JT.mist)).foregroundColor(JT.night)
-                        .shadow(color: p.a.opacity(0.6), radius: 16)
-                }
-                .accessibilityLabel(player.playing ? "Pause" : "Play")
-                Spacer()
-                Button { player.next() } label: { Image(systemName: "forward.fill") }.accessibilityLabel("Next song")
-                Spacer()
-                Button { showQueue = true } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Up next")
-            }
-            .font(.system(size: 22)).foregroundColor(JT.mist).padding(.horizontal, 8)
         }
         .foregroundColor(JT.mist)
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(.ultraThinMaterial))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
+        .background(shape.fill(.ultraThinMaterial))
+        .overlay(shape.stroke(Color.white.opacity(0.14), lineWidth: 1))
+    }
+
+    private var nowPlaying: some View {
+        let song = player.current.map { store.catalog[$0] }
+        return HStack(spacing: 12) {
+            if let i = player.current { Artwork(song: i, side: 44, radius: 9) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(song?.name ?? "Nothing playing").font(JT.marker(19)).foregroundColor(JT.mist).lineLimit(1).minimumScaleFactor(0.6)
+                if let song { Text(Engine.eraName(song)).font(JT.body(13, .medium)).foregroundColor(player.palette.a).lineLimit(1) }
+            }
+        }
+    }
+
+    private var progress: some View {
+        VStack(spacing: 0) {
+            Slider(value: Binding(get: { scrub ?? clock.time }, set: { scrub = $0 }), in: 0...max(player.length, 1)) { editing in
+                if !editing, let s = scrub { player.seek(to: s); scrub = nil }
+            }
+            .tint(player.palette.a)
+            HStack { Text(clockText(scrub ?? clock.time)); Spacer(); Text("-" + clockText(player.length - (scrub ?? clock.time))) }
+                .font(JT.body(12).monospacedDigit()).foregroundColor(JT.muted)
+        }
+    }
+
+    private func buttons(play: CGFloat) -> some View {
+        HStack {
+            Button { player.play(store.ownedSorted.shuffled()) } label: { Image(systemName: "shuffle") }.accessibilityLabel("Shuffle everything")
+            Spacer(minLength: 0)
+            Button { player.previous() } label: { Image(systemName: "backward.fill") }.accessibilityLabel("Previous song")
+            Spacer(minLength: 0)
+            Button { player.toggle() } label: {
+                Image(systemName: player.playing ? "pause.fill" : "play.fill").font(.system(size: play * 0.42))
+                    .frame(width: play, height: play).background(Circle().fill(JT.mist)).foregroundColor(JT.night)
+                    .shadow(color: player.palette.a.opacity(0.6), radius: 14)
+            }
+            .accessibilityLabel(player.playing ? "Pause" : "Play")
+            Spacer(minLength: 0)
+            Button { player.next() } label: { Image(systemName: "forward.fill") }.accessibilityLabel("Next song")
+            Spacer(minLength: 0)
+            Button { showQueue = true } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Up next")
+        }
+        .font(.system(size: 21)).foregroundColor(JT.mist)
+    }
+
+    private var tvButtons: some View {
+        ForEach(link.peers.filter { $0.kind == "tv" }, id: \.id) { tv in
+            Button {
+                TVRemote.shared.play(player.queue, at: player.index, position: clock.time, on: tv); dismiss()
+            } label: { Image(systemName: "appletv.fill").font(.title3).frame(width: 40, height: 40) }
+            .accessibilityLabel("Play on \(tv.name)")
+        }
     }
 
     /// A new song: a ring in its colors rolls out from the hole.
