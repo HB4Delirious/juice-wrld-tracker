@@ -16,26 +16,29 @@ private func saveToday(_ list: [String], answer: String) -> String { "d\(Engine.
 struct GamesScreen: View {
     var body: some View {
         Page(title: "Games") {
-            game("Party on TV", "jt-sticker6", "Play Trivia or Heardle on your Apple TV with friends' phones as buzzers.") { PhonePartyScreen() }
-            game("Trivia", "jt-flash", "Ten questions about the songs.") { PhoneTrivia() }
-            game("Heardle", "jt-era-mic", "Name today's song from a clip.") { PhoneHeardle() }
-            game("Wordle", "jt-era-globe", "Guess today's song title.") { PhoneWordle() }
-            game("Tier list", "jt-era-999", "Rank your songs, synced with your other devices.") { PhoneTierList() }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 14)], spacing: 14) {
+                game("Party on TV", "jt-sticker6", "Play on your Apple TV with phones as buzzers.", wide: true) { PhonePartyScreen() }
+                game("Trivia", "jt-era-vinyl", "Ten questions about the songs.") { PhoneTrivia() }
+                game("Heardle", "jt-era-mic", "Name today's song from a clip.") { PhoneHeardle() }
+                game("Wordle", "jt-era-globe", "Guess today's song title.") { PhoneWordle() }
+                game("Tier list", "jt-era-999", "Rank your songs, synced with your other devices.") { PhoneTierList() }
+            }
         }
     }
-    private func game<D: View>(_ title: String, _ image: String, _ detail: String, @ViewBuilder _ dest: @escaping () -> D) -> some View {
+    private func game<D: View>(_ title: String, _ image: String, _ detail: String, wide: Bool = false, @ViewBuilder _ dest: @escaping () -> D) -> some View {
         NavigationLink { dest() } label: {
-            HStack(spacing: 16) {
-                Image(image).resizable().scaledToFit().frame(width: 56, height: 56)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(JT.marker(22)).foregroundColor(JT.mist)
-                    Text(detail).font(JT.body(14)).foregroundColor(JT.muted).multilineTextAlignment(.leading)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundColor(JT.muted)
+            VStack(alignment: .leading, spacing: 8) {
+                Image(image).resizable().scaledToFit().frame(height: 64).shadow(color: JT.lavender.opacity(0.45), radius: 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(title).font(JT.marker(22)).foregroundColor(JT.mist)
+                Text(detail).font(JT.body(14)).foregroundColor(JT.muted).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
-            .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color.white.opacity(0.07)))
+            .padding(16).frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
+            .background(wide ? RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [JT.purple.opacity(0.7), JT.lavender.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing)) : nil)
+            .card()
         }
+        .buttonStyle(.plain)
     }
 }
 

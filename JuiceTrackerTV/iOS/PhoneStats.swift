@@ -11,34 +11,60 @@ struct PhoneStats: View {
         let plays = owned.reduce(0) { $0 + store.plays($1) }
         let hours = owned.reduce(0.0) { $0 + Double(store.plays($1)) * (store.trackFor[$1]?.seconds ?? 0) } / 3600
         Page(title: "Stats") {
-            HStack {
-                stat("\(owned.count)", "of \(store.catalog.count) songs"); Spacer()
-                stat("\(plays)", "plays"); Spacer()
-                stat("\(Int(hours))", "hours")
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
+                stat("\(owned.count)", "of \(store.catalog.count) songs", "music.note")
+                stat("\(plays)", "plays on Plex", "play.fill")
+                stat("\(Int(hours))", "hours listened", "clock.fill")
             }
-            .padding().background(RoundedRectangle(cornerRadius: 18).fill(Color.white.opacity(0.07)))
-            HStack {
-                NavigationLink { PhoneBadges() } label: { Label("Badges", systemImage: "rosette") }.buttonStyle(.bordered)
-                NavigationLink { PhoneTimeline() } label: { Label("Timeline", systemImage: "calendar") }.buttonStyle(.bordered)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
+                link("Badges", "jt-heart", "What you've earned") { PhoneBadges() }
+                link("Timeline", "jt-era-globe", "Songs by month") { PhoneTimeline() }
             }
-            Text("Most played").font(JT.marker(24)).foregroundColor(JT.mist)
-            if top.isEmpty { Text("Play some songs and your favorites show up here.").font(JT.body(15)).foregroundColor(JT.muted) }
-            ForEach(top, id: \.self) { i in PhoneSongRow(song: i) { TVPlayer.shared.play(top, at: top.firstIndex(of: i) ?? 0) } }
-            Text("By era").font(JT.marker(24)).foregroundColor(JT.mist)
-            ForEach(eras, id: \.name) { e in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack { Text(e.name).font(JT.body(15, .semibold)).foregroundColor(JT.mist); Spacer(); Text("\(e.have) / \(e.total)").font(JT.body(13)).foregroundColor(JT.muted) }
-                    ProgressView(value: Double(e.have), total: Double(max(e.total, 1))).tint(e.have == e.total ? JT.have : JT.lavender)
+            // side by side on a wide window, one after the other on a phone
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 340), spacing: 24, alignment: .top)], alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Heading(text: "Most played")
+                    if top.isEmpty { Text("Play some songs and your favorites show up here.").font(JT.body(15)).foregroundColor(JT.muted) }
+                    ForEach(Array(top.enumerated()), id: \.offset) { n, i in PhoneSongRow(song: i) { TVPlayer.shared.play(top, at: n) } }
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    Heading(text: "By era")
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(eras, id: \.name) { e in
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack { Text(e.name).font(JT.body(15, .semibold)).foregroundColor(JT.mist); Spacer(); Text("\(e.have) / \(e.total)").font(JT.body(13).monospacedDigit()).foregroundColor(JT.muted) }
+                                ProgressView(value: Double(e.have), total: Double(max(e.total, 1))).tint(e.have == e.total ? JT.have : JT.lavender)
+                            }
+                        }
+                    }
+                    .padding(16).card()
                 }
             }
         }
     }
 
-    private func stat(_ big: String, _ small: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(big).font(JT.marker(32)).foregroundColor(JT.lavender).shadow(color: JT.lavender.opacity(0.6), radius: 8)
+    private func link<D: View>(_ title: String, _ image: String, _ detail: String, @ViewBuilder _ dest: @escaping () -> D) -> some View {
+        NavigationLink { dest() } label: {
+            HStack(spacing: 12) {
+                Image(image).resizable().scaledToFit().frame(width: 40, height: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(JT.marker(19)).foregroundColor(JT.mist)
+                    Text(detail).font(JT.body(12)).foregroundColor(JT.muted).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12).card()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func stat(_ big: String, _ small: String, _ icon: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Image(systemName: icon).foregroundColor(JT.lavender)
+            Text(big).font(JT.marker(32)).foregroundColor(JT.mist).shadow(color: JT.lavender.opacity(0.6), radius: 8).lineLimit(1).minimumScaleFactor(0.6)
             Text(small).font(JT.body(12)).foregroundColor(JT.muted)
         }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading).card()
     }
 }
 
