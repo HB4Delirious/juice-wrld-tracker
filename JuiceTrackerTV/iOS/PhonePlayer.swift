@@ -72,96 +72,94 @@ struct TVRemoteBar: View {
     }
 }
 
-/// The full player: the cover glowing in its own colors with the music over a blur of itself, the lyric being sung, a
-/// scrub bar, controls and what's up next. Side by side when the window is wider than tall (a turned phone, an opened
-/// Duo), stacked otherwise; the cover takes whatever room there is. Swipe down or tap the chevron to close.
+/// The Mac app's Player on the phone: deep space in the song's colors, the black hole with its spinning disc, the clock
+/// over it, the line being sung under it and the control pill at the bottom. With room at the sides (a Duo opened flat,
+/// an iPad) the queue and the song's details sit on panels turned toward the hole, as on the TV. Swipe down to close.
 struct PhonePlayer: View {
     @EnvironmentObject private var store: TVStore
     @ObservedObject private var player = TVPlayer.shared
     @ObservedObject private var clock = TVPlayer.shared.clock
     @ObservedObject private var link = DeviceLink.shared // a TV appearing shows its Play on TV button
-    @State private var lines: [Engine.LrcLine] = []
     @State private var scrub: Double?
     @State private var drag: CGFloat = 0
     @State private var showQueue = false
+    @State private var wave: (scale: CGFloat, alpha: Double) = (1, 0) // the ring that rolls out when a new song starts
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let p = player.palette
         GeometryReader { g in
-            let wide = g.size.width > g.size.height * 1.15
-            // stacked, the controls need about 440 points of height; the cover takes what's left (never under 120)
-            let side = wide ? min(g.size.height - 120, g.size.width * 0.42) : max(120, min(g.size.width - 56, g.size.height - 440))
+            let panels = g.size.width > g.size.height * 1.15 && g.size.width >= 820
             VStack(spacing: 0) {
                 header
-                if let i = player.current {
-                    if wide {
-                        HStack(spacing: 40) {
-                            cover(i, side: side)
-                            controls(i).frame(maxWidth: 460)
-                        }
-                        .frame(maxHeight: .infinity)
-                    } else {
-                        VStack(spacing: 18) {
-                            Spacer(minLength: 0)
-                            cover(i, side: side)
-                            Spacer(minLength: 0)
-                            controls(i)
-                        }
-                        .frame(maxWidth: 520).frame(maxHeight: .infinity)
-                    }
-                } else {
-                    Spacer()
-                }
+                stage(panels: panels).frame(maxHeight: .infinity)
+                pill.frame(maxWidth: 620)
             }
-            .padding(.horizontal, 28).padding(.bottom, 12)
-            .frame(width: g.size.width, height: g.size.height)
+            .padding(.horizontal, 16).padding(.bottom, 10)
         }
-        .background { backdrop(p) }
+        .background(SpaceField(palette: player.palette).ignoresSafeArea())
         .offset(y: drag)
         .gesture(DragGesture().onChanged { drag = max(0, $0.translation.height) }.onEnded { v in
             if v.translation.height > 140 { dismiss() } else { withAnimation(.spring) { drag = 0 } }
         })
         .sheet(isPresented: $showQueue) { UpNext().environmentObject(store).presentationDetents([.medium, .large]) }
-        .task(id: player.current) { lines = []; if let i = player.current { lines = await store.details(i).lyrics } }
+        .onChange(of: player.current) { _, _ in rollWave() }
+        .preferredColorScheme(.dark)
     }
 
     private var header: some View {
-        HStack {
-            Button { dismiss() } label: { Image(systemName: "chevron.down").font(.title3.bold()).frame(width: 44, height: 44) }
-                .accessibilityLabel("Close the player")
-            Spacer()
+        ZStack {
             Text("Now playing").font(JT.body(14, .semibold)).foregroundColor(JT.muted)
-            Spacer()
-            Button { showQueue = true } label: { Image(systemName: "list.bullet").font(.title3.bold()).frame(width: 44, height: 44) }
-                .accessibilityLabel("Up next")
+            HStack {
+                Button { dismiss() } label: { Image(systemName: "chevron.down").font(.title3.bold()).frame(width: 44, height: 44) }
+                    .accessibilityLabel("Close the player")
+                Spacer()
+            }
         }
         .foregroundColor(JT.mist).padding(.top, 6)
     }
 
-    /// The cover breathing with the loudness; the frame clock stops when the music does.
-    private func cover(_ i: Int, side: CGFloat) -> some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !player.playing)) { ctx in
-            let m = LevelMeter.shared.read(at: ctx.date)
-            Artwork(song: i, side: side, radius: side * 0.09)
-                .shadow(color: player.palette.a.opacity(0.4 + Double(m.level) * 0.5), radius: 20 + CGFloat(m.bass) * 40)
-                .shadow(color: player.palette.b.opacity(0.3), radius: 60)
-                .scaleEffect(player.playing ? 1 + CGFloat(m.bass) * 0.04 : 0.92)
-                .animation(.spring(duration: 0.4), value: player.playing)
+    /// The hole with the clock over it and the lyrics under it, sized to the room left; the panels beside it when wide.
+    private func stage(panels: Bool) -> some View {
+        GeometryReader { g in
+            let p = player.palette, w = g.size.width, h = g.size.height
+            let side = panels ? w * 0.24 : 0, mid = w - side * 2
+            let hole = max(60, min(mid * 0.4, h * 0.34)), cx = w / 2, cy = h * 0.46
+            let words = min(1, max(0.45, hole / 300)), below = cy + hole * 0.62 // the TV's hole is ~450 points
+            ZStack {
+                Circle().stroke(AngularGradient(colors: [p.a, p.b, p.c, p.a], center: .center), lineWidth: 3)
+                    .frame(width: hole, height: hole).blur(radius: 2).scaleEffect(wave.scale).opacity(wave.alpha)
+                    .position(x: cx, y: cy)
+                MusicCore(palette: p, hole: hole, playing: player.playing).position(x: cx, y: cy)
+                PlayerClock(size: hole * 0.32, glow: p.a, scale: words).position(x: cx, y: cy - hole * 0.72)
+                KaraokeLine(glow: p.a, scale: words).frame(width: mid - 16, height: max(0, h - below)).position(x: cx, y: (h + below) / 2)
+                if panels {
+                    let s = max(0.5, side / 384) // the TV's panels are ~384 points wide
+                    QueuePanel(scale: s).frame(width: side).position(x: side / 2, y: cy)
+                    SongDetails(scale: s).frame(width: side).position(x: w - side / 2, y: cy)
+                }
+            }
         }
-        .frame(width: side, height: side)
     }
 
-    private func controls(_ i: Int) -> some View {
-        let p = player.palette
-        return VStack(spacing: 18) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(store.catalog[i].name).font(JT.marker(30)).foregroundColor(JT.mist).lineLimit(1).minimumScaleFactor(0.6).fixedSize(horizontal: false, vertical: true)
-                Text(Engine.eraName(store.catalog[i])).font(JT.body(16, .medium)).foregroundColor(p.a)
+    /// The pill at the bottom: the song, its progress, and shuffle, previous, play/pause, next and the queue.
+    private var pill: some View {
+        let p = player.palette, song = player.current.map { store.catalog[$0] }
+        return VStack(spacing: 10) {
+            HStack(spacing: 12) {
+                if let i = player.current { Artwork(song: i, side: 46, radius: 9) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(song?.name ?? "Nothing playing").font(JT.marker(20)).foregroundColor(JT.mist).lineLimit(1).minimumScaleFactor(0.6)
+                    if let song { Text(Engine.eraName(song)).font(JT.body(13, .medium)).foregroundColor(p.a).lineLimit(1) }
+                }
+                Spacer(minLength: 0)
+                ForEach(link.peers.filter { $0.kind == "tv" }, id: \.id) { tv in
+                    Button {
+                        TVRemote.shared.play(player.queue, at: player.index, position: clock.time, on: tv); dismiss()
+                    } label: { Image(systemName: "appletv.fill").font(.title3).frame(width: 40, height: 40) }
+                    .accessibilityLabel("Play on \(tv.name)")
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            lyric(p.a).frame(maxWidth: .infinity, minHeight: 58)
-            VStack(spacing: 4) {
+            VStack(spacing: 2) {
                 Slider(value: Binding(get: { scrub ?? clock.time }, set: { scrub = $0 }), in: 0...max(player.length, 1)) { editing in
                     if !editing, let s = scrub { player.seek(to: s); scrub = nil }
                 }
@@ -170,49 +168,34 @@ struct PhonePlayer: View {
                     .font(JT.body(12).monospacedDigit()).foregroundColor(JT.muted)
             }
             HStack {
+                Button { player.play(store.ownedSorted.shuffled()) } label: { Image(systemName: "shuffle") }.accessibilityLabel("Shuffle everything")
+                Spacer()
                 Button { player.previous() } label: { Image(systemName: "backward.fill") }.accessibilityLabel("Previous song")
                 Spacer()
                 Button { player.toggle() } label: {
-                    Image(systemName: player.playing ? "pause.fill" : "play.fill").font(.system(size: 34))
-                        .frame(width: 84, height: 84).background(Circle().fill(JT.mist)).foregroundColor(JT.night)
-                        .shadow(color: p.a.opacity(0.6), radius: 18)
+                    Image(systemName: player.playing ? "pause.fill" : "play.fill").font(.system(size: 28))
+                        .frame(width: 66, height: 66).background(Circle().fill(JT.mist)).foregroundColor(JT.night)
+                        .shadow(color: p.a.opacity(0.6), radius: 16)
                 }
                 .accessibilityLabel(player.playing ? "Pause" : "Play")
                 Spacer()
                 Button { player.next() } label: { Image(systemName: "forward.fill") }.accessibilityLabel("Next song")
+                Spacer()
+                Button { showQueue = true } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Up next")
             }
-            .font(.system(size: 30)).foregroundColor(JT.mist).padding(.horizontal, 20)
-            ForEach(link.peers.filter { $0.kind == "tv" }, id: \.id) { tv in
-                Button {
-                    TVRemote.shared.play(player.queue, at: player.index, position: clock.time, on: tv); dismiss()
-                } label: { Label("Play on \(tv.name)", systemImage: "appletv.fill").font(JT.body(15, .semibold)) }
-                .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(p.a)
-            }
+            .font(.system(size: 22)).foregroundColor(JT.mist).padding(.horizontal, 8)
         }
+        .foregroundColor(JT.mist)
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(.ultraThinMaterial))
+        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
     }
 
-    /// A big blur of the cover in its own colors, darkened so the words read.
-    private func backdrop(_ p: CoverPalette) -> some View {
-        ZStack {
-            JT.night
-            if let cover = player.cover {
-                Image(uiImage: cover).resizable().scaledToFill().blur(radius: 70).opacity(0.65).transition(.opacity)
-            }
-            LinearGradient(colors: [p.c.opacity(0.35), JT.night.opacity(0.55), JT.night.opacity(0.9)], startPoint: .top, endPoint: .bottom)
-        }
-        .ignoresSafeArea()
-        .animation(.easeOut(duration: 0.5), value: player.current)
-    }
-
-    @ViewBuilder private func lyric(_ glow: Color) -> some View {
-        if let n = lines.lastIndex(where: { $0.at <= clock.time + 0.1 }) {
-            Text(lines[n].line.isEmpty ? "♪" : lines[n].line)
-                .font(JT.body(22, .heavy)).foregroundColor(.white).shadow(color: glow.opacity(0.6), radius: 10)
-                .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .id(n).transition(.opacity)
-                .animation(.easeOut(duration: 0.3), value: n)
-        }
+    /// A new song: a ring in its colors rolls out from the hole.
+    private func rollWave() {
+        var still = Transaction(); still.disablesAnimations = true
+        withTransaction(still) { wave = (1, 0.9) }
+        DispatchQueue.main.async { withAnimation(.easeOut(duration: 1.6)) { wave = (2.8, 0) } }
     }
 
     private func clockText(_ s: Double) -> String { let t = Int(max(0, s)); return "\(t / 60):" + String(format: "%02d", t % 60) }

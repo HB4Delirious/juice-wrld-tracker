@@ -10,6 +10,7 @@
 		01992B0982BE881220E8632A /* Shelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 980F68258B9E59560E6F935B /* Shelf.swift */; };
 		02EFEF1F3472C9EB65B57AA8 /* Listen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB917EC55D33FFF66D8A6222 /* Listen.swift */; };
 		0382BA04430900C63BFD5235 /* TVStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556129D4258E7F58035AA10F /* TVStore.swift */; };
+		09789C15E3E32CDF118FC82A /* PlayerArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A6B33BE71B2C76071E3DE61 /* PlayerArt.swift */; };
 		098ACFCA9C65264896190A99 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91210E8F50028A3885B56949 /* Remote.swift */; };
 		0D1A47F42B01B96730E4538E /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864E1C0570057F4490B4EE0A /* Engine.swift */; };
 		1BD74140A223E6B948E595CD /* TVStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556129D4258E7F58035AA10F /* TVStore.swift */; };
@@ -52,6 +53,7 @@
 		E97CAF6E367701BD94AF7689 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8256EDEF3A4A970A37D52AA5 /* Art.swift */; };
 		EC02A1B227BC05AD5E448A9B /* TVPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */; };
 		FA729DA3B5104C23B30438AF /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C73641BBDBFADF3A310014 /* Meter.swift */; };
+		FE35073FF8CD5608EE3ECEA6 /* PlayerArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A6B33BE71B2C76071E3DE61 /* PlayerArt.swift */; };
 		FE949FDDEEE56BFFCF9841CE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 427EE11340A820146B5E6D56 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -89,6 +91,7 @@
 		555EDD41E2E5C2E21221FBC1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		556129D4258E7F58035AA10F /* TVStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStore.swift; sourceTree = "<group>"; };
 		6EE28A0929486D274CF00698 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		7A6B33BE71B2C76071E3DE61 /* PlayerArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerArt.swift; sourceTree = "<group>"; };
 		8256EDEF3A4A970A37D52AA5 /* Art.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
 		83D8FAB48CAA49A01D9BC25E /* JuiceTrackerTopShelf.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = JuiceTrackerTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8447EB7C701F24C65E71B70E /* Sync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sync.swift; sourceTree = "<group>"; };
@@ -151,6 +154,7 @@
 				BB917EC55D33FFF66D8A6222 /* Listen.swift */,
 				F2C73641BBDBFADF3A310014 /* Meter.swift */,
 				C1B988C401FD0983A1F64F89 /* Party.swift */,
+				7A6B33BE71B2C76071E3DE61 /* PlayerArt.swift */,
 				DF964D9F533C35CE82CDE761 /* PlayerView.swift */,
 				AF29AAE650B6FBC7ABEEC440 /* Plex.swift */,
 				91210E8F50028A3885B56949 /* Remote.swift */,
@@ -359,6 +363,7 @@
 				C208225B478874764BAFCFF5 /* PhoneParty.swift in Sources */,
 				8299E85E7CC88FEAD4E3EDD7 /* PhonePlayer.swift in Sources */,
 				5B6A734D7ADD02B6CAE20ECD /* PhoneStats.swift in Sources */,
+				FE35073FF8CD5608EE3ECEA6 /* PlayerArt.swift in Sources */,
 				4EE87504351D73388C78973A /* Plex.swift in Sources */,
 				098ACFCA9C65264896190A99 /* Remote.swift in Sources */,
 				D55DDB68A31B4064A4555EF0 /* Sync.swift in Sources */,
@@ -380,6 +385,7 @@
 				02EFEF1F3472C9EB65B57AA8 /* Listen.swift in Sources */,
 				35D9790E91BB777D368D1699 /* Meter.swift in Sources */,
 				DCD13F139C36D50E7367E881 /* Party.swift in Sources */,
+				09789C15E3E32CDF118FC82A /* PlayerArt.swift in Sources */,
 				5BA67192C8D8A838D66E2DB5 /* PlayerView.swift in Sources */,
 				5AC5D357E88A4D3904166144 /* Plex.swift in Sources */,
 				A0DE9DCBF9085C341DBAB1B9 /* Remote.swift in Sources */,

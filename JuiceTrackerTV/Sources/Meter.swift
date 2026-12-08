@@ -36,8 +36,15 @@ final class LevelMeter: @unchecked Sendable {
                 Unmanaged<LevelMeter>.fromOpaque(MTAudioProcessingTapGetStorage(tap)).takeUnretainedValue()
                     .measure(UnsafeMutableAudioBufferListPointer(buffers), frames: Int(framesOut.pointee))
             })
+        // Newer SDKs hand the tap back managed; Xcode 16's (CI) still hands back an Unmanaged one we own.
+        #if compiler(>=6.2)
         var tap: MTAudioProcessingTap?
         guard MTAudioProcessingTapCreate(kCFAllocatorDefault, &callbacks, kMTAudioProcessingTapCreationFlag_PostEffects, &tap) == noErr, let tap else { return nil }
+        #else
+        var made: Unmanaged<MTAudioProcessingTap>?
+        guard MTAudioProcessingTapCreate(kCFAllocatorDefault, &callbacks, kMTAudioProcessingTapCreationFlag_PostEffects, &made) == noErr,
+              let tap = made?.takeRetainedValue() else { return nil }
+        #endif
         let params = AVMutableAudioMixInputParameters(track: track)
         params.audioTapProcessor = tap
         let mix = AVMutableAudioMix()

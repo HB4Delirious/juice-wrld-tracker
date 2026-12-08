@@ -83,6 +83,7 @@ targets:
       - Sources/Meter.swift
       - Sources/Art.swift
       - Sources/Theme.swift
+      - Sources/PlayerArt.swift
       - Sources/Sync.swift
       - Sources/Remote.swift
       - ../JuiceTracker/Engine.swift
