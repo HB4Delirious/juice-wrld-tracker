@@ -213,10 +213,10 @@ private struct Bars: View {
 
     // split out of the Canvas closure: as one expression it timed out the type checker on CI
     private func drawBars(_ g: inout GraphicsContext, _ c: CGPoint) {
-        let m = reading, n = m.history.count, turn: Double = -m.spin * .pi / 180
+        let m = reading, n = m.history.count, turn = CGFloat(-m.spin * .pi / 180)
         for k in 0..<n {
             let v = CGFloat(m.history[(k + n - 1) % n])
-            let a: Double = Double(k) / Double(n) * 2 * .pi + turn - .pi / 2
+            let a: CGFloat = CGFloat(k) / CGFloat(n) * 2 * .pi + turn - .pi / 2
             let r0: CGFloat = hole * 0.58, r1: CGFloat = r0 + 4 + v * hole * 0.16
             var bar = Path()
             bar.move(to: CGPoint(x: c.x + cos(a) * r0, y: c.y + sin(a) * r0))
@@ -235,7 +235,7 @@ private struct Bars: View {
             func next() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 11) / Double(UInt64(1) << 53) }
             let t: Double = beat.age, ease: Double = 1 - pow(1 - t, 3)
             for k in 0..<count {
-                let a: Double = next() * 2 * .pi, speed: Double = 0.5 + next() * 0.5
+                let a = CGFloat(next() * 2 * .pi), speed: Double = 0.5 + next() * 0.5
                 let d = CGFloat((3 + next() * 4) * (1 - t))
                 let r: CGFloat = hole * CGFloat(0.56 + reach * speed * ease)
                 let dot = CGRect(x: c.x + cos(a) * r - d / 2, y: c.y + sin(a) * r - d / 2, width: d, height: d)
