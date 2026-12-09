@@ -12,8 +12,10 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15  # project format (objectVersion 77) needs Xcode 16+
+    # The same Xcode the apps are developed with: on Xcode 16 (macos-15) code that 27 accepts failed to compile
+    runs-on: xcode-27
     steps:
+      - run: sudo xcode-select -s /Applications/Xcode_27.2.app  # the image defaults to 27.1
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # tags and history, so make-dmg.sh can read the version and build number
