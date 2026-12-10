@@ -1020,7 +1020,7 @@ enum TagWriter {
             let type = TagReader.latin1(b[p + 4..<p + 8])
             if size == 1 {
                 if p + 16 > end { throw EngineError("has a damaged MP4 header") }
-                size = TagReader.u32(b, p + 8) * 4294967296 + TagReader.u32(b, p + 12); hdr = 16
+                size = u64(b, p + 8); hdr = 16
             } else if size == 0 { size = end - p }
             if size < hdr || p + size > end { throw EngineError("has a damaged MP4 header") }
             out.append(Atom(type: type, start: p, hdr: hdr, end: p + size))
@@ -1030,7 +1030,7 @@ enum TagWriter {
     }
     static func mp4Box(_ type: String, _ parts: [UInt8]...) throws -> [UInt8] {
         let body = parts.flatMap { $0 }, n = body.count + 8
-        if n > 0xffffffff { throw EngineError("has a tag block that's too large to edit") }
+        if Int64(n) > 0xffffffff { throw EngineError("has a tag block that's too large to edit") }
         return u32be(n) + ascii(type) + body
     }
     static let mp4TextFlags: [UInt8] = [0, 0, 0, 1, 0, 0, 0, 0]
@@ -1056,7 +1056,8 @@ enum TagWriter {
         }
         return out
     }
-    static func u64(_ b: [UInt8], _ p: Int) -> Int { TagReader.u32(b, p) * 4294967296 + TagReader.u32(b, p + 4) }
+    /// In 64 bits, so the engine also builds for Apple Watch (32-bit Int); a box past 2 GB can only be read on 64-bit.
+    static func u64(_ b: [UInt8], _ p: Int) -> Int { Int(Int64(TagReader.u32(b, p)) << 32 | Int64(TagReader.u32(b, p + 4))) }
     static func chunkOffsets(_ b: [UInt8], _ s: Int, _ e: Int) throws -> [Int] {
         try stcoTables(b, s, e).flatMap { t in (0..<t.n).map { t.wide ? u64(b, t.p + $0 * 8) : TagReader.u32(b, t.p + $0 * 4) } }
     }
@@ -1121,7 +1122,7 @@ enum TagWriter {
                         let at = t.p + k * 4, v = TagReader.u32(newMoov, at)
                         if v > moov.start {
                             let nv = v + delta
-                            if nv > 0xffffffff || nv < 0 { throw EngineError("would need 64-bit audio offsets, which can't be edited here") }
+                            if Int64(nv) > 0xffffffff || nv < 0 { throw EngineError("would need 64-bit audio offsets, which can't be edited here") }
                             newMoov.replaceSubrange(at..<at + 4, with: u32be(nv))
                         }
                     }
@@ -1303,6 +1304,39 @@ extension Engine {
         }
         .sorted { $0.at < $1.at }
     }
+    /// A song whose lyrics have the words you searched for: its id on the site, its title, the line with them, and
+    /// when that line is sung (nil when the song has no synced lyrics, or the words run across two lines).
+    struct LyricHit: Equatable { var id: String; var name: String; var line: String; var at: Double? }
+
+    /// Songs whose lyrics have `query`, from the site's own lyric search (it ignores case). Under 3 letters, none.
+    static func searchLyrics(_ query: String) async throws -> [LyricHit] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard q.count >= 3, var url = URLComponents(string: api) else { return [] }
+        url.queryItems = [URLQueryItem(name: "lyrics", value: q), URLQueryItem(name: "page_size", value: "40")]
+        let (data, _) = try await URLSession.shared.data(from: url.url!)
+        let results = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["results"] as? [[String: Any]] ?? []
+        return results.map { r in
+            let song = cleanSong(r), hit = lyricLine(q, synced: r["synced_lyrics"] as? String ?? "", plain: r["lyrics"] as? String ?? "")
+            return LyricHit(id: song.id, name: song.name, line: hit?.line ?? "", at: hit?.at)
+        }
+    }
+
+    /// The first line that has `query`, ignoring case, punctuation and spacing: from the synced lyrics with its time,
+    /// else from the plain ones.
+    static func lyricLine(_ query: String, synced: String, plain: String) -> (line: String, at: Double?)? {
+        func words(_ s: String) -> String {
+            String(String.UnicodeScalarView(s.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " }))
+                .split(separator: " ").joined(separator: " ")
+        }
+        let key = words(query)
+        guard !key.isEmpty else { return nil }
+        if let l = parseLrc(synced).first(where: { words($0.line).contains(key) }) { return (l.line, l.at) }
+        if let l = plain.split(whereSeparator: \.isNewline).first(where: { words(String($0)).contains(key) }) {
+            return (l.trimmingCharacters(in: .whitespaces), nil)
+        }
+        return nil
+    }
+
     /// 83.456 → "01:23.46".
     static func lrcStamp(_ t: Double) -> String {
         let cs = Int((max(0, t) * 100).rounded())

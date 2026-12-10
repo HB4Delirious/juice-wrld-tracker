@@ -293,6 +293,13 @@ import Foundation
             expect(lrc.map(\.at) == [3, 12.5, 20] && lrc[0].line == "first line here", "lrc: tags skipped, sorted by time, word times taken out of the text")
             expect(lrc[0].words == [3, 3.6, 4.2] && lrc[1].words.isEmpty && lrc[2].words.isEmpty, "lrc: word times only when every word has one")
             expect(Engine.parseLrc(Engine.formatLrc(lrc)) == lrc, "lrc: what's written reads back the same")
+            let lucid = "[00:10.00]I still see your shadows in my room\n[00:14.50]Can't take back the love that I gave you"
+            expect(Engine.lyricLine("SHADOWS in my", synced: lucid, plain: "")! == ("I still see your shadows in my room", 10)
+                   && Engine.lyricLine("cant take back", synced: lucid, plain: "")! == ("Can't take back the love that I gave you", 14.5),
+                   "lyric search: the synced line and its time, ignoring case and punctuation")
+            expect(Engine.lyricLine("gave you", synced: "", plain: "Ayy\r\n  Can't take back the love that I gave you\r\n")! == ("Can't take back the love that I gave you", nil)
+                   && Engine.lyricLine("nowhere", synced: lucid, plain: "") == nil && Engine.lyricLine("!!", synced: lucid, plain: "") == nil,
+                   "lyric search: plain lyrics without a time, and nothing for no match")
             expect(Engine.lrcStamp(83.456) == "01:23.46" && Engine.lrcStamp(600) == "10:00.00", "lrc: times as mm:ss.xx")
             expect(Engine.litWords(lrc, 0, at: 3.7) == (2, true) && Engine.litWords(lrc, 0, at: 13) == (3, false), "lrc: word times light the words they time")
             expect(Engine.litWords(lrc, 1, at: 12.5 + 7.5 * 0.85 / 2) == (1, true) && Engine.litWords(lrc, 1, at: 19.9) == (2, false), "lrc: an untimed line spreads over its words")

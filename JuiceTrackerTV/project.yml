@@ -6,6 +6,7 @@ options:
   deploymentTarget:
     tvOS: "18.0"
     iOS: "18.0"
+    watchOS: "11.0"
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -73,6 +74,8 @@ targets:
     scheme: {}
     sources:
       - path: iOS
+        excludes: ["*.entitlements"]
+      - path: Shared                          # what the widgets read, and the play actions they share
       - path: Assets.xcassets                 # the stickers (its tvOS icon is ignored here)
       - path: Fonts
         buildPhase: resources
@@ -84,10 +87,14 @@ targets:
       - Sources/Art.swift
       - Sources/Theme.swift
       - Sources/PlayerArt.swift
+      - Sources/LyricSearch.swift
       - Sources/Sync.swift
       - Sources/Remote.swift
       - ../JuiceTracker/Engine.swift
       - ../JuiceTracker/Link.swift
+    dependencies:
+      - target: JuiceTrackerPhoneWidget
+      - target: JuiceTrackerWatch
     info:
       path: iOS/Info.plist
       properties:
@@ -105,15 +112,74 @@ targets:
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlayScene
         NSLocalNetworkUsageDescription: Juice Tracker finds your Mac, PC and Apple TV on your network to keep your tier lists in sync and send songs to your TV.
         NSBonjourServices: [_juicetracker._tcp]
+        NSSupportsLiveActivities: true      # the party card on the Lock Screen and Dynamic Island
+        CFBundleURLTypes:                   # widgets open juicetracker://player, heardle, wordle
+          - CFBundleURLName: com.hb4delirious.JuiceTrackerMobile
+            CFBundleURLSchemes: [juicetracker]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
-        # CarPlay needs Apple's approval of the carplay-audio entitlement; until then only the simulator gets it, so
-        # device builds still sign. Once approved, set CODE_SIGN_ENTITLEMENTS for every SDK.
+        # CarPlay needs Apple's approval of the carplay-audio entitlement, and the widgets' App Group a paid team;
+        # until then only the simulator gets them, so device builds still sign. After, set it for every SDK.
         "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": iOS/CarPlay.entitlements
         # Enhanced Security entitlements are simulator-only too: personal teams can't provision them on a device
         ENABLE_ENHANCED_SECURITY: YES
         ENABLE_HARDWARE_CHECKED_POINTER_ARITHMETIC_SLICE: YES
+        CODE_SIGN_STYLE: Automatic
+  JuiceTrackerPhoneWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PhoneWidget
+        excludes: ["*.entitlements"]
+      - Shared/Glance.swift
+      - Shared/PlayIntents.swift
+    info:
+      path: PhoneWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Juice Tracker
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile.Widget
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGET   # PlayIntents.swift: the intents run in the app
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": PhoneWidget/PhoneWidget.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+  JuiceTrackerWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Watch
+      - ../JuiceTracker/Engine.swift   # Wordle's scoring, as on the phone
+    dependencies:
+      - target: JuiceTrackerWatchWidget
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: Juice Tracker
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.hb4delirious.JuiceTrackerMobile
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile.watchkitapp
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+  JuiceTrackerWatchWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: WatchWidget
+    info:
+      path: WatchWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Juice Tracker
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile.watchkitapp.widget
         CODE_SIGN_STYLE: Automatic

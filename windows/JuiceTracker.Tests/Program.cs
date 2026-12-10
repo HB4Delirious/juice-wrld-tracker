@@ -268,6 +268,13 @@ foreach (var c in fx["csvCases"]!.AsArray())
     Expect(lrc[0].Words.SequenceEqual([3, 3.6, 4.2]) && lrc[1].Words.Length == 0 && lrc[2].Words.Length == 0, () => "lrc: word times only when every word has one");
     var back = Engine.ParseLrc(Engine.FormatLrc(lrc));
     Expect(back.Count == lrc.Count && back.Zip(lrc).All(p => p.First.At == p.Second.At && p.First.Line == p.Second.Line && p.First.Words.SequenceEqual(p.Second.Words)), () => "lrc: what's written reads back the same");
+    var lucid = "[00:10.00]I still see your shadows in my room\n[00:14.50]Can't take back the love that I gave you";
+    Expect(Engine.LyricLine("SHADOWS in my", lucid, "") == ("I still see your shadows in my room", 10)
+           && Engine.LyricLine("cant take back", lucid, "") == ("Can't take back the love that I gave you", 14.5),
+           () => "lyric search: the synced line and its time, ignoring case and punctuation");
+    Expect(Engine.LyricLine("gave you", "", "Ayy\r\n  Can't take back the love that I gave you\r\n") == ("Can't take back the love that I gave you", null)
+           && Engine.LyricLine("nowhere", lucid, "") is null && Engine.LyricLine("!!", lucid, "") is null,
+           () => "lyric search: plain lyrics without a time, and nothing for no match");
     Expect(Engine.LrcStamp(83.456) == "01:23.46" && Engine.LrcStamp(600) == "10:00.00", () => "lrc: times as mm:ss.xx");
     Expect(Engine.LitWords(lrc, 0, 3.7) == (2, true) && Engine.LitWords(lrc, 0, 13) == (3, false), () => "lrc: word times light the words they time");
     Expect(Engine.LitWords(lrc, 1, 12.5 + 7.5 * 0.85 / 2) == (1, true) && Engine.LitWords(lrc, 1, 19.9) == (2, false), () => "lrc: an untimed line spreads over its words");

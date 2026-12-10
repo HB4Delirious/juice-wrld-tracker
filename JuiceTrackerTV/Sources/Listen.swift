@@ -75,6 +75,7 @@ struct PlaylistsScreen: View {
 struct SearchScreen: View {
     @EnvironmentObject private var store: TVStore
     @State private var query = ""
+    @StateObject private var lyrics = LyricSearch()
 
     var body: some View {
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -85,12 +86,14 @@ struct SearchScreen: View {
                 SkyBackground()
                 if store.trackFor.isEmpty {
                     EmptyState(image: "jt-sticker2", text: "Sign in to Plex in Settings and your songs show up here to search.")
-                } else if songs.isEmpty {
+                } else if songs.isEmpty && lyrics.hits.isEmpty {
                     EmptyState(image: "jt-sticker3", text: "No songs match \u{201C}\(q)\u{201D}.")
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 30) {
-                            Text(q.isEmpty ? "Your most played" : "\(songs.count) song\(songs.count == 1 ? "" : "s")").font(JT.marker(40)).foregroundColor(JT.mist)
+                            if !songs.isEmpty || q.isEmpty {
+                                Text(q.isEmpty ? "Your most played" : "\(songs.count) song\(songs.count == 1 ? "" : "s")").font(JT.marker(40)).foregroundColor(JT.mist)
+                            }
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 44), count: 6), spacing: 50) {
                                 ForEach(Array(songs.enumerated()), id: \.element) { n, i in
                                     Button { TVPlayer.shared.play(songs, at: n) } label: {
@@ -108,12 +111,14 @@ struct SearchScreen: View {
                                     .buttonStyle(.card)
                                 }
                             }
+                            LyricResults(hits: q.isEmpty ? [] : lyrics.hits)
                         }
                         .padding(.horizontal, 80).padding(.top, 50).padding(.bottom, 30)
                     }
                 }
             }
-            .searchable(text: $query, prompt: "Song or era")
+            .searchable(text: $query, prompt: "Song, era or a line from it")
+            .task(id: query) { await lyrics.run(query, store: store) }
         }
     }
 }

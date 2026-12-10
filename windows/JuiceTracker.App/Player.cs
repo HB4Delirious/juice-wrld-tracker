@@ -115,10 +115,11 @@ public sealed class Player
     public void MoveUpNext(int k, int by) { int to = k + by; if (k < 0 || k >= UpNext.Count || to < 0 || to >= UpNext.Count) return; (UpNext[k], UpNext[to]) = (UpNext[to], UpNext[k]); Changed?.Invoke(); }
     public void RemoveUpNext(int k) { if (k >= 0 && k < UpNext.Count) { UpNext.RemoveAt(k); Changed?.Invoke(); } }
     /// Plays a song now; the mix (shuffle or era radio) carries on after it, turning the music on if it was off.
-    public void PlaySong(string file, string title)
+    /// `from`: seconds into the song to start (a lyric search hit starts at its line).
+    public void PlaySong(string file, string title, double from = 0)
     {
         if (!Store.Shared.Me.AmbientOn) { Store.Shared.Me.AmbientOn = true; Store.Shared.SavePersonal(); }
-        PlayNow(file, title);
+        PlayNow(file, title, from);
         Sync(); // a song is playing, so this only hands over the mix
     }
 
@@ -158,7 +159,7 @@ public sealed class Player
     }
     public void TogglePause() { if (IsPlaying) Pause(); else Resume(); }
     public void Skip() { IsPaused = false; Next(); }
-    public void PlayNow(string file, string title) { IsPaused = false; Start(file, title, 0); }
+    public void PlayNow(string file, string title, double from = 0) { IsPaused = false; Start(file, title, 0, from); }
 
     /// Sleep timer: fades out and pauses at a time, or when the current song ends.
     public void Sleep(int? minutes, bool atEnd = false) { SleepAt = minutes is { } m ? DateTime.Now.AddMinutes(m) : null; SleepAtEnd = atEnd; Changed?.Invoke(); }
@@ -188,7 +189,7 @@ public sealed class Player
         Start(items[k].File, items[k].Title, fade);
     }
 
-    void Start(string file, string title, double fade)
+    void Start(string file, string title, double fade, double from = 0)
     {
         if (fade > 0 && CurrentFile is not null)
         {
@@ -205,6 +206,7 @@ public sealed class Player
         gain = Levels.TryGetValue(file, out var l) ? GainFor(l) : 1;
         media.Open(file);
         media.Volume = 0;
+        if (from > 0) media.Position = TimeSpan.FromSeconds(from);
         media.Play();
         ramp = (0, Loud, DateTime.Now, fade > 0 ? fade : 3, media);
         CurrentFile = file; Title = title; crossfading = false;

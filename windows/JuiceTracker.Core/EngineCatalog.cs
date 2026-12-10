@@ -230,6 +230,38 @@ public static partial class Engine
     public sealed record FetchedCatalog(List<JsonObject> Raw, List<EngineSong> Songs, Dictionary<string, EraInfo> Eras);
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(60) };
 
+    /// A song whose lyrics have the words you searched for: its id on the site, its title, the line with them, and when
+    /// that line is sung (null when the song has no synced lyrics, or the words run across two lines).
+    public sealed record LyricHit(string Id, string Name, string Line, double? At);
+
+    /// Songs whose lyrics have `query`, from the site's own lyric search (it ignores case). Under 3 letters, none.
+    public static async Task<List<LyricHit>> SearchLyricsAsync(string query, CancellationToken ct = default)
+    {
+        var q = query.Trim();
+        if (q.Length < 3) return [];
+        var body = await Http.GetStringAsync($"{Api}?lyrics={Uri.EscapeDataString(q)}&page_size=40", ct);
+        var results = (JsonNode.Parse(body) as JsonObject)?["results"] as JsonArray ?? [];
+        return results.OfType<JsonObject>().Select(r =>
+        {
+            var song = CleanSong(r);
+            var hit = LyricLine(q, r["synced_lyrics"]?.GetValue<string>() ?? "", r["lyrics"]?.GetValue<string>() ?? "");
+            return new LyricHit(song.Id, song.Name, hit?.Line ?? "", hit?.At);
+        }).ToList();
+    }
+
+    /// The first line that has `query`, ignoring case, punctuation and spacing: from the synced lyrics with its time,
+    /// else from the plain ones.
+    public static (string Line, double? At)? LyricLine(string query, string synced, string plain)
+    {
+        static string Words(string s) => string.Join(' ', new string(s.ToLowerInvariant().Where(c => char.IsLetterOrDigit(c) || c == ' ').ToArray())
+                                                          .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var key = Words(query);
+        if (key.Length == 0) return null;
+        if (ParseLrc(synced).FirstOrDefault(l => Words(l.Line).Contains(key)) is { } l) return (l.Line, l.At);
+        if (plain.Split('\n').FirstOrDefault(p => Words(p).Contains(key)) is { } p) return (p.Trim(), null);
+        return null;
+    }
+
     /// Downloads the whole catalog, 100 songs a page, waiting out rate limits like the page does.
     public static async Task<FetchedCatalog> FetchCatalogAsync(Action<int, int?>? progress = null, CancellationToken ct = default)
     {

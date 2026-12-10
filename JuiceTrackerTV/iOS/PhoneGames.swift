@@ -6,14 +6,16 @@ import SwiftUI
 private let tileGreen = Color(red: 0.36, green: 0.72, blue: 0.36), tileYellow = Color(red: 0.86, green: 0.70, blue: 0.20), tileGrey = Color.white.opacity(0.14)
 
 /// "d<day>:<answer>|a,b,c" → today's guesses (keyed by the answer, as on the TV).
-private func savedToday(_ saved: String, answer: String) -> [String] {
+func savedToday(_ saved: String, answer: String) -> [String] {
     let parts = saved.split(separator: "|", omittingEmptySubsequences: false)
     guard parts.count == 2, parts[0] == "d\(Engine.localDay(Date())):\(answer)" else { return [] }
     return parts[1].split(separator: ",").map(String.init)
 }
-private func saveToday(_ list: [String], answer: String) -> String { "d\(Engine.localDay(Date())):\(answer)|" + list.joined(separator: ",") }
+func saveToday(_ list: [String], answer: String) -> String { "d\(Engine.localDay(Date())):\(answer)|" + list.joined(separator: ",") }
 
 struct GamesScreen: View {
+    @ObservedObject private var nav = PhoneNav.shared
+
     var body: some View {
         Page(title: "Games") {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 14)], spacing: 14) {
@@ -24,6 +26,8 @@ struct GamesScreen: View {
                 game("Tier list", "jt-era-999", "Rank your songs, synced with your other devices.") { PhoneTierList() }
             }
         }
+        // Siri, a widget or a link opening today's game
+        .navigationDestination(item: $nav.game) { $0 == "wordle" ? AnyView(PhoneWordle()) : AnyView(PhoneHeardle()) }
     }
     private func game<D: View>(_ title: String, _ image: String, _ detail: String, wide: Bool = false, @ViewBuilder _ dest: @escaping () -> D) -> some View {
         NavigationLink { dest() } label: {

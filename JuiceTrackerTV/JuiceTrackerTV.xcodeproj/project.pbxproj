@@ -13,32 +13,46 @@
 		09789C15E3E32CDF118FC82A /* PlayerArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A6B33BE71B2C76071E3DE61 /* PlayerArt.swift */; };
 		098ACFCA9C65264896190A99 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91210E8F50028A3885B56949 /* Remote.swift */; };
 		0D1A47F42B01B96730E4538E /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864E1C0570057F4490B4EE0A /* Engine.swift */; };
+		0E60366C304D722025A447C9 /* PhoneWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2105B0BD6F78A6C7539EFE2 /* PhoneWidget.swift */; };
+		1B5C99A6B104B6640C1E9CC3 /* JuiceTrackerPhoneWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DE7B6DD187C6D1FC8B6783B7 /* JuiceTrackerPhoneWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1BD74140A223E6B948E595CD /* TVStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556129D4258E7F58035AA10F /* TVStore.swift */; };
+		1F29A790E8ABD43F10526B93 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D594980491D131DA7987CDD8 /* Assets.xcassets */; };
 		2BC2A46A12EFBE8EC4DEF7F8 /* TVPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */; };
 		33EED99573ACD933982B8EEE /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864E1C0570057F4490B4EE0A /* Engine.swift */; };
+		3597CF8E932FA3C58AD38839 /* LyricSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB8315AA4E28F4F548A165D5 /* LyricSearch.swift */; };
 		35D9790E91BB777D368D1699 /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C73641BBDBFADF3A310014 /* Meter.swift */; };
 		3DDCBB703274219D598EAE5A /* CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3F1488654644E6079DC93B9 /* CarPlay.swift */; };
 		4540B093163BD7C914520509 /* JuiceTrackerTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 83D8FAB48CAA49A01D9BC25E /* JuiceTrackerTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4EE87504351D73388C78973A /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
+		55943863E09BEFF7C8059E93 /* PlayIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A56C517563BE15F3B6D9EF /* PlayIntents.swift */; };
 		5AC5D357E88A4D3904166144 /* Plex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF29AAE650B6FBC7ABEEC440 /* Plex.swift */; };
 		5B6A734D7ADD02B6CAE20ECD /* PhoneStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C9FF96017B5FF52DD756DF1 /* PhoneStats.swift */; };
 		5BA67192C8D8A838D66E2DB5 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF964D9F533C35CE82CDE761 /* PlayerView.swift */; };
 		5DDE313DC90141EE968B3A47 /* ContentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E7F62E92EB97EB135856E12 /* ContentProvider.swift */; };
+		63ECDD482CACA57E56E6DFE8 /* PhoneGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26C875D8D7AB4A2850BA80D5 /* PhoneGlance.swift */; };
 		6725DE7DE881898DFC540B86 /* Figtree.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C2909F11ED53AD63E10912E3 /* Figtree.ttf */; };
 		6DC23DC7690DE3BB18A2458D /* Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5CF39C9768A000FB4D69698 /* Link.swift */; };
+		72E9FF50E57D39451DA93070 /* PlayIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A56C517563BE15F3B6D9EF /* PlayIntents.swift */; };
+		72EDB9D41F93757E445E9E54 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864E1C0570057F4490B4EE0A /* Engine.swift */; };
 		79F3FE828F38C52B6AC1E76D /* Wrapped.swift in Sources */ = {isa = PBXBuildFile; fileRef = 407052DE844F55015C4E2237 /* Wrapped.swift */; };
 		7EB6F83C859F81FCDC2CB036 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 427EE11340A820146B5E6D56 /* Assets.xcassets */; };
 		8299E85E7CC88FEAD4E3EDD7 /* PhonePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA52FC6B681CFE0343B0B072 /* PhonePlayer.swift */; };
+		82D78845E8583C1D2B90FB24 /* Glance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F07B07EDBE17432DDF5FC /* Glance.swift */; };
 		8B572C775752AB50AD4DA2CC /* Sync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8447EB7C701F24C65E71B70E /* Sync.swift */; };
 		98650F589D316E89660D5225 /* TopShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92992B3607CFFF4B69D70DE8 /* TopShelf.swift */; };
+		9BFB4710B4AFE81770CE872D /* Glance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F07B07EDBE17432DDF5FC /* Glance.swift */; };
 		A0DE9DCBF9085C341DBAB1B9 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91210E8F50028A3885B56949 /* Remote.swift */; };
 		A1BA740F7668F6146341207D /* Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5CF39C9768A000FB4D69698 /* Link.swift */; };
+		A58198F32E99EA6670158526 /* WatchWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD37CEB6CAC85521C1120960 /* WatchWidget.swift */; };
 		ACF55202EF92F5A67F227C9A /* Ring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79E5B5510173DCC7869EF0D /* Ring.swift */; };
 		B0EFCF6F516F9C070D8EF445 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8256EDEF3A4A970A37D52AA5 /* Art.swift */; };
 		B44615AEC1325164D4CA9453 /* PhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5352F7780753E84BA0C9434 /* PhoneApp.swift */; };
 		B7A6B637D48CB236DAC769CC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 555EDD41E2E5C2E21221FBC1 /* Assets.xcassets */; };
 		BD8B76B98914D46F29F76C4C /* TVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A07A73758C0B197357B82FC /* TVApp.swift */; };
 		C208225B478874764BAFCFF5 /* PhoneParty.swift in Sources */ = {isa = PBXBuildFile; fileRef = D51D9A7257900EE5F148EE7B /* PhoneParty.swift */; };
+		C326E95CD8CEFB85011DB2DA /* JuiceTrackerWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = D4D930B6D010FCD96B233895 /* JuiceTrackerWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C59D99F91CF428A1CE00980A /* PhoneIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BEA4655C0A1E214E669AF48 /* PhoneIntents.swift */; };
+		CA1591D2BB3488F544FDD88B /* PhoneWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 972B6ABF8A155A542DAE178B /* PhoneWatch.swift */; };
 		CA85CE33F27E56846F25829C /* Figtree.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C2909F11ED53AD63E10912E3 /* Figtree.ttf */; };
 		CAAFD049E04E3CE8791E4F7D /* Shelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 980F68258B9E59560E6F935B /* Shelf.swift */; };
 		CB4283B5A185D1BB19BAD330 /* PermanentMarker-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */; };
@@ -47,8 +61,11 @@
 		D301C84D939A1BC1F6E2ED99 /* PermanentMarker-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */; };
 		D485B10EAF3F4446F86DC83E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE28A0929486D274CF00698 /* Theme.swift */; };
 		D55DDB68A31B4064A4555EF0 /* Sync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8447EB7C701F24C65E71B70E /* Sync.swift */; };
+		D59899065CC939830AD60A47 /* WatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCEA2515744B548A39FA2DCF /* WatchApp.swift */; };
 		DCD13F139C36D50E7367E881 /* Party.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B988C401FD0983A1F64F89 /* Party.swift */; };
+		DF481C0FE775E1BCD811DD81 /* LyricSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB8315AA4E28F4F548A165D5 /* LyricSearch.swift */; };
 		E04F6901624712A329C82EE2 /* PhoneGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */; };
+		E2441171C2DBB8F9293CB9E1 /* JuiceTrackerWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D0217603EDBBE9A7C6B9B81C /* JuiceTrackerWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E482A703C5A98B77DF895479 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE28A0929486D274CF00698 /* Theme.swift */; };
 		E97CAF6E367701BD94AF7689 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8256EDEF3A4A970A37D52AA5 /* Art.swift */; };
 		EC02A1B227BC05AD5E448A9B /* TVPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */; };
@@ -58,6 +75,27 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		7B8757322CCC9AF63E476120 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5D48793D3E3B592CD25E5CAF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0D2EA460B1FD952EDD3474D8;
+			remoteInfo = JuiceTrackerPhoneWidget;
+		};
+		9809474A64BD685B2CFEFC02 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5D48793D3E3B592CD25E5CAF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2F5406AA559B66948BE1BF6C;
+			remoteInfo = JuiceTrackerWatch;
+		};
+		F8564913936F801533A80892 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5D48793D3E3B592CD25E5CAF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DB0A36F4D14894EFBF265227;
+			remoteInfo = JuiceTrackerWatchWidget;
+		};
 		FA2531E55286652738E24297 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5D48793D3E3B592CD25E5CAF /* Project object */;
@@ -68,6 +106,28 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		2CA1FB539CAE3309084E9E7E /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				C326E95CD8CEFB85011DB2DA /* JuiceTrackerWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8CB56703DB694A1CFC77F4B2 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				1B5C99A6B104B6640C1E9CC3 /* JuiceTrackerPhoneWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A7A4502BD6A4082A473BB5CD /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -79,10 +139,24 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FC306DC8D33C0DE17E253D1A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E2441171C2DBB8F9293CB9E1 /* JuiceTrackerWatchWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		024271E1DFA01C57660C5B6C /* Games.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Games.swift; sourceTree = "<group>"; };
+		0E7F07B07EDBE17432DDF5FC /* Glance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glance.swift; sourceTree = "<group>"; };
+		201C1013338474906B38BA67 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		26C875D8D7AB4A2850BA80D5 /* PhoneGlance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneGlance.swift; sourceTree = "<group>"; };
 		2E7F62E92EB97EB135856E12 /* ContentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentProvider.swift; sourceTree = "<group>"; };
 		35C45DF10E3D0C87202D6E10 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		407052DE844F55015C4E2237 /* Wrapped.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wrapped.swift; sourceTree = "<group>"; };
@@ -90,6 +164,7 @@
 		4C9FF96017B5FF52DD756DF1 /* PhoneStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneStats.swift; sourceTree = "<group>"; };
 		555EDD41E2E5C2E21221FBC1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		556129D4258E7F58035AA10F /* TVStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStore.swift; sourceTree = "<group>"; };
+		6BEA4655C0A1E214E669AF48 /* PhoneIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneIntents.swift; sourceTree = "<group>"; };
 		6EE28A0929486D274CF00698 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		7A6B33BE71B2C76071E3DE61 /* PlayerArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerArt.swift; sourceTree = "<group>"; };
 		8256EDEF3A4A970A37D52AA5 /* Art.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
@@ -98,27 +173,38 @@
 		864E1C0570057F4490B4EE0A /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
 		8A07A73758C0B197357B82FC /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
 		91210E8F50028A3885B56949 /* Remote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote.swift; sourceTree = "<group>"; };
+		9240A71BDEF626136B507CAB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		92992B3607CFFF4B69D70DE8 /* TopShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopShelf.swift; sourceTree = "<group>"; };
+		972B6ABF8A155A542DAE178B /* PhoneWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneWatch.swift; sourceTree = "<group>"; };
 		980F68258B9E59560E6F935B /* Shelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shelf.swift; sourceTree = "<group>"; };
 		9A1ABD34F2385D7A72AD9BBE /* PermanentMarker-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PermanentMarker-Regular.ttf"; sourceTree = "<group>"; };
 		A3F1488654644E6079DC93B9 /* CarPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlay.swift; sourceTree = "<group>"; };
 		A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneGames.swift; sourceTree = "<group>"; };
+		AD37CEB6CAC85521C1120960 /* WatchWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWidget.swift; sourceTree = "<group>"; };
 		AF29AAE650B6FBC7ABEEC440 /* Plex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plex.swift; sourceTree = "<group>"; };
 		BA52FC6B681CFE0343B0B072 /* PhonePlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhonePlayer.swift; sourceTree = "<group>"; };
 		BB917EC55D33FFF66D8A6222 /* Listen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Listen.swift; sourceTree = "<group>"; };
 		BC69C90EDDB8F4983D8547E4 /* Browse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Browse.swift; sourceTree = "<group>"; };
+		BCEA2515744B548A39FA2DCF /* WatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchApp.swift; sourceTree = "<group>"; };
 		C1B988C401FD0983A1F64F89 /* Party.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Party.swift; sourceTree = "<group>"; };
 		C2909F11ED53AD63E10912E3 /* Figtree.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Figtree.ttf; sourceTree = "<group>"; };
-		C692AB10BDE9DD124681D634 /* CarPlay.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CarPlay.entitlements; sourceTree = "<group>"; };
 		C79E5B5510173DCC7869EF0D /* Ring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ring.swift; sourceTree = "<group>"; };
 		CB0946D26927B5567464BE3F /* JuiceTrackerTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JuiceTrackerTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D0217603EDBBE9A7C6B9B81C /* JuiceTrackerWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = JuiceTrackerWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D4D930B6D010FCD96B233895 /* JuiceTrackerWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JuiceTrackerWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D51D9A7257900EE5F148EE7B /* PhoneParty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneParty.swift; sourceTree = "<group>"; };
+		D594980491D131DA7987CDD8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D69F9D4934088C73FBB4A18C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		DE7B6DD187C6D1FC8B6783B7 /* JuiceTrackerPhoneWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = JuiceTrackerPhoneWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF964D9F533C35CE82CDE761 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		E5352F7780753E84BA0C9434 /* PhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneApp.swift; sourceTree = "<group>"; };
 		E9E9A17E012D427816E35607 /* JuiceTrackeriOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JuiceTrackeriOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EB8315AA4E28F4F548A165D5 /* LyricSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricSearch.swift; sourceTree = "<group>"; };
 		EF2CF36361D49FDA579AEE34 /* TVPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVPlayer.swift; sourceTree = "<group>"; };
+		F2105B0BD6F78A6C7539EFE2 /* PhoneWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneWidget.swift; sourceTree = "<group>"; };
 		F2C73641BBDBFADF3A310014 /* Meter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meter.swift; sourceTree = "<group>"; };
 		F5CF39C9768A000FB4D69698 /* Link.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Link.swift; sourceTree = "<group>"; };
+		F8A56C517563BE15F3B6D9EF /* PlayIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayIntents.swift; sourceTree = "<group>"; };
 		FD8A8FFD95162C55B06F4F15 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -139,10 +225,41 @@
 				34501779381BF61FA42D57C0 /* Fonts */,
 				CE229745AE4DF8AB99DC80BC /* iOS */,
 				F1C35B6E00D276788674ADC1 /* JuiceTracker */,
+				845CE7E16C1F1A98B559E9AF /* PhoneWidget */,
+				7BB01EFDF9989355A4535D7F /* Shared */,
 				87169B56768D6C7DE3D20F6C /* Sources */,
 				EA6E8FC3D09F8F1C7D286C00 /* TopShelf */,
+				FFCCEA6EEBE4DC3C54F10DF6 /* Watch */,
+				844D25FF2729E4487DA544F3 /* WatchWidget */,
 				B1CB52BBC5D299E9FF697844 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		7BB01EFDF9989355A4535D7F /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				0E7F07B07EDBE17432DDF5FC /* Glance.swift */,
+				F8A56C517563BE15F3B6D9EF /* PlayIntents.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		844D25FF2729E4487DA544F3 /* WatchWidget */ = {
+			isa = PBXGroup;
+			children = (
+				9240A71BDEF626136B507CAB /* Info.plist */,
+				AD37CEB6CAC85521C1120960 /* WatchWidget.swift */,
+			);
+			path = WatchWidget;
+			sourceTree = "<group>";
+		};
+		845CE7E16C1F1A98B559E9AF /* PhoneWidget */ = {
+			isa = PBXGroup;
+			children = (
+				D69F9D4934088C73FBB4A18C /* Info.plist */,
+				F2105B0BD6F78A6C7539EFE2 /* PhoneWidget.swift */,
+			);
+			path = PhoneWidget;
 			sourceTree = "<group>";
 		};
 		87169B56768D6C7DE3D20F6C /* Sources */ = {
@@ -152,6 +269,7 @@
 				BC69C90EDDB8F4983D8547E4 /* Browse.swift */,
 				024271E1DFA01C57660C5B6C /* Games.swift */,
 				BB917EC55D33FFF66D8A6222 /* Listen.swift */,
+				EB8315AA4E28F4F548A165D5 /* LyricSearch.swift */,
 				F2C73641BBDBFADF3A310014 /* Meter.swift */,
 				C1B988C401FD0983A1F64F89 /* Party.swift */,
 				7A6B33BE71B2C76071E3DE61 /* PlayerArt.swift */,
@@ -174,8 +292,11 @@
 			isa = PBXGroup;
 			children = (
 				E9E9A17E012D427816E35607 /* JuiceTrackeriOS.app */,
+				DE7B6DD187C6D1FC8B6783B7 /* JuiceTrackerPhoneWidget.appex */,
 				83D8FAB48CAA49A01D9BC25E /* JuiceTrackerTopShelf.appex */,
 				CB0946D26927B5567464BE3F /* JuiceTrackerTV.app */,
+				D4D930B6D010FCD96B233895 /* JuiceTrackerWatch.app */,
+				D0217603EDBBE9A7C6B9B81C /* JuiceTrackerWatchWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -184,14 +305,16 @@
 			isa = PBXGroup;
 			children = (
 				555EDD41E2E5C2E21221FBC1 /* Assets.xcassets */,
-				C692AB10BDE9DD124681D634 /* CarPlay.entitlements */,
 				A3F1488654644E6079DC93B9 /* CarPlay.swift */,
 				FD8A8FFD95162C55B06F4F15 /* Info.plist */,
 				E5352F7780753E84BA0C9434 /* PhoneApp.swift */,
 				A8CAE3FE1B9D9F42453EF88B /* PhoneGames.swift */,
+				26C875D8D7AB4A2850BA80D5 /* PhoneGlance.swift */,
+				6BEA4655C0A1E214E669AF48 /* PhoneIntents.swift */,
 				D51D9A7257900EE5F148EE7B /* PhoneParty.swift */,
 				BA52FC6B681CFE0343B0B072 /* PhonePlayer.swift */,
 				4C9FF96017B5FF52DD756DF1 /* PhoneStats.swift */,
+				972B6ABF8A155A542DAE178B /* PhoneWatch.swift */,
 			);
 			path = iOS;
 			sourceTree = "<group>";
@@ -216,9 +339,56 @@
 			path = ../JuiceTracker;
 			sourceTree = "<group>";
 		};
+		FFCCEA6EEBE4DC3C54F10DF6 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				D594980491D131DA7987CDD8 /* Assets.xcassets */,
+				201C1013338474906B38BA67 /* Info.plist */,
+				BCEA2515744B548A39FA2DCF /* WatchApp.swift */,
+			);
+			path = Watch;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0D2EA460B1FD952EDD3474D8 /* JuiceTrackerPhoneWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B89D22D99723346B42B28D09 /* Build configuration list for PBXNativeTarget "JuiceTrackerPhoneWidget" */;
+			buildPhases = (
+				DD31D8B053830176405A7F54 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JuiceTrackerPhoneWidget;
+			packageProductDependencies = (
+			);
+			productName = JuiceTrackerPhoneWidget;
+			productReference = DE7B6DD187C6D1FC8B6783B7 /* JuiceTrackerPhoneWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		2F5406AA559B66948BE1BF6C /* JuiceTrackerWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 91B374D1D703D30B47D1C2DF /* Build configuration list for PBXNativeTarget "JuiceTrackerWatch" */;
+			buildPhases = (
+				F65745BC7E9176D20D524747 /* Sources */,
+				C0B80A45A3FB95DA294B9B13 /* Resources */,
+				FC306DC8D33C0DE17E253D1A /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A3FAD724BA72C9794BDDF3E3 /* PBXTargetDependency */,
+			);
+			name = JuiceTrackerWatch;
+			packageProductDependencies = (
+			);
+			productName = JuiceTrackerWatch;
+			productReference = D4D930B6D010FCD96B233895 /* JuiceTrackerWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 		74E45C672DF2977245448A01 /* JuiceTrackerTopShelf */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DAE34FF322D2DE5ACEDFF190 /* Build configuration list for PBXNativeTarget "JuiceTrackerTopShelf" */;
@@ -262,10 +432,14 @@
 			buildPhases = (
 				C35D502DD9A46F52C62AA9C4 /* Sources */,
 				E98C2DD47E38DC4D1E1FE7BB /* Resources */,
+				8CB56703DB694A1CFC77F4B2 /* Embed Foundation Extensions */,
+				2CA1FB539CAE3309084E9E7E /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0343B9FA2518F575860D41DE /* PBXTargetDependency */,
+				42B1F8C8642F94EE18537EC9 /* PBXTargetDependency */,
 			);
 			name = JuiceTrackeriOS;
 			packageProductDependencies = (
@@ -273,6 +447,23 @@
 			productName = JuiceTrackeriOS;
 			productReference = E9E9A17E012D427816E35607 /* JuiceTrackeriOS.app */;
 			productType = "com.apple.product-type.application";
+		};
+		DB0A36F4D14894EFBF265227 /* JuiceTrackerWatchWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 72C42EF6BEC486D1C34A0AEA /* Build configuration list for PBXNativeTarget "JuiceTrackerWatchWidget" */;
+			buildPhases = (
+				1852DFBEFBEC1F72FC604302 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JuiceTrackerWatchWidget;
+			packageProductDependencies = (
+			);
+			productName = JuiceTrackerWatchWidget;
+			productReference = D0217603EDBBE9A7C6B9B81C /* JuiceTrackerWatchWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -283,6 +474,12 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					0D2EA460B1FD952EDD3474D8 = {
+						ProvisioningStyle = Automatic;
+					};
+					2F5406AA559B66948BE1BF6C = {
+						ProvisioningStyle = Automatic;
+					};
 					74E45C672DF2977245448A01 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -290,6 +487,9 @@
 						ProvisioningStyle = Automatic;
 					};
 					D712761BBA049647CC91B317 = {
+						ProvisioningStyle = Automatic;
+					};
+					DB0A36F4D14894EFBF265227 = {
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -311,11 +511,22 @@
 				AF711708C69E24D4F822C432 /* JuiceTrackerTV */,
 				74E45C672DF2977245448A01 /* JuiceTrackerTopShelf */,
 				D712761BBA049647CC91B317 /* JuiceTrackeriOS */,
+				0D2EA460B1FD952EDD3474D8 /* JuiceTrackerPhoneWidget */,
+				2F5406AA559B66948BE1BF6C /* JuiceTrackerWatch */,
+				DB0A36F4D14894EFBF265227 /* JuiceTrackerWatchWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		C0B80A45A3FB95DA294B9B13 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1F29A790E8ABD43F10526B93 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C5400685E4C6882C7367429E /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -340,6 +551,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		1852DFBEFBEC1F72FC604302 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A58198F32E99EA6670158526 /* WatchWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		4BD1CCFB7E6528A9C833B5B7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -356,13 +575,19 @@
 				E97CAF6E367701BD94AF7689 /* Art.swift in Sources */,
 				3DDCBB703274219D598EAE5A /* CarPlay.swift in Sources */,
 				33EED99573ACD933982B8EEE /* Engine.swift in Sources */,
+				82D78845E8583C1D2B90FB24 /* Glance.swift in Sources */,
 				6DC23DC7690DE3BB18A2458D /* Link.swift in Sources */,
+				3597CF8E932FA3C58AD38839 /* LyricSearch.swift in Sources */,
 				FA729DA3B5104C23B30438AF /* Meter.swift in Sources */,
 				B44615AEC1325164D4CA9453 /* PhoneApp.swift in Sources */,
 				E04F6901624712A329C82EE2 /* PhoneGames.swift in Sources */,
+				63ECDD482CACA57E56E6DFE8 /* PhoneGlance.swift in Sources */,
+				C59D99F91CF428A1CE00980A /* PhoneIntents.swift in Sources */,
 				C208225B478874764BAFCFF5 /* PhoneParty.swift in Sources */,
 				8299E85E7CC88FEAD4E3EDD7 /* PhonePlayer.swift in Sources */,
 				5B6A734D7ADD02B6CAE20ECD /* PhoneStats.swift in Sources */,
+				CA1591D2BB3488F544FDD88B /* PhoneWatch.swift in Sources */,
+				72E9FF50E57D39451DA93070 /* PlayIntents.swift in Sources */,
 				FE35073FF8CD5608EE3ECEA6 /* PlayerArt.swift in Sources */,
 				4EE87504351D73388C78973A /* Plex.swift in Sources */,
 				098ACFCA9C65264896190A99 /* Remote.swift in Sources */,
@@ -383,6 +608,7 @@
 				CE05C3E4E5A53633F0245211 /* Games.swift in Sources */,
 				A1BA740F7668F6146341207D /* Link.swift in Sources */,
 				02EFEF1F3472C9EB65B57AA8 /* Listen.swift in Sources */,
+				DF481C0FE775E1BCD811DD81 /* LyricSearch.swift in Sources */,
 				35D9790E91BB777D368D1699 /* Meter.swift in Sources */,
 				DCD13F139C36D50E7367E881 /* Party.swift in Sources */,
 				09789C15E3E32CDF118FC82A /* PlayerArt.swift in Sources */,
@@ -401,17 +627,68 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DD31D8B053830176405A7F54 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9BFB4710B4AFE81770CE872D /* Glance.swift in Sources */,
+				0E60366C304D722025A447C9 /* PhoneWidget.swift in Sources */,
+				55943863E09BEFF7C8059E93 /* PlayIntents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F65745BC7E9176D20D524747 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				72EDB9D41F93757E445E9E54 /* Engine.swift in Sources */,
+				D59899065CC939830AD60A47 /* WatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		0343B9FA2518F575860D41DE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0D2EA460B1FD952EDD3474D8 /* JuiceTrackerPhoneWidget */;
+			targetProxy = 7B8757322CCC9AF63E476120 /* PBXContainerItemProxy */;
+		};
+		42B1F8C8642F94EE18537EC9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2F5406AA559B66948BE1BF6C /* JuiceTrackerWatch */;
+			targetProxy = 9809474A64BD685B2CFEFC02 /* PBXContainerItemProxy */;
+		};
 		5ADD5FE01D8E6E3BE5255DA9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 74E45C672DF2977245448A01 /* JuiceTrackerTopShelf */;
 			targetProxy = FA2531E55286652738E24297 /* PBXContainerItemProxy */;
 		};
+		A3FAD724BA72C9794BDDF3E3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DB0A36F4D14894EFBF265227 /* JuiceTrackerWatchWidget */;
+			targetProxy = F8564913936F801533A80892 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		10558B31E778320D6F796D41 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = WatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerMobile.watchkitapp.widget;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
 		3C43708C608333B3993344EA /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -467,6 +744,24 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
 				TVOS_DEPLOYMENT_TARGET = 18.0;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+		4E9794B99DE7F88C6B9A46BF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = WatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerMobile.watchkitapp.widget;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
 			};
 			name = Release;
 		};
@@ -524,6 +819,19 @@
 				TARGETED_DEVICE_FAMILY = 3;
 			};
 			name = Release;
+		};
+		A1352114314616F754286B9A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Watch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerMobile.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
 		};
 		AE049B42460936F0FE098B12 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -587,6 +895,7 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TVOS_DEPLOYMENT_TARGET = 18.0;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
 			};
 			name = Debug;
 		};
@@ -606,6 +915,24 @@
 				TARGETED_DEVICE_FAMILY = 3;
 			};
 			name = Debug;
+		};
+		D44950A8B812A51680AACD14 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = PhoneWidget/PhoneWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = PhoneWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerMobile.Widget;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		D603814EAB22A9F6133A9C0D /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -645,6 +972,37 @@
 			};
 			name = Release;
 		};
+		DBEF5E24802044BEC69D8E63 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = PhoneWidget/PhoneWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = PhoneWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerMobile.Widget;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F14EDED641C5BB3409AAE51D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Watch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hb4delirious.JuiceTrackerMobile.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -653,6 +1011,33 @@
 			buildConfigurations = (
 				AE049B42460936F0FE098B12 /* Debug */,
 				3C43708C608333B3993344EA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		72C42EF6BEC486D1C34A0AEA /* Build configuration list for PBXNativeTarget "JuiceTrackerWatchWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10558B31E778320D6F796D41 /* Debug */,
+				4E9794B99DE7F88C6B9A46BF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		91B374D1D703D30B47D1C2DF /* Build configuration list for PBXNativeTarget "JuiceTrackerWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1352114314616F754286B9A /* Debug */,
+				F14EDED641C5BB3409AAE51D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B89D22D99723346B42B28D09 /* Build configuration list for PBXNativeTarget "JuiceTrackerPhoneWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DBEF5E24802044BEC69D8E63 /* Debug */,
+				D44950A8B812A51680AACD14 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

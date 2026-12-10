@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 // Juice Tracker for iPhone and iPad: the Apple TV app's library, player and games, sized for a hand. The store, player,
@@ -21,12 +22,13 @@ struct JuiceTrackerPhoneApp: App {
 struct PhoneRoot: View {
     @StateObject private var store = TVStore.shared
     @ObservedObject private var player = TVPlayer.shared
-    @State private var tab = "home"
+    @ObservedObject private var nav = PhoneNav.shared
+    @ObservedObject private var party = PartyGuest.shared
     @State private var showPlayer = false
     @State private var showSettings = false
 
     var body: some View {
-        TabView(selection: $tab) {
+        TabView(selection: $nav.tab) {
             Tab("Home", systemImage: "house.fill", value: "home") { stack { PhoneHome(showSettings: $showSettings) } }
             Tab("Library", systemImage: "music.note", value: "library") { stack { LibraryScreen() } }
             Tab("Playlists", systemImage: "music.note.list", value: "playlists") { stack { PhonePlaylists() } }
@@ -46,6 +48,17 @@ struct PhoneRoot: View {
         .environmentObject(store)
         .task { TVSync.start(); PartyGuest.shared.start(); await store.load() }
         .onReceive(player.$picked.dropFirst()) { _ in showPlayer = true } // picking songs opens the player, as on the TV
+        .onOpenURL { url in
+            PhoneNav.shared.handle(url)
+            if url.host() == "player", player.current != nil { showPlayer = true }
+        }
+        .onReceive(nav.$game.compactMap { $0 }) { _ in showPlayer = false } // a game opened by Siri or a widget shows over the player
+        // the widgets and the Watch follow the music, the library and today's games (at most once a second; settings
+        // change often while playing, so waiting for a quiet second could wait forever)
+        .onReceive(player.objectWillChange.merge(with: store.objectWillChange)
+            .merge(with: NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).map { _ in })
+            .throttle(for: .seconds(1), scheduler: RunLoop.main, latest: true)) { _ in PhoneGlance.update(); PhoneWatch.shared.update() }
+        .onReceive(party.objectWillChange.debounce(for: .milliseconds(300), scheduler: RunLoop.main)) { _ in PartyLive.sync(party) }
     }
 
     /// A tab's navigation, with what's playing (here or on the TV) pinned above the tab bar, on pushed pages too.
@@ -272,6 +285,7 @@ struct PhoneHome: View {
 struct LibraryScreen: View {
     @EnvironmentObject private var store: TVStore
     @State private var query = ""
+    @StateObject private var lyrics = LyricSearch()
 
     var body: some View {
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -288,9 +302,11 @@ struct LibraryScreen: View {
                         .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
                 }
                 SongGrid(songs: songs)
+                LyricResults(hits: q.isEmpty ? [] : lyrics.hits)
             }
         }
-        .searchable(text: $query, prompt: "Song or era")
+        .searchable(text: $query, prompt: "Song, era or a line from it")
+        .task(id: query) { await lyrics.run(query, store: store) }
     }
 }
 

@@ -22,6 +22,7 @@ import SwiftUI
     private let clipPlayer = AVPlayer()
     private var clipEnd: Any?
     private var endObserver: NSObjectProtocol?
+    private var startAt: Double = 0   // where the next song loaded starts (a lyric search hit starts at its line)
 
     var current: Int? { queue.indices.contains(index) ? queue[index] : nil }
     var upNext: [Int] { Array(queue.dropFirst(index + 1)) }
@@ -46,11 +47,11 @@ import SwiftUI
         center.previousTrackCommand.addTarget { [weak self] _ in self?.previous(); return .success }
     }
 
-    func play(_ songs: [Int], at start: Int = 0) {
+    func play(_ songs: [Int], at start: Int = 0, from seconds: Double = 0) {
         let playable = songs.filter { TVStore.shared.trackFor[$0] != nil }
         guard !playable.isEmpty else { return }
         let first = songs.indices.contains(start) ? playable.firstIndex(of: songs[start]) ?? 0 : 0
-        queue = playable; index = first; picked += 1
+        queue = playable; index = first; picked += 1; startAt = seconds
         load()
     }
     func toggle() { playing ? pause() : resume() }
@@ -70,13 +71,16 @@ import SwiftUI
     private func load() {
         guard let i = current, let t = TVStore.shared.trackFor[i] else { return }
         stopClip()
-        length = t.seconds; clock.time = 0; cover = nil
+        length = t.seconds; clock.time = startAt; cover = nil
         if let url = Plex.streamURL(t) ?? demoURL(i) {
             let item = AVPlayerItem(url: url)
-            player.replaceCurrentItem(with: item); player.play(); playing = true
+            player.replaceCurrentItem(with: item)
+            if startAt > 0 { player.seek(to: CMTime(seconds: startAt, preferredTimescale: 600)) }
+            player.play(); playing = true
             // the meter listens to the song, so the player's visuals move with it
             Task { if let mix = await LevelMeter.shared.mix(for: item.asset), player.currentItem === item { item.audioMix = mix } }
         }
+        startAt = 0
         updateNowPlaying()
         Task {
             guard let art = TVStore.shared.art(i), let image = await ArtCache.image(art, side: 600), current == i else { return }
