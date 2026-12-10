@@ -113,4 +113,7 @@ targets:
         # CarPlay needs Apple's approval of the carplay-audio entitlement; until then only the simulator gets it, so
         # device builds still sign. Once approved, set CODE_SIGN_ENTITLEMENTS for every SDK.
         "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": iOS/CarPlay.entitlements
+        # Enhanced Security entitlements are simulator-only too: personal teams can't provision them on a device
+        ENABLE_ENHANCED_SECURITY: YES
+        ENABLE_HARDWARE_CHECKED_POINTER_ARITHMETIC_SLICE: YES
         CODE_SIGN_STYLE: Automatic
