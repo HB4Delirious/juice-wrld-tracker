@@ -17,11 +17,19 @@ enum Plex {
     }
     static var server: String { UserDefaults.standard.string(forKey: "plexServer") ?? "" }
     static var serverName: String { UserDefaults.standard.string(forKey: "plexServerName") ?? "" }
-    private static var memo: String??
+    // only a token that was read is kept: a read can fail while the phone is locked (an intent or CarPlay starting the app)
+    private static var memo: String?
+    private static let memoLock = NSLock()
     static var token: String? {
+        memoLock.lock(); defer { memoLock.unlock() }
         if let memo { return memo }
-        let t = Keychain.read("plex-token"); memo = .some(t); return t
+        memo = Keychain.read("plex-token")
+        if let memo, !UserDefaults.standard.bool(forKey: "plexTokenAfterUnlock") { // saved before it was readable while locked
+            Keychain.write("plex-token", memo); UserDefaults.standard.set(true, forKey: "plexTokenAfterUnlock")
+        }
+        return memo
     }
+    private static func forget() { memoLock.lock(); memo = nil; memoLock.unlock() }
     static var signedIn: Bool { !server.isEmpty && token != nil }
 
     private static func request(_ url: URL, method: String = "GET", token: String? = nil, timeout: TimeInterval = 20) async throws -> Any {
@@ -65,7 +73,7 @@ enum Plex {
                 .compactMap { $0["uri"] as? String }
             for uri in connections {
                 guard let url = URL(string: uri + "/identity"), (try? await request(url, token: token, timeout: 6)) != nil else { continue }
-                Keychain.write("plex-token", token); memo = nil
+                Keychain.write("plex-token", token); forget()
                 UserDefaults.standard.set(uri, forKey: "plexServer")
                 UserDefaults.standard.set(s["name"] as? String ?? "Plex", forKey: "plexServerName")
                 return
@@ -74,7 +82,7 @@ enum Plex {
         throw Failure(errorDescription: servers.isEmpty ? "This Plex account has no server." : "Your Plex server didn't answer from this Apple TV.")
     }
     static func signOut() {
-        Keychain.write("plex-token", nil); memo = nil
+        Keychain.write("plex-token", nil); forget()
         UserDefaults.standard.removeObject(forKey: "plexServer"); UserDefaults.standard.removeObject(forKey: "plexServerName")
     }
 
@@ -156,6 +164,7 @@ enum Keychain {
         SecItemDelete(query(key) as CFDictionary)
         guard let value else { return }
         var q = query(key); q[kSecValueData as String] = Data(value.utf8)
+        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock // readable when an intent or CarPlay starts the app while locked
         SecItemAdd(q as CFDictionary, nil)
     }
 }

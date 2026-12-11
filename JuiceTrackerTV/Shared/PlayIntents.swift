@@ -41,6 +41,8 @@ struct NextSongIntent: AudioPlaybackIntent {
 @MainActor enum PlayActions {
     static func ready() async -> Bool {
         if TVStore.shared.trackFor.isEmpty { await TVStore.shared.load() }
+        // a load already running (the app's own, or CarPlay's) returns at once above: wait for it, up to 30 seconds
+        for _ in 0..<60 where TVStore.shared.busy && TVStore.shared.trackFor.isEmpty { try? await Task.sleep(nanoseconds: 500_000_000) }
         return !TVStore.shared.trackFor.isEmpty
     }
     static func shuffle() async {

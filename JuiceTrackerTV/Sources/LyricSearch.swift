@@ -9,7 +9,8 @@ import SwiftUI
 
     func run(_ query: String, store: TVStore) async {
         let q = query.trimmingCharacters(in: .whitespaces)
-        guard q.count >= 3 else { hits = []; return }
+        hits = [] // the last query's lines don't belong under this one
+        guard q.count >= 3 else { return }
         try? await Task.sleep(nanoseconds: 400_000_000) // while typing, search when it pauses
         guard !Task.isCancelled, let found = try? await Engine.searchLyrics(q), !Task.isCancelled else { return }
         let index = Dictionary(store.catalog.indices.map { (store.catalog[$0].id, $0) }, uniquingKeysWith: { a, _ in a })

@@ -254,16 +254,20 @@ struct TierListScreen: View {
         return decoded.isEmpty ? [TierList()] : decoded
     }
     private var list: TierList { lists.first { $0.id == pickId } ?? lists[0] }
-    private func save(_ edited: TierList) {
+    /// Edits the list shown (or adds `new`) in one read of `lists`: with nothing saved, each read makes a new default list.
+    private func save(_ change: (inout TierList) -> Void = { _ in }, new: TierList? = nil) {
         var all = lists
-        if let n = all.firstIndex(where: { $0.id == edited.id }) { all[n] = edited } else { all.append(edited) }
+        let n = all.firstIndex { $0.id == pickId } ?? 0
+        change(&all[n])
+        if let new { all.append(new) }
         raw = (try? String(decoding: JSONEncoder().encode(all), as: UTF8.self)) ?? ""
     }
     private func set(_ song: Int, _ tier: Int?) {
-        var l = list, id = store.catalog[song].id
-        for n in l.rows.indices { l.rows[n].removeAll { $0 == id } }
-        if let tier { while l.rows.count <= tier { l.rows.append([]) }; l.rows[tier].append(id) }
-        save(l)
+        let id = store.catalog[song].id
+        save { l in
+            for n in l.rows.indices { l.rows[n].removeAll { $0 == id } }
+            if let tier { while l.rows.count <= tier { l.rows.append([]) }; l.rows[tier].append(id) }
+        }
     }
 
     var body: some View {
@@ -274,7 +278,7 @@ struct TierListScreen: View {
                 Menu {
                     ForEach(lists) { l in Button(l.name) { pickId = l.id } }
                 } label: { Label(list.name, systemImage: "list.number") }
-                Button { let n = TierList(name: "Tier list \(lists.count + 1)"); save(n); pickId = n.id } label: { Label("New list", systemImage: "plus") }
+                Button { let n = TierList(name: "Tier list \(lists.count + 1)"); save(new: n); pickId = n.id } label: { Label("New list", systemImage: "plus") }
                 Text("Lists sync with Juice Tracker on your Mac, PC and phone.").font(JT.body(22)).foregroundColor(JT.muted)
             }
             HStack(alignment: .top, spacing: 60) {

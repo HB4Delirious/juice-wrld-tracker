@@ -751,7 +751,8 @@ struct QuickSearch: View {
                 .onChange(of: query) { q in if q.trimmingCharacters(in: .whitespaces) == "999" { NotificationCenter.default.post(name: Confetti.fire999, object: nil) } }
                 .task(id: query) {
                     let q = query.trimmingCharacters(in: .whitespaces)
-                    guard q.count >= 3 else { lyricHits = []; return }
+                    lyricHits = [] // the last query's lines don't belong under this one (and Enter picks the first hit)
+                    guard q.count >= 3 else { return }
                     try? await Task.sleep(nanoseconds: 400_000_000) // while typing, search when it pauses
                     guard !Task.isCancelled, let found = try? await Engine.searchLyrics(q), !Task.isCancelled else { return }
                     lyricHits = found

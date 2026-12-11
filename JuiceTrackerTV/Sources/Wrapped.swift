@@ -5,17 +5,19 @@ struct WrappedReview {
     var plays = 0, minutes = 0
     var top: [(song: Int, plays: Int)] = [], eras: [(name: String, plays: Int)] = []
     var month = "", months = [Int](repeating: 0, count: 12)
+    /// Twelve months whatever calendar the device uses (some have thirteen).
+    static let cal: Calendar = { var c = Calendar(identifier: .gregorian); c.locale = .current; c.timeZone = .current; return c }()
 
     /// The year Wrapped covers: this one, or last year's in January.
     static var year: Int {
-        let now = Calendar.current.dateComponents([.year, .month], from: Date())
+        let now = WrappedReview.cal.dateComponents([.year, .month], from: Date())
         return now.month == 1 ? now.year! - 1 : now.year!
     }
     /// Wrapped shows in December and January.
-    static var showing: Bool { [12, 1].contains(Calendar.current.component(.month, from: Date())) }
+    static var showing: Bool { [12, 1].contains(WrappedReview.cal.component(.month, from: Date())) }
 
     @MainActor static func load() async throws -> WrappedReview {
-        let store = TVStore.shared, cal = Calendar.current
+        let store = TVStore.shared, cal = WrappedReview.cal
         let start = cal.date(from: DateComponents(year: year, month: 1, day: 1))!, end = cal.date(byAdding: .year, value: 1, to: start)!
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demo") { // the demo library's play counts, spread over the year
@@ -26,8 +28,10 @@ struct WrappedReview {
     }
 
     @MainActor static func make(_ log: [(song: Int?, at: Date)], store: TVStore) -> WrappedReview {
-        let cal = Calendar.current, catalog = store.catalog
-        var out = WrappedReview(plays: log.count)
+        let cal = WrappedReview.cal, catalog = store.catalog
+        // only your Juice WRLD songs: the server's history also has other artists and other accounts
+        let log = log.filter { $0.song.map(catalog.indices.contains) ?? false }
+        var out = WrappedReview(plays: log.count) // plays > 0 means at least one top song
         var bySong: [Int: Int] = [:], byEra: [String: Int] = [:], seconds = 0.0
         for e in log {
             out.months[cal.component(.month, from: e.at) - 1] += 1
@@ -206,7 +210,7 @@ private struct Months: View {
     let review: WrappedReview
     @State private var grown = false
     var body: some View {
-        let most = max(review.months.max() ?? 1, 1), symbols = Calendar.current.shortMonthSymbols
+        let most = max(review.months.max() ?? 1, 1), symbols = WrappedReview.cal.shortMonthSymbols
         VStack(spacing: 40) {
             Text(review.month.isEmpty ? "Your year, month by month" : "Your busiest month").font(JT.marker(64)).foregroundColor(JT.mist).rise()
             if !review.month.isEmpty {
@@ -214,7 +218,7 @@ private struct Months: View {
             }
             HStack(alignment: .bottom, spacing: 26) {
                 ForEach(0..<12, id: \.self) { m in
-                    let busiest = Calendar.current.monthSymbols[m] == review.month
+                    let busiest = WrappedReview.cal.monthSymbols[m] == review.month
                     VStack(spacing: 12) {
                         Capsule().fill(busiest ? AnyShapeStyle(LinearGradient(colors: [JT.lavender, JT.purple], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Color.white.opacity(0.25)))
                             .frame(width: 70, height: 20 + 320 * CGFloat(review.months[m]) / CGFloat(most))

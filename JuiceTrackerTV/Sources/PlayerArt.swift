@@ -270,7 +270,12 @@ struct KaraokeLine: View {
         .shadow(color: .black.opacity(0.7), radius: 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(.easeOut(duration: 0.3), value: lines.lastIndex(where: { $0.at <= clock.time + 0.1 }))
-        .task(id: player.current) { lines = []; if let i = player.current { lines = await store.details(i).lyrics } }
+        .task(id: player.current) {
+            lines = []
+            guard let i = player.current else { return }
+            let found = await store.details(i).lyrics
+            if !Task.isCancelled { lines = found } // a skipped song's fetch ends late, with nothing
+        }
         .allowsHitTesting(false)
     }
 }

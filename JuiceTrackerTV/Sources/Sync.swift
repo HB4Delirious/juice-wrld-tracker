@@ -28,7 +28,7 @@ struct TierList: Codable, Identifiable, Equatable {
             for (key, value) in changes {
                 let id = String(key.dropFirst("tierList/".count))
                 lists.removeAll { $0["id"] as? String == id }
-                if let list = value as? [String: Any] { lists.append(list) }
+                if let list = Engine.cleanTierList(value, id: id) { lists.append(list) }
             }
             if let data = try? JSONSerialization.data(withJSONObject: lists) { UserDefaults.standard.set(String(decoding: data, as: UTF8.self), forKey: listsKey) }
         })

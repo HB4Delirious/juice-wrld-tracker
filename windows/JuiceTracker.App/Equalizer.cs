@@ -42,12 +42,17 @@ interface ISong
 sealed class MediaSong : ISong
 {
     readonly MediaPlayer m = new();
+    bool opened; TimeSpan? pending; // a position set before the file is open is applied once it is (Windows may ignore it before)
     public event Action? Ended, Failed, Opened;
-    public MediaSong() { m.MediaEnded += (_, _) => Ended?.Invoke(); m.MediaFailed += (_, _) => Failed?.Invoke(); m.MediaOpened += (_, _) => Opened?.Invoke(); }
+    public MediaSong()
+    {
+        m.MediaEnded += (_, _) => Ended?.Invoke(); m.MediaFailed += (_, _) => Failed?.Invoke();
+        m.MediaOpened += (_, _) => { opened = true; if (pending is { } p) { m.Position = p; pending = null; } Opened?.Invoke(); };
+    }
     public double Volume { get => m.Volume; set => m.Volume = value; }
-    public TimeSpan Position { get => m.Position; set => m.Position = value; }
+    public TimeSpan Position { get => m.Position; set { pending = opened ? null : value; m.Position = value; } }
     public TimeSpan? Length => m.NaturalDuration.HasTimeSpan ? m.NaturalDuration.TimeSpan : null;
-    public void Open(string file) => m.Open(new Uri(file));
+    public void Open(string file) { opened = false; pending = null; m.Open(new Uri(file)); }
     public void Play() => m.Play();
     public void Pause() => m.Pause();
     public void Stop() => m.Stop();
@@ -72,7 +77,10 @@ sealed class EqSong : ISong
     /// Opens off the UI thread (a network drive can take seconds), then plays if Play was asked for meanwhile.
     public void Open(string file)
     {
-        closed = false;
+        // the last song's output and reader go now, so a position set before this one opens waits for it
+        closed = false; pendingPosition = null; Equalizer.Changed -= Retune;
+        var (oldOut, oldReader) = (output, reader); output = null; reader = null; eq = null; level = null;
+        oldOut?.Dispose(); oldReader?.Dispose();
         Task.Run(() =>
         {
             try
@@ -87,7 +95,7 @@ sealed class EqSong : ISong
                     if (closed) { o.Dispose(); r.Dispose(); return; }
                     reader = r; eq = e; level = v; output = o;
                     level.Volume = (float)volume;
-                    if (pendingPosition is { } p) r.CurrentTime = p;
+                    if (pendingPosition is { } p) { r.CurrentTime = p; pendingPosition = null; }
                     o.PlaybackStopped += (_, args) => ui.BeginInvoke(() =>
                     {
                         if (stopping || closed || output != o) { stopping = false; return; }

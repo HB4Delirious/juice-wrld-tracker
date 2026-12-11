@@ -83,9 +83,9 @@ static class Link
         lock (gate)
         {
             foreach (var (k, value) in view)
-                if (entries[k] is not JsonObject e || Deleted(e) || !JsonNode.DeepEquals(e["v"], value)) { entries[k] = new JsonObject { ["t"] = t, ["d"] = DeviceId, ["v"] = value }; any = true; }
+                if (entries[k] is not JsonObject e || Deleted(e) || !JsonNode.DeepEquals(e["v"], value)) { entries[k] = new JsonObject { ["t"] = Engine.SyncStampTime(entries[k], t), ["d"] = DeviceId, ["v"] = value }; any = true; }
             foreach (var k in entries.Select(kv => kv.Key).Where(k => Mine(k) && !view.ContainsKey(k)).ToList())
-                if (!Deleted(entries[k]) && !Blank(entries[k]?["v"])) { entries[k] = new JsonObject { ["t"] = t, ["d"] = DeviceId, ["del"] = true }; any = true; }
+                if (!Deleted(entries[k]) && !Blank(entries[k]?["v"])) { entries[k] = new JsonObject { ["t"] = Engine.SyncStampTime(entries[k], t), ["d"] = DeviceId, ["del"] = true }; any = true; }
         }
         if (any) Soon();
     }

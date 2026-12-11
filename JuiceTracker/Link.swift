@@ -191,15 +191,16 @@ import Network
     /// Starts syncing; `file` is where this device keeps the entries.
     func start(file: URL, scope: [String], read: @escaping () -> [String: Any], write: @escaping ([String: Any?]) -> Void) {
         self.file = file; self.scope = scope; self.read = read; self.write = write
-        entries = (try? Data(contentsOf: file)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: [String: Any]] } ?? [:]
+        let saved = (try? Data(contentsOf: file)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+        entries = (saved ?? [:]).compactMapValues { $0 as? [String: Any] } // one bad entry doesn't empty the rest
         if let t = UserDefaults.standard.object(forKey: "syncLast") as? Date { lastSync = t }
-        stamp()
+        stamp(first: saved == nil) // the first time, what's already here is stamped as old, so it never beats another device's edits
         DeviceLink.shared.onConnect { peer in
             guard SyncStore.shared.on else { return }
             SyncStore.shared.stamp()
             DeviceLink.shared.send(["type": "sync", "entries": SyncStore.shared.entries], to: peer)
         }
-        DeviceLink.shared.on("sync") { _, msg in SyncStore.shared.merge(msg["entries"] as? [String: [String: Any]] ?? [:]) }
+        DeviceLink.shared.on("sync") { _, msg in SyncStore.shared.merge((msg["entries"] as? [String: Any] ?? [:]).compactMapValues { $0 as? [String: Any] }) }
     }
 
     /// Call after any local change to synced data.
@@ -211,12 +212,13 @@ import Network
     }
 
     private func sendAll() {
-        guard on, file != nil, stamp() else { return } // nothing new (say, just writing back what came in): nothing to send
+        guard file != nil, stamp(), on else { return } // stamped even while off, so edits then keep their real times
         DeviceLink.shared.broadcast(["type": "sync", "entries": entries])
     }
 
-    @discardableResult private func stamp() -> Bool {
-        let r = Engine.syncStamp(entries, current: read(), scope: scope, device: DeviceLink.shared.id, now: Int64(Date().timeIntervalSince1970 * 1000))
+    @discardableResult private func stamp(first: Bool = false) -> Bool {
+        let now = first ? 0 : Int64(Date().timeIntervalSince1970 * 1000)
+        let r = Engine.syncStamp(entries, current: read(), scope: scope, device: DeviceLink.shared.id, now: now)
         if !r.stamped.isEmpty { entries = r.entries; save() }
         return !r.stamped.isEmpty
     }

@@ -35,12 +35,15 @@ struct JuiceTrackerWatchApp: App {
 
     func send(_ message: [String: String]) {
         let s = WCSession.default
-        if s.isReachable { s.sendMessage(message, replyHandler: nil) } else { s.transferUserInfo(message) }
+        // a button press only counts now: queued, it would play or skip hours later when the phone next opens the app
+        if s.isReachable { s.sendMessage(message, replyHandler: nil) } else if message["cmd"] == nil { s.transferUserInfo(message) }
     }
 
     private func apply(_ c: [String: Any]) {
         song = c["song"] as? String; era = c["era"] as? String; playing = c["playing"] as? Bool ?? false
-        wordle = c["wordle"] as? String; wordleSong = c["wordleSong"] as? String
+        // the phone's word is today's only if it sent it today (the context stays as the phone last left it)
+        let today = c["day"] as? Int == Engine.localDay(Date())
+        wordle = today ? c["wordle"] as? String : nil; wordleSong = today ? c["wordleSong"] as? String : nil
         // keep a guess made here that the phone hasn't echoed back yet
         if let saved = c["wordleSaved"] as? String, saved.count >= wordleSaved.count || !saved.hasPrefix(String(wordleSaved.prefix(while: { $0 != "|" }))) {
             wordleSaved = saved

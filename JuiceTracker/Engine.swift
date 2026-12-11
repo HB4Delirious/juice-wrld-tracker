@@ -1871,8 +1871,25 @@ extension Engine {
         return (out, changed.sorted())
     }
 
+    /// An entry's time: a whole number in 0...2^53 (read the same by both engines); anything else (a string, true,
+    /// a fraction, a huge number) counts as 0, so a bad entry can't win forever or overflow the next stamp.
+    static func syncT(_ e: [String: Any]?) -> Int64 {
+        guard let n = e?["t"] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() else { return 0 }
+        let d = n.doubleValue
+        return d >= 0 && d <= 9_007_199_254_740_992 && d == d.rounded() ? Int64(d) : 0
+    }
+
+    /// A tier list from another device, as every app stores it: its id, a name, an era and five rows of song ids
+    /// (missing or wrong fields are filled in, like the PC does). nil when it isn't a list at all.
+    static func cleanTierList(_ value: Any?, id: String) -> [String: Any]? {
+        guard let o = value as? [String: Any] else { return nil }
+        let rows = (o["rows"] as? [Any] ?? []).prefix(5).map { ($0 as? [Any] ?? []).compactMap { $0 as? String } }
+        return ["id": id, "name": o["name"] as? String ?? "My tier list", "era": o["era"] as? String ?? "",
+                "rows": rows + Array(repeating: [String](), count: 5 - rows.count)]
+    }
+
     static func syncNewer(_ a: [String: Any], than b: [String: Any]) -> Bool {
-        let ta = (a["t"] as? NSNumber)?.int64Value ?? 0, tb = (b["t"] as? NSNumber)?.int64Value ?? 0
+        let ta = syncT(a), tb = syncT(b)
         if ta != tb { return ta > tb }
         return Array((b["d"] as? String ?? "").utf8).lexicographicallyPrecedes(Array((a["d"] as? String ?? "").utf8)) // a's id is larger, byte by byte (as C# compares)
     }
@@ -1886,7 +1903,7 @@ extension Engine {
     static func syncStamp(_ entries: [String: [String: Any]], current: [String: Any], scope: [String], device: String, now: Int64)
         -> (entries: [String: [String: Any]], stamped: [String]) {
         var out = entries, stamped: [String] = []
-        func t(_ key: String) -> Int64 { max(now, ((entries[key]?["t"] as? NSNumber)?.int64Value ?? 0) + 1) } // later than what's there, whatever the clock says
+        func t(_ key: String) -> Int64 { max(now, syncT(entries[key]) + 1) } // later than what's there, whatever the clock says
         for (key, value) in current where scope.contains(where: { key.hasPrefix($0) }) {
             if let e = entries[key], e["del"] as? Bool != true, sameJSON(e["v"], value) { continue }
             out[key] = ["t": t(key), "d": device, "v": value]; stamped.append(key)

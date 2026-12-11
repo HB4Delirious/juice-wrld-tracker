@@ -56,6 +56,13 @@
       "remote": {"note/a2": {"t": 120, "d": "B", "v": "theirs"}, "tierList/L1": {"t": 800, "d": "B", "v": {"id": "L1", "name": "Old", "era": "", "rows": [[], [], [], [], []]}}, "someday/new-key": {"t": 5, "d": "B", "v": [1, 2]}},
       "entries": {"note/a1": {"t": 100, "d": "A", "v": "mine"}, "note/a2": {"t": 120, "d": "B", "v": "theirs"}, "tierList/L1": {"t": 900, "d": "A", "v": {"id": "L1", "name": "Best", "era": "", "rows": [["a1"], [], [], [], []]}}, "someday/new-key": {"t": 5, "d": "B", "v": [1, 2]}},
       "changed": ["note/a2", "someday/new-key"]
+    },
+    {
+      "name": "a time that isn't a whole number up to 2^53 counts as 0, the same in both engines",
+      "local": {"note/a1": {"t": 5, "d": "A", "v": "mine"}, "note/a2": {"t": 5, "d": "A", "v": "mine"}, "note/a3": {"t": 5, "d": "A", "v": "mine"}, "note/a4": {"t": 5, "d": "A", "v": "mine"}},
+      "remote": {"note/a1": {"t": 1e300, "d": "B", "v": "huge"}, "note/a2": {"t": true, "d": "B", "v": "bool"}, "note/a3": {"t": 18446744073709551615, "d": "B", "v": "u64"}, "note/a4": {"t": -7, "d": "B", "v": "negative"}},
+      "entries": {"note/a1": {"t": 5, "d": "A", "v": "mine"}, "note/a2": {"t": 5, "d": "A", "v": "mine"}, "note/a3": {"t": 5, "d": "A", "v": "mine"}, "note/a4": {"t": 5, "d": "A", "v": "mine"}},
+      "changed": []
     }
   ]
 }

@@ -307,6 +307,8 @@ foreach (var c in fx["csvCases"]!.AsArray())
     }
 }
 
+Expect(Engine.SyncStampTime(new JsonObject { ["t"] = 70, ["d"] = "B" }, 65) == 71 && Engine.SyncStampTime(null, 65) == 65
+       && Engine.SyncStampTime(new JsonObject { ["t"] = 1e300 }, 65) == 65, () => "sync stamp: an edit is later than the old entry, even with a slow clock");
 // Sync merge (docs/link.md): every case in tests/fixtures/sync.json, the same ones the Swift engine passes.
 foreach (var c in JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "sync.json")))!["cases"]!.AsArray())
 {

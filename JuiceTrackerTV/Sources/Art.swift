@@ -50,7 +50,7 @@ struct Artwork: View {
         .overlay(RoundedRectangle(cornerRadius: r).stroke(Color.white.opacity(0.12)))
         .task(id: url) {
             image = nil
-            guard let url, let found = await ArtCache.image(url, side: side) else { return }
+            guard let url, let found = await ArtCache.image(url, side: side), !Task.isCancelled else { return } // the download outlives a cancel
             withAnimation(.easeOut(duration: 0.25)) { image = found }
         }
     }

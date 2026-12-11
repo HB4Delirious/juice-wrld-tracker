@@ -27,17 +27,25 @@ public static partial class Engine
 
     static bool SyncNewer(JsonNode a, JsonNode b)
     {
-        // via the text: a number made in memory (a long) won't TryGetValue as anything but its own type
-        long T(JsonNode n) => n["t"] is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number
-            && double.TryParse(v.ToJsonString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var t) ? (long)t : 0;
         string D(JsonNode n) => n["d"] is JsonValue v && v.TryGetValue<string>(out var d) ? d : "";
-        return T(a) != T(b) ? T(a) > T(b) : string.CompareOrdinal(D(a), D(b)) > 0;
+        return SyncT(a) != SyncT(b) ? SyncT(a) > SyncT(b) : string.CompareOrdinal(D(a), D(b)) > 0;
     }
+
+    /// An entry's time: a whole number in 0..2^53 (read the same by both engines); anything else counts as 0. Via the
+    /// text: a number made in memory (a long) won't TryGetValue as anything but its own type.
+    /// The time to stamp an edit with: now, but later than the entry it replaces, whatever this clock says (Swift's syncStamp).
+    public static long SyncStampTime(JsonNode? old, long now) => old is null ? now : Math.Max(now, SyncT(old) + 1);
+
+    public static long SyncT(JsonNode? n) => n?["t"] is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number
+        && double.TryParse(v.ToJsonString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var t)
+        && t >= 0 && t <= 9007199254740992 && t == Math.Floor(t) ? (long)t : 0;
 }
 
 /// A device on the other end of a Link connection, once it said hello.
 public sealed class LinkPeer(string id, string kind, string name, Stream output)
 {
+    /// Ends this connection (the device connected again on a new one).
+    internal Action Close { get; init; } = () => { };
     public string Id { get; } = id;
     public string Kind { get; } = kind;
     public string Name { get; } = name;
@@ -90,7 +98,14 @@ public sealed class LinkNode(string id, string kind, string name)
                     var v = msg["v"] is JsonValue vv && vv.TryGetValue<int>(out var n) ? n : 0;
                     var theirs = S("id");
                     if (v != Version || theirs.Length == 0 || theirs == Id) return;
-                    lock (peers) { if (peers.ContainsKey(theirs)) return; peer = peers[theirs] = new LinkPeer(theirs, S("kind"), S("name"), output); }
+                    // a device that connects again replaces its old connection, which may be dead without our knowing
+                    LinkPeer? old;
+                    lock (peers)
+                    {
+                        peers.TryGetValue(theirs, out old);
+                        peer = peers[theirs] = new LinkPeer(theirs, S("kind"), S("name"), output) { Close = () => { input.Dispose(); output.Dispose(); } };
+                    }
+                    old?.Close();
                     Changed?.Invoke();
                     await SendSyncAsync(peer);
                 }
@@ -106,7 +121,7 @@ public sealed class LinkNode(string id, string kind, string name)
         catch (Exception e) when (e is IOException or ObjectDisposedException or OperationCanceledException or InvalidOperationException) { }
         finally
         {
-            if (peer is not null) { lock (peers) peers.Remove(peer.Id); Changed?.Invoke(); }
+            if (peer is not null) { lock (peers) { if (peers.GetValueOrDefault(peer.Id) == peer) peers.Remove(peer.Id); } Changed?.Invoke(); }
         }
     }
 

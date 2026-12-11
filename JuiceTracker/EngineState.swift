@@ -269,9 +269,11 @@ enum EngineFiles {
             case "wishOrder": personal["wishOrder"] = value as? [String] ?? []
             case "tierList":
                 lists.removeAll { $0["id"] as? String == id }
-                if let list = value as? [String: Any] { lists.append(list) }
+                if let list = Engine.cleanTierList(value, id: id) { lists.append(list) }
                 listsChanged = true
-            case "game": if let v = value as? String { d.set(v, forKey: id) } else { d.removeObject(forKey: id) }
+            case "game": // only the game keys: anything else here would let another device set any of this app's settings
+                guard Self.gameKeys.contains(id) else { break }
+                if let v = value as? String { d.set(v, forKey: id) } else { d.removeObject(forKey: id) }
             default: break
             }
         }

@@ -39,7 +39,11 @@ import WatchConnectivity
         default: break
         }
         // a Wordle guess on the Watch: the phone's game (and so the TV's look of it) picks it up
-        if let saved = message["wordleSaved"] as? String { UserDefaults.standard.set(saved, forKey: "wordleSaved") }
+        // only today's, and never fewer guesses than the phone already has for the same word (it may arrive late)
+        if let saved = message["wordleSaved"] as? String, saved.hasPrefix("d\(Engine.localDay(Date())):") {
+            let current = UserDefaults.standard.string(forKey: "wordleSaved") ?? ""
+            if !(current.hasPrefix(String(saved.prefix { $0 != "|" })) && current.count > saved.count) { UserDefaults.standard.set(saved, forKey: "wordleSaved") }
+        }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {

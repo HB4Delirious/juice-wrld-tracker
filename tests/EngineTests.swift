@@ -341,6 +341,12 @@ import Foundation
             expect(r.entries["note/a"]?["t"] as? Int64 == 71 && r.entries["note/a"]?["v"] as? String == "hello", "sync stamp: an edit is later than the old entry, even with a slow clock")
             expect(Engine.sameJSON(r.entries["wishOrder"], had["wishOrder"]) && Engine.sameJSON(r.entries["wish/a"], had["wish/a"]), "sync stamp: unchanged and out-of-scope keys left alone")
             expect(Engine.syncStamp(r.entries, current: ["wish/a": "2026-01-01", "note/a": "hello", "rating/a": 4], scope: ["wish/", "note/", "rating/"], device: "A", now: 90).stamped.isEmpty, "sync stamp: nothing new, nothing stamped")
+            let huge = Engine.syncStamp(["note/a": ["t": Int64.max, "d": "B", "v": "x"]], current: ["note/a": "y"], scope: ["note/"], device: "A", now: 65)
+            expect(huge.entries["note/a"]?["t"] as? Int64 == 65, "sync stamp: a time no engine reads (past 2^53) counts as 0, so it can't overflow")
+            let tl = Engine.cleanTierList(["name": 3, "rows": [["a1", 7], "x"]], id: "L1")
+            expect(tl?["id"] as? String == "L1" && tl?["name"] as? String == "My tier list" && tl?["era"] as? String == ""
+                   && (tl?["rows"] as? [[String]]) == [["a1"], [], [], [], []] && Engine.cleanTierList("x", id: "L1") == nil,
+                   "sync: another device's tier list is stored with its id, a name, an era and five rows of song ids")
         }
 
         print("\(checks - failures) of \(checks) engine checks match the page")

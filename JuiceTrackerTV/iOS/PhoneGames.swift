@@ -250,17 +250,20 @@ struct PhoneTierList: View {
         return decoded.isEmpty ? [TierList()] : decoded
     }
     private var list: TierList { lists.first { $0.id == pickId } ?? lists[0] }
-    private func save(_ edited: TierList) {
+    /// Edits the list shown (or adds `new`) in one read of `lists`: with nothing saved, each read makes a new default list.
+    private func save(_ change: (inout TierList) -> Void = { _ in }, new: TierList? = nil) {
         var all = lists
-        if let n = all.firstIndex(where: { $0.id == edited.id }) { all[n] = edited } else { all.append(edited) }
+        let n = all.firstIndex { $0.id == pickId } ?? 0
+        change(&all[n])
+        if let new { all.append(new) }
         raw = (try? String(decoding: JSONEncoder().encode(all), as: UTF8.self)) ?? ""
     }
     private func set(_ song: Int, _ tier: Int?) {
-        var l = list
         let id = store.catalog[song].id
-        for n in l.rows.indices { l.rows[n].removeAll { $0 == id } }
-        if let tier { while l.rows.count <= tier { l.rows.append([]) }; l.rows[tier].append(id) }
-        save(l)
+        save { l in
+            for n in l.rows.indices { l.rows[n].removeAll { $0 == id } }
+            if let tier { while l.rows.count <= tier { l.rows.append([]) }; l.rows[tier].append(id) }
+        }
     }
 
     var body: some View {
@@ -270,7 +273,7 @@ struct PhoneTierList: View {
             HStack {
                 Menu { ForEach(lists) { l in Button(l.name) { pickId = l.id } } } label: { Label(list.name, systemImage: "list.number") }
                 Spacer()
-                Button { let n = TierList(name: "Tier list \(lists.count + 1)"); save(n); pickId = n.id } label: { Label("New", systemImage: "plus") }
+                Button { let n = TierList(name: "Tier list \(lists.count + 1)"); save(new: n); pickId = n.id } label: { Label("New", systemImage: "plus") }
             }
             ForEach(Array(tiers.enumerated()), id: \.offset) { n, t in
                 HStack(alignment: .top, spacing: 10) {
