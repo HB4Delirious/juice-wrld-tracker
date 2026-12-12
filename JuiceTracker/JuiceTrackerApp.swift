@@ -82,6 +82,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             w.delegate = self
             let root = NSView()
             let hosting = NSHostingView(rootView: NativeRoot())
+            // the window's size is the user's: a page whose content is tall (Heardle, Wordle, Tier list) grew it past the screen
+            if #available(macOS 13, *) { hosting.sizingOptions = [] }
             hosting.translatesAutoresizingMaskIntoConstraints = false
             root.addSubview(hosting)
             NSLayoutConstraint.activate([

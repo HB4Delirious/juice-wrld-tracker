@@ -88,6 +88,7 @@ enum EngineFiles {
         started = true
         saved = EngineFiles.read("saved.json").flatMap { try? Self.decoder.decode(Saved.self, from: $0) } ?? Saved()
         personal = EngineFiles.read("personal.json").flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+        startSync()
         if let data = EngineFiles.read("catalog.json"), let file = try? Self.decoder.decode(CatalogFile.self, from: data) {
             catalog = file.songs; eras = file.eras; fetchedAt = file.fetchedAt
             status = "\(file.songs.count.formatted()) songs, loaded \(Self.ago(file.fetchedAt))."
@@ -218,6 +219,67 @@ enum EngineFiles {
         if let data = try? JSONSerialization.data(withJSONObject: personal) { try? EngineFiles.write("personal.json", data) }
         UserDefaults.standard.set(Array(wish.keys), forKey: "wishlistIds") // the daily check alerts these songs on their own
         NativeStore.shared.rebuild()
+        SyncStore.shared.changed()
+    }
+
+    // MARK: Sync (docs/link.md)
+
+    private static let gameKeys = ["heardleSaved", "heardleStats", "heardleCounted", "wordleSaved", "wordleStats", "wordleCounted"]
+
+    /// Shares the wishlist, notes, ratings, trivia bests, tier lists and daily game rounds with your other devices.
+    private func startSync() {
+        SyncStore.shared.start(file: EngineFiles.dir.appendingPathComponent("sync.json"),
+                               scope: ["wish/", "wishOrder", "note/", "rating/", "trivia/", "tierList/", "game/"],
+                               read: { EngineState.shared.syncValues() }, write: { EngineState.shared.applySync($0) })
+        // the tier lists and games keep their state in UserDefaults
+        NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { SyncStore.shared.changed() }
+        }
+        DeviceLink.shared.start(kind: "mac", name: Host.current().localizedName ?? "Mac") // after sync is ready for what peers send
+    }
+
+    private func syncValues() -> [String: Any] {
+        var out: [String: Any] = [:]
+        for (id, added) in wish { out["wish/\(id)"] = added }
+        for (id, text) in notes { out["note/\(id)"] = text }
+        for (id, hearts) in ratings { out["rating/\(id)"] = hearts }
+        for (k, v) in personal["trivia"] as? [String: Any] ?? [:] { out["trivia/\(k)"] = v }
+        if let order = personal["wishOrder"] as? [String], !order.isEmpty { out["wishOrder"] = order }
+        let d = UserDefaults.standard
+        for list in (d.string(forKey: "tierLists").flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [[String: Any]] } ?? []) {
+            if let id = list["id"] as? String { out["tierList/\(id)"] = list }
+        }
+        for k in Self.gameKeys { if let v = d.string(forKey: k), !v.isEmpty { out["game/\(k)"] = v } }
+        return out
+    }
+
+    /// Writes what another device changed (nil: removed there).
+    private func applySync(_ changes: [String: Any?]) {
+        var w = wish, n = notes, r = personal["ratings"] as? [String: Any] ?? [:], trivia = personal["trivia"] as? [String: Any] ?? [:]
+        let d = UserDefaults.standard
+        var lists = d.string(forKey: "tierLists").flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [[String: Any]] } ?? []
+        var listsChanged = false
+        for (key, value) in changes {
+            let parts = key.split(separator: "/", maxSplits: 1).map(String.init), id = parts.count > 1 ? parts[1] : ""
+            switch parts[0] {
+            case "wish": w[id] = value as? String
+            case "note": n[id] = value as? String
+            case "rating": r[id] = value as? NSNumber
+            case "trivia": trivia[id] = value as? NSNumber
+            case "wishOrder": personal["wishOrder"] = value as? [String] ?? []
+            case "tierList":
+                lists.removeAll { $0["id"] as? String == id }
+                if let list = Engine.cleanTierList(value, id: id) { lists.append(list) }
+                listsChanged = true
+            case "game": // only the game keys: anything else here would let another device set any of this app's settings
+                guard Self.gameKeys.contains(id) else { break }
+                if let v = value as? String { d.set(v, forKey: id) } else { d.removeObject(forKey: id) }
+            default: break
+            }
+        }
+        if listsChanged, let data = try? JSONSerialization.data(withJSONObject: lists) { d.set(String(decoding: data, as: UTF8.self), forKey: "tierLists") }
+        personal["wish"] = w; personal["notes"] = n; personal["ratings"] = r; personal["trivia"] = trivia
+        savePersonal()
     }
 
     // MARK: What the screens show

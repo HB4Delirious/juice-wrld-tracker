@@ -121,7 +121,7 @@ public sealed class SongCard : Border
         }
         var notes = string.Join("\n\n", new[] { full.Notes, full.Info }.Where(x => x.Length > 0));
         if (notes.Length > 0) { details.Children.Add(Heading("Notes")); details.Children.Add(UI.Text(notes, 14, JT.Muted, wrap: true)); }
-        if (json?["image_url"]?.GetValue<string>() is { Length: > 0 } img && Uri.TryCreate(new Uri("https://juicewrldapi.com"), img, out var url))
+        if (Engine.ImageUrl(json?["image_url"]?.GetValue<string>()) is { } url)
         {
             var pic = new Image { Width = 64, Height = 64, Stretch = Stretch.UniformToFill, Margin = new Thickness(0, 10, 10, 0) };
             pic.Source = new BitmapImage(url);

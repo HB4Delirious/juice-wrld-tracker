@@ -4,6 +4,12 @@
 <dict>
 	<!-- Merged with the generated Info.plist. Plex servers on the home network are usually plain http
 	     (http://nas.local:32400); internet traffic stays https-only. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Juice Tracker finds your Apple TV, iPhone and other computers on your network to keep your collection in sync and play songs on your TV.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_juicetracker._tcp</string>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

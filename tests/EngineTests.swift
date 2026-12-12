@@ -274,6 +274,9 @@ import Foundation
             expect(server.count == 1 && server[0]?.keys == ["2", "1"] && server[0]?.plays == 10,
                    "plex: Juice WRLD tracks only, a missing title read from the file name, most played first, plays added up")
             expect(eraSticker("DRFL", fallback: 0) == "jt-era-race" && eraSticker("Something new", fallback: 7) == "jt-sticker2", "era stickers: by name, else a doodle")
+            expect(Engine.imageURL("/assets/jute.webp")?.absoluteString == "https://juicewrldapi.com/assets/jute.webp"
+                   && Engine.imageURL("Compilation/4. Cover Art/a b.jpg")?.absoluteString == "https://juicewrldapi.com/juicewrld/files/download/?path=Compilation%2F4.%20Cover%20Art%2Fa%20b.jpg"
+                   && Engine.imageURL(" ") == nil, "artwork: site assets by path, cover-art files through the download link")
             let ny = TimeZone(identifier: "America/New_York")!
             func at(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
             expect(Engine.localDay(at("2026-03-11T00:30:00Z"), ny) == Engine.localDay(at("2026-03-10T15:00:00Z"), ny)
@@ -290,6 +293,13 @@ import Foundation
             expect(lrc.map(\.at) == [3, 12.5, 20] && lrc[0].line == "first line here", "lrc: tags skipped, sorted by time, word times taken out of the text")
             expect(lrc[0].words == [3, 3.6, 4.2] && lrc[1].words.isEmpty && lrc[2].words.isEmpty, "lrc: word times only when every word has one")
             expect(Engine.parseLrc(Engine.formatLrc(lrc)) == lrc, "lrc: what's written reads back the same")
+            let lucid = "[00:10.00]I still see your shadows in my room\n[00:14.50]Can't take back the love that I gave you"
+            expect(Engine.lyricLine("SHADOWS in my", synced: lucid, plain: "")! == ("I still see your shadows in my room", 10)
+                   && Engine.lyricLine("cant take back", synced: lucid, plain: "")! == ("Can't take back the love that I gave you", 14.5),
+                   "lyric search: the synced line and its time, ignoring case and punctuation")
+            expect(Engine.lyricLine("gave you", synced: "", plain: "Ayy\r\n  Can't take back the love that I gave you\r\n")! == ("Can't take back the love that I gave you", nil)
+                   && Engine.lyricLine("nowhere", synced: lucid, plain: "") == nil && Engine.lyricLine("!!", synced: lucid, plain: "") == nil,
+                   "lyric search: plain lyrics without a time, and nothing for no match")
             expect(Engine.lrcStamp(83.456) == "01:23.46" && Engine.lrcStamp(600) == "10:00.00", "lrc: times as mm:ss.xx")
             expect(Engine.litWords(lrc, 0, at: 3.7) == (2, true) && Engine.litWords(lrc, 0, at: 13) == (3, false), "lrc: word times light the words they time")
             expect(Engine.litWords(lrc, 1, at: 12.5 + 7.5 * 0.85 / 2) == (1, true) && Engine.litWords(lrc, 1, at: 19.9) == (2, false), "lrc: an untimed line spreads over its words")
@@ -312,6 +322,31 @@ import Foundation
                 expect(!TagReader.hasArt(orig, ext: ext), "\(name): the original had no art")
                 expect((try? TagWriter.addArt(out, ext: ext, jpeg: jpeg, width: 600, height: 600)) == nil, "\(name): a second picture is refused")
             } catch { expect(false, "\(name): adding cover art failed: \(error.localizedDescription)") }
+        }
+
+        // Sync merge (docs/link.md): the cases the C# engine checks too.
+        let sync = try JSONSerialization.jsonObject(with: Data(contentsOf: dir.appendingPathComponent("sync.json"))) as! [String: Any]
+        for c in sync["cases"] as! [[String: Any]] {
+            let name = c["name"] as! String
+            let got = Engine.syncMerge(c["local"] as! [String: [String: Any]], c["remote"] as! [String: [String: Any]])
+            expect(same(got.entries, c["entries"]), "sync: \(name): entries \(got.entries)")
+            expect(got.changed == c["changed"] as! [String], "sync: \(name): changed \(got.changed)")
+        }
+        do {
+            let had: [String: [String: Any]] = ["wish/a": ["t": 50, "d": "B", "v": "2026-01-01"], "wish/b": ["t": 60, "d": "B", "v": "2026-01-02"],
+                                                "note/a": ["t": 70, "d": "B", "v": "hi"], "wishOrder": ["t": 10, "d": "B", "v": ["a"]]]
+            let r = Engine.syncStamp(had, current: ["wish/a": "2026-01-01", "note/a": "hello", "rating/a": 4], scope: ["wish/", "note/", "rating/"], device: "A", now: 65)
+            expect(r.stamped == ["note/a", "rating/a", "wish/b"], "sync stamp: what changed \(r.stamped)")
+            expect(r.entries["wish/b"]?["del"] as? Bool == true && r.entries["wish/b"]?["t"] as? Int64 == 65, "sync stamp: a dropped song becomes a removal")
+            expect(r.entries["note/a"]?["t"] as? Int64 == 71 && r.entries["note/a"]?["v"] as? String == "hello", "sync stamp: an edit is later than the old entry, even with a slow clock")
+            expect(Engine.sameJSON(r.entries["wishOrder"], had["wishOrder"]) && Engine.sameJSON(r.entries["wish/a"], had["wish/a"]), "sync stamp: unchanged and out-of-scope keys left alone")
+            expect(Engine.syncStamp(r.entries, current: ["wish/a": "2026-01-01", "note/a": "hello", "rating/a": 4], scope: ["wish/", "note/", "rating/"], device: "A", now: 90).stamped.isEmpty, "sync stamp: nothing new, nothing stamped")
+            let huge = Engine.syncStamp(["note/a": ["t": Int64.max, "d": "B", "v": "x"]], current: ["note/a": "y"], scope: ["note/"], device: "A", now: 65)
+            expect(huge.entries["note/a"]?["t"] as? Int64 == 65, "sync stamp: a time no engine reads (past 2^53) counts as 0, so it can't overflow")
+            let tl = Engine.cleanTierList(["name": 3, "rows": [["a1", 7], "x"]], id: "L1")
+            expect(tl?["id"] as? String == "L1" && tl?["name"] as? String == "My tier list" && tl?["era"] as? String == ""
+                   && (tl?["rows"] as? [[String]]) == [["a1"], [], [], [], []] && Engine.cleanTierList("x", id: "L1") == nil,
+                   "sync: another device's tier list is stored with its id, a name, an era and five rows of song ids")
         }
 
         print("\(checks - failures) of \(checks) engine checks match the page")

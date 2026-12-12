@@ -717,9 +717,17 @@ struct QuickSearch: View {
     @ObservedObject private var store = NativeStore.shared
     let close: () -> Void
     @State private var query = ""
+    @State private var lyricHits: [Engine.LyricHit] = []
 
-    private enum Hit: Identifiable { case page(NativePage), era(String), song(Song)
-        var id: String { switch self { case .page(let p): return "p" + p.rawValue; case .era(let e): return "e" + e; case .song(let s): return "s\(s.i)" } }
+    private enum Hit: Identifiable { case page(NativePage), era(String), song(Song), lyric(Engine.LyricHit, Song?)
+        var id: String {
+            switch self {
+            case .page(let p): return "p" + p.rawValue
+            case .era(let e): return "e" + e
+            case .song(let s): return "s\(s.i)"
+            case .lyric(let h, _): return "l" + h.id
+            }
+        }
     }
 
     private var hits: [Hit] {
@@ -729,15 +737,26 @@ struct QuickSearch: View {
         let eras = (store.state?.eras ?? []).filter { $0.name.lowercased().contains(q) }.prefix(6).map { Hit.era($0.name) }
         let songs = store.songs.filter { $0.n.lowercased().contains(q) || $0.s.a.contains { $0.lowercased().contains(q) } }
             .sorted { ($0.n.lowercased().hasPrefix(q) ? 0 : 1, $0.n) < ($1.n.lowercased().hasPrefix(q) ? 0 : 1, $1.n) }.prefix(30).map { Hit.song($0) }
-        return pages + eras + songs
+        // a line you half-remember: the site's lyric search, after the title matches
+        let byId = Dictionary(store.songs.map { ($0.s.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let lyrics = lyricHits.map { Hit.lyric($0, byId[$0.id]) }
+        return pages + eras + songs + lyrics
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField("Search songs, eras and pages", text: $query).textFieldStyle(.plain).font(JT.body(20))
+            TextField("Search songs, eras, pages or a line of lyrics", text: $query).textFieldStyle(.plain).font(JT.body(20))
                 .padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.06)))
                 .onSubmit { if let first = hits.first { pick(first) } }
                 .onChange(of: query) { q in if q.trimmingCharacters(in: .whitespaces) == "999" { NotificationCenter.default.post(name: Confetti.fire999, object: nil) } }
+                .task(id: query) {
+                    let q = query.trimmingCharacters(in: .whitespaces)
+                    lyricHits = [] // the last query's lines don't belong under this one (and Enter picks the first hit)
+                    guard q.count >= 3 else { return }
+                    try? await Task.sleep(nanoseconds: 400_000_000) // while typing, search when it pauses
+                    guard !Task.isCancelled, let found = try? await Engine.searchLyrics(q), !Task.isCancelled else { return }
+                    lyricHits = found
+                }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     ForEach(hits) { hit in
@@ -748,6 +767,12 @@ struct QuickSearch: View {
                                 case .era(let e): Image(systemName: "sparkles").frame(width: 22); Text(e); Spacer(); Text("Era").foregroundColor(JT.muted)
                                 case .song(let s): Image(systemName: s.o ? "checkmark.circle.fill" : "music.note").foregroundColor(s.o ? JT.have : JT.muted).frame(width: 22)
                                     Text(s.n).lineLimit(1); Spacer(); Text(s.e).foregroundColor(JT.muted)
+                                case .lyric(let h, let s): Image(systemName: "quote.opening").foregroundColor(s?.o == true ? JT.have : JT.muted).frame(width: 22)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(h.name).lineLimit(1)
+                                        if !h.line.isEmpty { Text("\u{201C}\(h.line)\u{201D}").italic().foregroundColor(JT.muted).lineLimit(1) }
+                                    }
+                                    Spacer(); Text(s?.o == true ? "Play at this line" : "Lyrics").foregroundColor(JT.muted)
                                 }
                             }
                             .padding(.vertical, 7).padding(.horizontal, 10).contentShape(Rectangle())
@@ -767,6 +792,13 @@ struct QuickSearch: View {
         case .page(let p): store.page = p
         case .era(let e): store.page = .collection; store.eraFilter = e
         case .song(let s): DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { store.openSong = s }
+        case .lyric(let h, let s):
+            guard let s else { return }
+            // a song you have plays from that line, as Play now does (the mix carries on after); else its page opens
+            if s.o, let url = EngineLibrary.shared.playableURL(s.i) {
+                if !EngineAmbient.on { EngineAmbient.setOn(true) }
+                AmbientPlayer.shared.playNow(url, title: s.n, from: h.at ?? 0)
+            } else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { store.openSong = s } }
         }
     }
 }
@@ -1177,6 +1209,7 @@ struct SongCard: View {
                     HStack(spacing: 10) { RatingHearts(id: song.s.id); RarityChip(song: song) }.padding(.top, 4)
                 }
                 Spacer()
+                PlayOnTVButton(song: song)
                 Button("Close", action: close).keyboardShortcut(.cancelAction)
             }
             if let d {

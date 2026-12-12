@@ -1,0 +1,68 @@
+{
+  "about": "Sync merge cases (docs/link.md). Both engines merge `local` with `remote` and must get `entries` and the sorted `changed` keys (the keys the remote side won).",
+  "cases": [
+    {
+      "name": "a song only the other device has is added",
+      "local": {},
+      "remote": {"wish/a1": {"t": 100, "d": "B", "v": "2026-12-01T10:00:00Z"}},
+      "entries": {"wish/a1": {"t": 100, "d": "B", "v": "2026-12-01T10:00:00Z"}},
+      "changed": ["wish/a1"]
+    },
+    {
+      "name": "the newer edit wins",
+      "local": {"note/a1": {"t": 100, "d": "A", "v": "old"}},
+      "remote": {"note/a1": {"t": 200, "d": "B", "v": "new"}},
+      "entries": {"note/a1": {"t": 200, "d": "B", "v": "new"}},
+      "changed": ["note/a1"]
+    },
+    {
+      "name": "an older edit loses",
+      "local": {"note/a1": {"t": 300, "d": "A", "v": "mine"}},
+      "remote": {"note/a1": {"t": 200, "d": "B", "v": "theirs"}},
+      "entries": {"note/a1": {"t": 300, "d": "A", "v": "mine"}},
+      "changed": []
+    },
+    {
+      "name": "a newer removal spreads",
+      "local": {"wish/a1": {"t": 100, "d": "A", "v": "2026-12-01T10:00:00Z"}},
+      "remote": {"wish/a1": {"t": 150, "d": "B", "del": true}},
+      "entries": {"wish/a1": {"t": 150, "d": "B", "del": true}},
+      "changed": ["wish/a1"]
+    },
+    {
+      "name": "adding it back after the removal wins",
+      "local": {"wish/a1": {"t": 150, "d": "B", "del": true}},
+      "remote": {"wish/a1": {"t": 160, "d": "C", "v": "2026-12-02T09:00:00Z"}},
+      "entries": {"wish/a1": {"t": 160, "d": "C", "v": "2026-12-02T09:00:00Z"}},
+      "changed": ["wish/a1"]
+    },
+    {
+      "name": "the same moment: the larger device id wins, on both sides",
+      "local": {"rating/a1": {"t": 500, "d": "A", "v": 2}, "rating/a2": {"t": 500, "d": "B", "v": 5}},
+      "remote": {"rating/a1": {"t": 500, "d": "B", "v": 4}, "rating/a2": {"t": 500, "d": "A", "v": 1}},
+      "entries": {"rating/a1": {"t": 500, "d": "B", "v": 4}, "rating/a2": {"t": 500, "d": "B", "v": 5}},
+      "changed": ["rating/a1"]
+    },
+    {
+      "name": "the same entry twice changes nothing",
+      "local": {"game/wordleStats": {"t": 700, "d": "A", "v": "3,2,1,2"}},
+      "remote": {"game/wordleStats": {"t": 700, "d": "A", "v": "3,2,1,2"}},
+      "entries": {"game/wordleStats": {"t": 700, "d": "A", "v": "3,2,1,2"}},
+      "changed": []
+    },
+    {
+      "name": "both sides changed different things",
+      "local": {"note/a1": {"t": 100, "d": "A", "v": "mine"}, "tierList/L1": {"t": 900, "d": "A", "v": {"id": "L1", "name": "Best", "era": "", "rows": [["a1"], [], [], [], []]}}},
+      "remote": {"note/a2": {"t": 120, "d": "B", "v": "theirs"}, "tierList/L1": {"t": 800, "d": "B", "v": {"id": "L1", "name": "Old", "era": "", "rows": [[], [], [], [], []]}}, "someday/new-key": {"t": 5, "d": "B", "v": [1, 2]}},
+      "entries": {"note/a1": {"t": 100, "d": "A", "v": "mine"}, "note/a2": {"t": 120, "d": "B", "v": "theirs"}, "tierList/L1": {"t": 900, "d": "A", "v": {"id": "L1", "name": "Best", "era": "", "rows": [["a1"], [], [], [], []]}}, "someday/new-key": {"t": 5, "d": "B", "v": [1, 2]}},
+      "changed": ["note/a2", "someday/new-key"]
+    },
+    {
+      "name": "a time that isn't a whole number up to 2^53 counts as 0, the same in both engines",
+      "local": {"note/a1": {"t": 5, "d": "A", "v": "mine"}, "note/a2": {"t": 5, "d": "A", "v": "mine"}, "note/a3": {"t": 5, "d": "A", "v": "mine"}, "note/a4": {"t": 5, "d": "A", "v": "mine"}},
+      "remote": {"note/a1": {"t": 1e300, "d": "B", "v": "huge"}, "note/a2": {"t": true, "d": "B", "v": "bool"}, "note/a3": {"t": 18446744073709551615, "d": "B", "v": "u64"}, "note/a4": {"t": -7, "d": "B", "v": "negative"}},
+      "entries": {"note/a1": {"t": 5, "d": "A", "v": "mine"}, "note/a2": {"t": 5, "d": "A", "v": "mine"}, "note/a3": {"t": 5, "d": "A", "v": "mine"}, "note/a4": {"t": 5, "d": "A", "v": "mine"}},
+      "changed": []
+    }
+  ]
+}

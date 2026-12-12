@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import Security
 import ServiceManagement
 import SwiftUI
 import UserNotifications
@@ -389,7 +390,10 @@ enum Updater {
               info?["CFBundleShortVersionString"] as? String == version else {
             throw Failure(errorDescription: "The downloaded app isn't Juice Tracker \(version), so it wasn't installed.")
         }
-        try run("/usr/bin/codesign", ["--verify", "--deep", newApp.path])
+        // signed by Apple's Developer ID for our team, once this copy is: an ad-hoc signature anyone can make isn't enough
+        var verify = ["--verify", "--deep", "--strict"]
+        if let team = signingTeam() { verify.append("-R=anchor apple generic and certificate leaf[subject.OU] = \"\(team)\"") }
+        try run("/usr/bin/codesign", verify + [newApp.path])
         let installed = Bundle.main.bundleURL
         let staged = installed.deletingLastPathComponent().appendingPathComponent(".JuiceTracker-\(version).app")
         try? fm.removeItem(at: staged)
@@ -408,6 +412,15 @@ enum Updater {
         helper.arguments = ["-c", swap, "sh", String(ProcessInfo.processInfo.processIdentifier), installed.path, staged.path]
         try helper.run()
         NSApp.terminate(nil)
+    }
+
+    /// The team that signed this running copy (nil for an ad-hoc build).
+    private static func signingTeam() -> String? {
+        var code: SecCode?, staticCode: SecStaticCode?, info: CFDictionary?
+        guard SecCodeCopySelf([], &code) == errSecSuccess, let code, SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess,
+              let staticCode, SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess
+        else { return nil }
+        return (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String
     }
 
     @discardableResult private static func run(_ tool: String, _ args: [String]) throws -> String {
@@ -503,6 +516,9 @@ struct SettingsView: View {
                 Text("Daily checks run while Juice Tracker is open. Keep it running, or open it at login, to get alerts without the window.")
                     .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
             } header: { Text("New songs").bold() }
+            Section {
+                SyncSettings()
+            } header: { Text("Your other devices").bold() }
             Section {
                 Picker("Crossfade between songs", selection: $crossfade) {
                     Text("Off").tag(0.0); Text("2 seconds").tag(2.0); Text("4 seconds").tag(4.0); Text("6 seconds").tag(6.0); Text("8 seconds").tag(8.0)
@@ -968,5 +984,18 @@ private struct InboxList: View {
             }
         }
         .padding(16).frame(width: 340).frame(maxHeight: 460)
+    }
+}
+
+/// Sync with the Apple TV, iPhone and other computers on your network (docs/link.md).
+private struct SyncSettings: View {
+    @ObservedObject private var sync = SyncStore.shared
+    @ObservedObject private var link = DeviceLink.shared
+    var body: some View {
+        Toggle("Keep my wishlist, notes, ratings, tier lists and games the same on my other devices", isOn: $sync.on)
+        Text(link.peers.isEmpty ? "No other Juice Tracker on your network right now. Open it on your Apple TV, iPhone or another computer on the same Wi-Fi."
+             : "Connected: " + link.peers.map(\.name).joined(separator: ", "))
+            .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+        if let last = sync.lastSync { Text("Last synced \(last.formatted(.relative(presentation: .named))).").font(.caption).foregroundColor(.secondary) }
     }
 }

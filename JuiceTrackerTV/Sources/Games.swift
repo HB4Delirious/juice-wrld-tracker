@@ -25,6 +25,7 @@ struct TriviaScreen: View {
     @State private var score = 0
     @State private var picked: String?
 
+    private let typeSticker = ["mixed": "jt-sparkles", "era": "jt-era-globe", "producer": "jt-era-vinyl", "year": "jt-era-race", "release": "jt-check", "listen": "jt-era-mic"]
     private let types = [("mixed", "Mixed"), ("era", "Eras"), ("producer", "Producers"), ("year", "Years"), ("release", "Released?"), ("listen", "Name that song")]
 
     var body: some View {
@@ -45,18 +46,18 @@ struct TriviaScreen: View {
     }
 
     private var setup: some View {
-        VStack(alignment: .leading, spacing: 30) {
-            Text("Ten questions about the songs.").font(JT.body(30)).foregroundColor(JT.muted)
-            HStack(spacing: 20) {
-                ForEach(types, id: \.0) { t in
-                    Button(t.1) { type = t.0 }.tint(type == t.0 ? JT.lavender : nil)
-                }
+        VStack(alignment: .leading, spacing: 34) {
+            Text("Ten questions about the songs. Pick what they're about.").font(JT.body(28)).foregroundColor(JT.muted)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 36), count: 6), spacing: 36) {
+                ForEach(types, id: \.0) { t in ChoiceCard(image: typeSticker[t.0] ?? "jt-sparkles", title: t.1, picked: type == t.0) { type = t.0 } }
             }
-            HStack(spacing: 20) {
-                Button("Every song") { pool = "all" }.tint(pool == "all" ? JT.lavender : nil)
-                Button("Songs I have") { pool = "library" }.tint(pool == "library" ? JT.lavender : nil)
+            HStack(alignment: .center, spacing: 36) {
+                ChoiceCard(image: "jt-planet", title: "Every song", picked: pool == "all") { pool = "all" }.frame(width: 300)
+                ChoiceCard(image: "jt-heart", title: "Songs I have", picked: pool == "library") { pool = "library" }.frame(width: 300)
+                Spacer()
+                Button { start() } label: { Label("Start", systemImage: "play.fill").font(JT.body(36, .bold)).padding(.horizontal, 40).padding(.vertical, 10) }
+                    .buttonStyle(.borderedProminent).tint(JT.lavender)
             }
-            Button("Start") { start() }.font(JT.body(34, .bold))
             if type == "listen" && store.trackFor.count < 4 { Text("Name that song needs at least 4 of your songs on Plex.").font(JT.body(24)).foregroundColor(JT.missing) }
         }
     }
@@ -91,6 +92,7 @@ struct TriviaScreen: View {
                 }
             }
             if picked != nil {
+                Reveal(song: q.song, side: 150)
                 Button(n + 1 < round.count ? "Next question" : "See the score") { n += 1; picked = nil; TVPlayer.shared.stopClip(); playClip() }
             }
         }
@@ -109,9 +111,9 @@ struct HeardleScreen: View {
         let pool = store.heardlePool
         Screen(title: "Heardle") {
             if pool.isEmpty {
-                Text("Heardle plays clips of your own songs: sign in to Plex in Settings.").font(JT.body(28)).foregroundColor(JT.muted)
+                EmptyState(image: "jt-era-mic", text: "Heardle plays clips of your own songs. Sign in to Plex in Settings.")
             } else {
-                game(pool[(Engine.localDay(Date()) * 7919) % pool.count])
+                game(pool[(Engine.localDay(Date()) * 7919) % pool.count]).glassPanel().frame(maxWidth: 1500, alignment: .leading)
             }
         }
         .onDisappear { TVPlayer.shared.stopClip() }
@@ -137,7 +139,7 @@ struct HeardleScreen: View {
             }
             if done {
                 Text(won ? "Got it with \(Int(Self.steps[list.count - 1])) second\(list.count == 1 ? "" : "s")!" : "Out of tries. It was:").font(JT.body(30, .bold))
-                Text(store.catalog[answer].name).font(JT.marker(50)).foregroundColor(JT.lavender)
+                Reveal(song: answer)
                 Text("A new song tomorrow.").font(JT.body(24)).foregroundColor(JT.muted)
             } else {
                 HStack(spacing: 30) {
@@ -169,7 +171,7 @@ struct WordleScreen: View {
     var body: some View {
         let pool = store.wordlePool
         Screen(title: "Wordle") {
-            if pool.isEmpty { Text("The catalog is still loading.").font(JT.body(28)).foregroundColor(JT.muted) }
+            if pool.isEmpty { EmptyState(image: "jt-sparkles", text: "The catalog is still loading.") }
             else { let a = pool[(Engine.localDay(Date()) * 7919) % pool.count]; game(a.word, song: a.song) }
         }
     }
@@ -184,7 +186,7 @@ struct WordleScreen: View {
             VStack(alignment: .leading, spacing: 20) {
                 if done {
                     Text(won ? "Got it in \(list.count)!" : "Out of tries. It was:").font(JT.body(32, .bold))
-                    Text(store.catalog[song].name).font(JT.marker(50)).foregroundColor(JT.lavender)
+                    Reveal(song: song)
                     Text("A new title tomorrow.").font(JT.body(24)).foregroundColor(JT.muted)
                 } else {
                     Text("Guess today's song title, \(letters.count) letters. Green is the right spot, yellow is elsewhere in the title.")
@@ -240,28 +242,51 @@ struct WordleScreen: View {
 
 struct TierListScreen: View {
     @EnvironmentObject private var store: TVStore
-    @AppStorage("tiers") private var raw = "{}"   // song id → tier
+    @AppStorage(TVSync.listsKey) private var raw = ""     // [TierList] as JSON, shared with your other devices
+    @AppStorage("tierListPick") private var pickId = ""
     @State private var choosing: Int?
     private let tiers = ["S", "A", "B", "C", "D"]
     private let colors: [Color] = [Color(red: 1, green: 0.42, blue: 0.45), Color(red: 1, green: 0.66, blue: 0.36), Color(red: 1, green: 0.86, blue: 0.38),
                                    Color(red: 0.55, green: 0.85, blue: 0.45), Color(red: 0.45, green: 0.65, blue: 1)]
 
-    private var placed: [String: String] { (try? JSONDecoder().decode([String: String].self, from: Data(raw.utf8))) ?? [:] }
-    private func set(_ song: Int, _ tier: String?) {
-        var p = placed; p[store.catalog[song].id] = tier
-        raw = (try? String(decoding: JSONEncoder().encode(p), as: UTF8.self)) ?? "{}"
+    private var lists: [TierList] {
+        let decoded = (try? JSONDecoder().decode([TierList].self, from: Data(raw.utf8))) ?? []
+        return decoded.isEmpty ? [TierList()] : decoded
+    }
+    private var list: TierList { lists.first { $0.id == pickId } ?? lists[0] }
+    /// Edits the list shown (or adds `new`) in one read of `lists`: with nothing saved, each read makes a new default list.
+    private func save(_ change: (inout TierList) -> Void = { _ in }, new: TierList? = nil) {
+        var all = lists
+        let n = all.firstIndex { $0.id == pickId } ?? 0
+        change(&all[n])
+        if let new { all.append(new) }
+        raw = (try? String(decoding: JSONEncoder().encode(all), as: UTF8.self)) ?? ""
+    }
+    private func set(_ song: Int, _ tier: Int?) {
+        let id = store.catalog[song].id
+        save { l in
+            for n in l.rows.indices { l.rows[n].removeAll { $0 == id } }
+            if let tier { while l.rows.count <= tier { l.rows.append([]) }; l.rows[tier].append(id) }
+        }
     }
 
     var body: some View {
-        let placed = self.placed
-        let mine = store.ownedSorted
+        let list = self.list, placed = Set(list.rows.joined())
+        let mine = store.ownedSorted, byId = Dictionary(store.catalog.indices.map { (store.catalog[$0].id, $0) }, uniquingKeysWith: { a, _ in a })
         Screen(title: "Tier list") {
+            HStack(spacing: 24) {
+                Menu {
+                    ForEach(lists) { l in Button(l.name) { pickId = l.id } }
+                } label: { Label(list.name, systemImage: "list.number") }
+                Button { let n = TierList(name: "Tier list \(lists.count + 1)"); save(new: n); pickId = n.id } label: { Label("New list", systemImage: "plus") }
+                Text("Lists sync with Juice Tracker on your Mac, PC and phone.").font(JT.body(22)).foregroundColor(JT.muted)
+            }
             HStack(alignment: .top, spacing: 60) {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Your songs: press one to rank it").font(JT.body(26, .semibold)).foregroundColor(JT.muted)
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 12) {
-                            ForEach(mine.filter { placed[store.catalog[$0].id] == nil }, id: \.self) { i in SongRow(song: i) { choosing = i } }
+                            ForEach(mine.filter { !placed.contains(store.catalog[$0].id) }, id: \.self) { i in SongRow(song: i) { choosing = i } }
                         }
                         .padding(24)
                     }
@@ -272,11 +297,13 @@ struct TierListScreen: View {
                         ForEach(Array(tiers.enumerated()), id: \.offset) { n, t in
                             HStack(alignment: .top, spacing: 18) {
                                 Text(t).font(JT.marker(54)).foregroundColor(.black).frame(width: 100, height: 100).background(RoundedRectangle(cornerRadius: 14).fill(colors[n]))
-                                let row = mine.filter { placed[store.catalog[$0].id] == t }
+                                let row = (n < list.rows.count ? list.rows[n] : []).compactMap { byId[$0] } // songs from other devices you don't have here show too
                                 ScrollView(.horizontal) {
                                     LazyHStack(spacing: 14) {
                                         ForEach(row, id: \.self) { i in
-                                            Button { choosing = i } label: { Text(store.catalog[i].name).font(JT.body(24, .semibold)).lineLimit(1).frame(maxWidth: 360) }
+                                            Button { choosing = i } label: {
+                                                HStack(spacing: 14) { Artwork(song: i, side: 56, radius: 10); Text(store.catalog[i].name).font(JT.body(24, .semibold)).lineLimit(1).frame(maxWidth: 320, alignment: .leading) }
+                                            }
                                         }
                                         if row.isEmpty { Text("Nothing here yet").font(JT.body(22)).foregroundColor(.secondary).frame(height: 100) }
                                     }
@@ -287,11 +314,28 @@ struct TierListScreen: View {
                     }
                     .padding(24)
                 }
+                .glassPanel()
             }
         }
         .confirmationDialog(choosing.map { store.catalog[$0].name } ?? "", isPresented: Binding(get: { choosing != nil }, set: { if !$0 { choosing = nil } })) {
-            ForEach(tiers, id: \.self) { t in Button("Tier \(t)") { if let i = choosing { set(i, t) }; choosing = nil } }
-            if let i = choosing, placed[store.catalog[i].id] != nil { Button("Take it off the list", role: .destructive) { set(i, nil); choosing = nil } }
+            ForEach(Array(tiers.enumerated()), id: \.offset) { n, t in Button("Tier \(t)") { if let i = choosing { set(i, n) }; choosing = nil } }
+            if let i = choosing, placed.contains(store.catalog[i].id) { Button("Take it off the list", role: .destructive) { set(i, nil); choosing = nil } }
+        }
+    }
+}
+
+/// The answer shown with its artwork and era.
+private struct Reveal: View {
+    let song: Int
+    var side: CGFloat = 220
+    @EnvironmentObject private var store: TVStore
+    var body: some View {
+        HStack(spacing: 28) {
+            Artwork(song: song, side: side).shadow(color: JT.lavender.opacity(0.45), radius: 24)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(store.catalog[song].name).font(JT.marker(side > 180 ? 50 : 38)).foregroundColor(JT.lavender).lineLimit(2)
+                Text(Engine.eraName(store.catalog[song])).font(JT.body(26)).foregroundColor(JT.muted)
+            }
         }
     }
 }

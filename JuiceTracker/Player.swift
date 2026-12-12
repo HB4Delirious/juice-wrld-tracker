@@ -323,6 +323,8 @@ final class AmbientPlayer: NSObject {
         publish()
     }
     var isPlaying: Bool { player != nil && !isPaused }
+    /// The files coming after this one, in the order they'll play (Play on TV sends them along).
+    var comingPaths: [String] { (upNext.map(\.url) + order.reversed().map { items[$0].url }).map(\.path) }
     private var items: [(url: URL, title: String)] = []
     private var order: [Int] = []
     private var inOrder = false                          // era radio: the era's songs in recording order, not shuffled
@@ -420,7 +422,8 @@ final class AmbientPlayer: NSObject {
     }
     func togglePause() { isPlaying ? pause() : resume() }
     func skip() { isPaused = false; next() }
-    func playNow(_ url: URL, title: String) { isPaused = false; start((url: url, title: title)) }
+    /// `from`: where in the song to start (a lyric search hit starts at its line).
+    func playNow(_ url: URL, title: String, from: TimeInterval = 0) { isPaused = false; start((url: url, title: title), from: from) }
 
     private func next(failures: Int = 0, fade: Double = 0) {
         if !upNext.isEmpty { start(upNext.removeFirst(), failures: failures, fade: fade); return }
@@ -543,7 +546,7 @@ final class AmbientPlayer: NSObject {
         if resumeAfterClip, !isPaused { player?.play() }
     }
 
-    private func start(_ item: (url: URL, title: String), failures: Int = 0, fade: Double = 0) {
+    private func start(_ item: (url: URL, title: String), failures: Int = 0, fade: Double = 0, from: TimeInterval = 0) {
         if fade > 0, let old = player {
             old.finished = nil // its end isn't "the song finished" any more
             old.setVolume(0, fadeDuration: fade)
@@ -563,6 +566,7 @@ final class AmbientPlayer: NSObject {
                 guard let loaded else { self.next(failures: failures + 1); return }
                 loaded.finished = { [weak self, weak loaded] in if let self, let loaded { self.didFinish(loaded) } }
                 loaded.volume = 0
+                if from > 0 { loaded.currentTime = from }
                 loaded.play()
                 self.gain = known ?? 1
                 loaded.setVolume(self.loud, fadeDuration: fade > 0 ? fade : 3)

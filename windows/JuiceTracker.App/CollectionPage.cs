@@ -187,6 +187,41 @@ public sealed class CollectionPage : ScrollViewer, IRefresh
         foreach (var s in songs.Take(limit)) rows.Children.Add(new SongRow(s));
         list.Children.Add(UI.Panel(rows, 0, 0));
         if (songs.Count > limit) { var more = UI.Link("Show more", () => { limit += 300; BuildList(); }); more.Margin = new Thickness(0, 12, 0, 0); list.Children.Add(more); }
+        _ = AddLyricHits(search.Text.Trim());
+    }
+
+    CancellationTokenSource? lyricSearch;
+    /// A line you half-remember: the site's lyric search, under the title matches. A song you have plays from that line.
+    async Task AddLyricHits(string q)
+    {
+        lyricSearch?.Cancel();
+        if (q.Length < 3) return;
+        var cts = lyricSearch = new CancellationTokenSource();
+        List<Engine.LyricHit> hits;
+        try { await Task.Delay(400, cts.Token); hits = await Engine.SearchLyricsAsync(q, cts.Token); } // while typing, search when it pauses
+        catch { return; }
+        if (cts.IsCancellationRequested || hits.Count == 0 || search.Text.Trim() != q) return;
+        var byId = Store.Shared.Songs.GroupBy(s => s.S.Id).ToDictionary(g => g.Key, g => g.First());
+        var rows = new StackPanel();
+        foreach (var h in hits)
+        {
+            var song = byId.GetValueOrDefault(h.Id);
+            var text = new StackPanel { Margin = new Thickness(14, 8, 14, 8) };
+            text.Children.Add(UI.Text(h.Name, 14, JT.Mist));
+            if (h.Line.Length > 0) text.Children.Add(UI.Text($"\u201C{h.Line}\u201D", 12.5, JT.Muted).Also(t => t.FontStyle = FontStyles.Italic));
+            var row = new DockPanel();
+            if (song is not null && Listen.FileFor(song.I) is { } file)
+            {
+                var play = UI.Button("Play at this line", () => Player.Shared.PlaySong(file, song.Name, h.At ?? 0), "");
+                play.Margin = new Thickness(0, 0, 14, 0); play.VerticalAlignment = VerticalAlignment.Center;
+                DockPanel.SetDock(play, Dock.Right); row.Children.Add(play);
+            }
+            else text.Children.Add(UI.Text("Not in your library", 12, JT.Muted));
+            row.Children.Add(text);
+            rows.Children.Add(row);
+        }
+        list.Children.Add(UI.Text("In the lyrics", 20, JT.Mist).Also(t => t.Margin = new Thickness(0, 28, 0, 10)));
+        list.Children.Add(UI.Panel(rows, 0, 0));
     }
 
     List<Song> Filtered()

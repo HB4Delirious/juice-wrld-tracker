@@ -134,6 +134,7 @@ public sealed partial class Store
         public bool VisualsLow { get; set; }               // lighter Player visuals for slower computers
         public bool MinimizeToTray { get; set; }           // minimizing hides the window to the notification-area icon
         public bool MediaKeys { get; set; } = true;        // media keys, and Windows' volume/media pop-up with the song
+        public bool SyncOn { get; set; } = true;           // Link: sync with Juice Tracker on your other devices
     }
     public sealed record Playlist(string Id, string Name, List<string> Songs);
     public Personal Me { get; private set; } = new();
@@ -206,6 +207,7 @@ public sealed partial class Store
         if (cf is not null) { Catalog = cf.Songs; Eras = cf.Eras; FetchedAt = cf.FetchedAt; }
         cache = tags; queue = q;
         loaded = true;
+        Link.Load();
         // a network drive that's asleep or off can take minutes to answer: say what's happening, not just "choose a folder"
         if (Me.MusicFolder is { } wanted) { FolderStatus = $"Looking for your music folder, {Path.GetFileName(wanted.TrimEnd('\\', '/'))}… If its drive is asleep or off, this waits until it answers."; Notify(); }
         if (Me.MusicFolder is { } folder && await Task.Run(() => Directory.Exists(folder)))
@@ -238,6 +240,7 @@ public sealed partial class Store
         var tmp = FilePath(name + ".tmp");
         File.WriteAllText(tmp, JsonSerializer.Serialize(value, Json));
         File.Move(tmp, FilePath(name), true);
+        if (value is Personal me) Link.Stamp(me); // every change to your data is stamped for sync
     }
     public void SavePersonal() { Write("personal.json", Me); Rebuild(); }
 

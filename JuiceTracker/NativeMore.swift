@@ -44,7 +44,7 @@ struct SongExtras {
         var x = SongExtras()
         x.lyrics = (json["lyrics"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         x.synced = Engine.parseLrc(json["synced_lyrics"] as? String ?? "")
-        if let path = json["image_url"] as? String, !path.isEmpty { x.image = URL(string: path, relativeTo: URL(string: "https://juicewrldapi.com"))?.absoluteURL }
+        x.image = Engine.imageURL(json["image_url"] as? String ?? "")
         x.instrumentals = [json["instrumentals"] as? String ?? "", json["instrumental_names"] as? String ?? ""]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty && $0 != "N/A" }.joined(separator: "\n")
         x.snippets = (json["snippets"] as? [Any] ?? []).map { "\($0)" }
@@ -1806,6 +1806,7 @@ private struct ControlBar: View {
             Button { p.skip() } label: { Image(systemName: "forward.fill") }.help("Next song").accessibilityLabel("Next song")
             Button { EngineAmbient.setInOrder(!EngineAmbient.inOrder) } label: { Image(systemName: "repeat").foregroundColor(EngineAmbient.inOrder ? JT.lavender : JT.mist) }
                 .help("Era radio: play the era in the order it was recorded").accessibilityLabel("Era radio")
+            PlayOnTVButton()
             HStack(spacing: 8) {
                 thumb(p.coverImage, 30)
                 VStack(alignment: .leading, spacing: 2) {
@@ -1919,5 +1920,39 @@ private struct SongPicker: View {
             .frame(minHeight: 300)
         }
         .padding(16).doodled(16, seed: 4)
+    }
+}
+
+// MARK: - Play on TV
+
+/// Plays on an Apple TV on your network (docs/link.md): one song from its card, or from the Player what's playing here
+/// and what comes next, from the same spot. The music here pauses. Shown only while a TV is found.
+struct PlayOnTVButton: View {
+    var song: Song?
+    @ObservedObject private var link = DeviceLink.shared
+    var body: some View {
+        let tvs = link.peers.filter { $0.kind == "tv" }
+        if !tvs.isEmpty {
+            Menu {
+                ForEach(tvs) { tv in Button("Play on \(tv.name)") { send(to: tv) } }
+            } label: { Image(systemName: "appletv") }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            .help("Play on your Apple TV").accessibilityLabel("Play on Apple TV")
+        }
+    }
+
+    @MainActor private func send(to tv: DeviceLink.Peer) {
+        let songs = NativeStore.shared.songs, p = AmbientPlayer.shared
+        var ids: [String] = [], position = 0.0
+        if let song {
+            ids = [song.s.id]
+        } else if let path = p.currentPath {
+            let found = EngineRouter.songsFor(paths: [path] + p.comingPaths.prefix(100))
+            ids = found.compactMap { songs.indices.contains($0) ? songs[$0].s.id : nil }
+            if found.first.map({ songs.indices.contains($0) }) == true { position = p.currentTime } // only when the first is this song
+        }
+        guard !ids.isEmpty else { return }
+        DeviceLink.shared.send(["type": "play", "songs": ids, "index": 0, "position": position], to: tv)
+        p.pause()
     }
 }

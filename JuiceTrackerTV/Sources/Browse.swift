@@ -4,6 +4,7 @@ import SwiftUI
 
 struct StatsScreen: View {
     @EnvironmentObject private var store: TVStore
+    @State private var wrapped = false
 
     var body: some View {
         let owned = store.owned
@@ -12,13 +13,31 @@ struct StatsScreen: View {
         let plays = owned.reduce(0) { $0 + store.plays($1) }
         let hours = owned.reduce(0.0) { $0 + Double(store.plays($1)) * (store.trackFor[$1]?.seconds ?? 0) } / 3600
         Screen(title: "Stats") {
+            if WrappedReview.showing {
+                Button { wrapped = true } label: {
+                    HStack(spacing: 30) {
+                        Image("jt-planet").resizable().scaledToFit().frame(height: 90)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Your \(String(WrappedReview.year)) Wrapped").font(JT.marker(48)).foregroundColor(JT.mist)
+                            Text("Your year with Juice WRLD, in a few slides.").font(JT.body(24)).foregroundColor(JT.muted)
+                        }
+                        Spacer()
+                        Image(systemName: "play.fill").font(.system(size: 40)).foregroundColor(JT.mist)
+                    }
+                    .padding(.horizontal, 40).padding(.vertical, 20).frame(width: 1640)
+                    .background(LinearGradient(colors: [JT.purple, JT.lavender.opacity(0.75)], startPoint: .leading, endPoint: .trailing))
+                }
+                .buttonStyle(.card)
+                .fullScreenCover(isPresented: $wrapped) { WrappedStory().environmentObject(store) }
+            }
             HStack(alignment: .top, spacing: 70) {
                 VStack(alignment: .leading, spacing: 26) {
                     HStack(spacing: 50) {
-                        stat("\(owned.count)", "of \(store.catalog.count) songs")
-                        stat("\(plays)", "plays on Plex")
-                        stat(String(format: "%.0f", hours), "hours listened")
+                        stat(Double(owned.count), "of \(store.catalog.count) songs")
+                        stat(Double(plays), "plays on Plex")
+                        stat(hours, "hours listened")
                     }
+                    .glassPanel(24)
                     Text("Most played").font(JT.marker(40)).foregroundColor(JT.mist)
                     if top.isEmpty { Text("Play some songs and your favorites show up here.").font(JT.body(26)).foregroundColor(JT.muted) }
                     ScrollView {
@@ -38,15 +57,32 @@ struct StatsScreen: View {
                         .padding(20)
                     }
                 }
+                .glassPanel()
             }
         }
     }
 
-    private func stat(_ big: String, _ small: String) -> some View {
+    private func stat(_ big: Double, _ small: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(big).font(JT.marker(70)).foregroundColor(JT.lavender)
+            CountUp(target: big).font(JT.marker(70)).foregroundColor(JT.lavender).shadow(color: JT.lavender.opacity(0.6), radius: 14)
             Text(small).font(JT.body(24)).foregroundColor(JT.muted)
         }
+    }
+}
+
+/// A number that counts up from zero when it first shows.
+struct CountUp: View {
+    let target: Double
+    @State private var shown = 0.0
+    var body: some View {
+        Counting(value: shown)
+            .onAppear { withAnimation(.easeOut(duration: 1.4)) { shown = target } }
+            .onChange(of: target) { _, t in withAnimation(.easeOut(duration: 0.6)) { shown = t } }
+    }
+    private struct Counting: View, Animatable {
+        var value: Double
+        var animatableData: Double { get { value } set { value = newValue } }
+        var body: some View { Text("\(Int(value.rounded()))").monospacedDigit() }
     }
 }
 
@@ -54,6 +90,7 @@ struct StatsScreen: View {
 private struct EraBar: View {
     let era: Engine.EraStat
     @FocusState private var focused: Bool
+    @State private var filled = false // the bar fills in when it first shows
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -64,7 +101,9 @@ private struct EraBar: View {
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.white.opacity(0.1))
-                    Capsule().fill(era.have == era.total ? JT.have : JT.lavender).frame(width: g.size.width * CGFloat(era.have) / CGFloat(max(era.total, 1)))
+                    Capsule().fill(era.have == era.total ? AnyShapeStyle(JT.have) : AnyShapeStyle(LinearGradient(colors: [JT.purple, JT.lavender], startPoint: .leading, endPoint: .trailing)))
+                        .frame(width: filled ? g.size.width * CGFloat(era.have) / CGFloat(max(era.total, 1)) : 0)
+                        .shadow(color: (era.have == era.total ? JT.have : JT.lavender).opacity(0.6), radius: 6)
                 }
             }
             .frame(height: 12)
@@ -73,6 +112,7 @@ private struct EraBar: View {
         .background(RoundedRectangle(cornerRadius: 16).fill(focused ? JT.raise : Color.clear))
         .scaleEffect(focused ? 1.03 : 1).animation(.easeOut(duration: 0.15), value: focused)
         .focusable().focused($focused)
+        .onAppear { withAnimation(.easeOut(duration: 1.1).delay(0.15)) { filled = true } }
     }
 }
 
@@ -115,6 +155,8 @@ struct BadgesScreen: View {
                             VStack(spacing: 12) {
                                 Image(b.image).resizable().scaledToFit().frame(height: 120)
                                     .saturation(b.earned ? 1 : 0).opacity(b.earned ? 1 : 0.4)
+                                    .shadow(color: b.earned ? JT.have.opacity(0.45) : .clear, radius: 18)
+                                    .overlay { if b.earned { Shine(image: b.image) } }
                                 Text(b.title).font(JT.body(24, .bold)).lineLimit(1)
                                 Text(b.detail).font(JT.body(18)).foregroundColor(.secondary).lineLimit(2).multilineTextAlignment(.center)
                                 ProgressView(value: Double(min(b.have, b.need)), total: Double(b.need)).tint(b.earned ? JT.have : JT.lavender)
@@ -128,6 +170,22 @@ struct BadgesScreen: View {
                 .padding(40)
             }
         }
+    }
+}
+
+/// A band of light sweeping across an earned badge every few seconds.
+private struct Shine: View {
+    let image: String
+    @State private var sweep = false
+    var body: some View {
+        GeometryReader { g in
+            LinearGradient(colors: [.clear, .white.opacity(0.75), .clear], startPoint: .leading, endPoint: .trailing)
+                .frame(width: g.size.width * 0.4).rotationEffect(.degrees(20))
+                .offset(x: sweep ? g.size.width * 1.3 : -g.size.width * 0.7)
+        }
+        .mask(Image(image).resizable().scaledToFit())
+        .allowsHitTesting(false)
+        .onAppear { withAnimation(.easeInOut(duration: 1.3).delay(Double.random(in: 0...2)).repeatForever(autoreverses: false).delay(2.5)) { sweep = true } }
     }
 }
 
@@ -153,16 +211,17 @@ struct TimelineScreen: View {
                         let mine = songs.filter(owned.contains)
                         Button { TVPlayer.shared.play(mine) } label: {
                             VStack(alignment: .leading, spacing: 10) {
+                                Artwork(song: mine.first ?? songs[0], side: 288, radius: 18)
                                 Text(monthLabel(m)).font(JT.marker(36)).foregroundColor(JT.mist)
                                 Text("\(mine.count) of \(songs.count) songs").font(JT.body(20)).foregroundColor(JT.muted)
-                                ForEach(songs.prefix(9), id: \.self) { i in
+                                ForEach(songs.prefix(5), id: \.self) { i in
                                     Text(store.catalog[i].name).font(JT.body(22, owned.contains(i) ? .semibold : .regular))
                                         .foregroundColor(owned.contains(i) ? JT.have : JT.muted.opacity(0.7)).lineLimit(1)
                                 }
-                                if songs.count > 9 { Text("and \(songs.count - 9) more").font(JT.body(20)).foregroundColor(.secondary) }
+                                if songs.count > 5 { Text("and \(songs.count - 5) more").font(JT.body(20)).foregroundColor(.secondary) }
                                 Spacer(minLength: 0)
                             }
-                            .padding(26).frame(width: 340, height: 560, alignment: .topLeading)
+                            .padding(26).frame(width: 340, height: 640, alignment: .topLeading)
                         }
                         .buttonStyle(.card)
                     }

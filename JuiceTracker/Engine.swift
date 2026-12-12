@@ -1020,7 +1020,7 @@ enum TagWriter {
             let type = TagReader.latin1(b[p + 4..<p + 8])
             if size == 1 {
                 if p + 16 > end { throw EngineError("has a damaged MP4 header") }
-                size = TagReader.u32(b, p + 8) * 4294967296 + TagReader.u32(b, p + 12); hdr = 16
+                size = u64(b, p + 8); hdr = 16
             } else if size == 0 { size = end - p }
             if size < hdr || p + size > end { throw EngineError("has a damaged MP4 header") }
             out.append(Atom(type: type, start: p, hdr: hdr, end: p + size))
@@ -1030,7 +1030,7 @@ enum TagWriter {
     }
     static func mp4Box(_ type: String, _ parts: [UInt8]...) throws -> [UInt8] {
         let body = parts.flatMap { $0 }, n = body.count + 8
-        if n > 0xffffffff { throw EngineError("has a tag block that's too large to edit") }
+        if Int64(n) > 0xffffffff { throw EngineError("has a tag block that's too large to edit") }
         return u32be(n) + ascii(type) + body
     }
     static let mp4TextFlags: [UInt8] = [0, 0, 0, 1, 0, 0, 0, 0]
@@ -1056,7 +1056,8 @@ enum TagWriter {
         }
         return out
     }
-    static func u64(_ b: [UInt8], _ p: Int) -> Int { TagReader.u32(b, p) * 4294967296 + TagReader.u32(b, p + 4) }
+    /// In 64 bits, so the engine also builds for Apple Watch (32-bit Int); a box past 2 GB can only be read on 64-bit.
+    static func u64(_ b: [UInt8], _ p: Int) -> Int { Int(Int64(TagReader.u32(b, p)) << 32 | Int64(TagReader.u32(b, p + 4))) }
     static func chunkOffsets(_ b: [UInt8], _ s: Int, _ e: Int) throws -> [Int] {
         try stcoTables(b, s, e).flatMap { t in (0..<t.n).map { t.wide ? u64(b, t.p + $0 * 8) : TagReader.u32(b, t.p + $0 * 4) } }
     }
@@ -1121,7 +1122,7 @@ enum TagWriter {
                         let at = t.p + k * 4, v = TagReader.u32(newMoov, at)
                         if v > moov.start {
                             let nv = v + delta
-                            if nv > 0xffffffff || nv < 0 { throw EngineError("would need 64-bit audio offsets, which can't be edited here") }
+                            if Int64(nv) > 0xffffffff || nv < 0 { throw EngineError("would need 64-bit audio offsets, which can't be edited here") }
                             newMoov.replaceSubrange(at..<at + 4, with: u32be(nv))
                         }
                     }
@@ -1303,6 +1304,39 @@ extension Engine {
         }
         .sorted { $0.at < $1.at }
     }
+    /// A song whose lyrics have the words you searched for: its id on the site, its title, the line with them, and
+    /// when that line is sung (nil when the song has no synced lyrics, or the words run across two lines).
+    struct LyricHit: Equatable { var id: String; var name: String; var line: String; var at: Double? }
+
+    /// Songs whose lyrics have `query`, from the site's own lyric search (it ignores case). Under 3 letters, none.
+    static func searchLyrics(_ query: String) async throws -> [LyricHit] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard q.count >= 3, var url = URLComponents(string: api) else { return [] }
+        url.queryItems = [URLQueryItem(name: "lyrics", value: q), URLQueryItem(name: "page_size", value: "40")]
+        let (data, _) = try await URLSession.shared.data(from: url.url!)
+        let results = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["results"] as? [[String: Any]] ?? []
+        return results.map { r in
+            let song = cleanSong(r), hit = lyricLine(q, synced: r["synced_lyrics"] as? String ?? "", plain: r["lyrics"] as? String ?? "")
+            return LyricHit(id: song.id, name: song.name, line: hit?.line ?? "", at: hit?.at)
+        }
+    }
+
+    /// The first line that has `query`, ignoring case, punctuation and spacing: from the synced lyrics with its time,
+    /// else from the plain ones.
+    static func lyricLine(_ query: String, synced: String, plain: String) -> (line: String, at: Double?)? {
+        func words(_ s: String) -> String {
+            String(String.UnicodeScalarView(s.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " }))
+                .split(separator: " ").joined(separator: " ")
+        }
+        let key = words(query)
+        guard !key.isEmpty else { return nil }
+        if let l = parseLrc(synced).first(where: { words($0.line).contains(key) }) { return (l.line, l.at) }
+        if let l = plain.split(whereSeparator: \.isNewline).first(where: { words(String($0)).contains(key) }) {
+            return (l.trimmingCharacters(in: .whitespaces), nil)
+        }
+        return nil
+    }
+
     /// 83.456 → "01:23.46".
     static func lrcStamp(_ t: Double) -> String {
         let cs = Int((max(0, t) * 100).rounded())
@@ -1806,5 +1840,82 @@ extension Engine {
         return match(catalog: catalog, files: files, overrides: [:]).owned.mapValues { keys in
             (keys.sorted { plays[$0, default: 0] > plays[$1, default: 0] }, keys.reduce(0) { $0 + plays[$1, default: 0] })
         }
+    }
+}
+
+extension Engine {
+    /// A song's picture from the site's image_url: "/assets/…" is on the site itself; any other path ("Compilation/4.
+    /// Cover Art/…") is a file served through the download link (as a plain relative URL it was a 404).
+    static func imageURL(_ path: String) -> URL? {
+        let p = path.trimmingCharacters(in: .whitespacesAndNewlines)
+        if p.isEmpty { return nil }
+        if p.hasPrefix("http://") || p.hasPrefix("https://") { return URL(string: p) }
+        if p.hasPrefix("/") { return URL(string: "https://juicewrldapi.com" + p) }
+        return URL(string: "https://juicewrldapi.com/juicewrld/files/download/?path=" + encodeURIComponent(p))
+    }
+}
+
+// MARK: - Sync (docs/link.md)
+
+extension Engine {
+    /// Merges another device's sync entries into ours: per key the newer entry wins (larger `t`, then larger device id
+    /// `d`; a tie on both keeps ours). Returns the merged entries and, sorted, the keys the other side won, which are the
+    /// ones to apply to this device's data.
+    static func syncMerge(_ local: [String: [String: Any]], _ remote: [String: [String: Any]]) -> (entries: [String: [String: Any]], changed: [String]) {
+        var out = local, changed: [String] = []
+        for (key, theirs) in remote {
+            if let ours = local[key], !syncNewer(theirs, than: ours) { continue }
+            out[key] = theirs
+            changed.append(key)
+        }
+        return (out, changed.sorted())
+    }
+
+    /// An entry's time: a whole number in 0...2^53 (read the same by both engines); anything else (a string, true,
+    /// a fraction, a huge number) counts as 0, so a bad entry can't win forever or overflow the next stamp.
+    static func syncT(_ e: [String: Any]?) -> Int64 {
+        guard let n = e?["t"] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() else { return 0 }
+        let d = n.doubleValue
+        return d >= 0 && d <= 9_007_199_254_740_992 && d == d.rounded() ? Int64(d) : 0
+    }
+
+    /// A tier list from another device, as every app stores it: its id, a name, an era and five rows of song ids
+    /// (missing or wrong fields are filled in, like the PC does). nil when it isn't a list at all.
+    static func cleanTierList(_ value: Any?, id: String) -> [String: Any]? {
+        guard let o = value as? [String: Any] else { return nil }
+        let rows = (o["rows"] as? [Any] ?? []).prefix(5).map { ($0 as? [Any] ?? []).compactMap { $0 as? String } }
+        return ["id": id, "name": o["name"] as? String ?? "My tier list", "era": o["era"] as? String ?? "",
+                "rows": rows + Array(repeating: [String](), count: 5 - rows.count)]
+    }
+
+    static func syncNewer(_ a: [String: Any], than b: [String: Any]) -> Bool {
+        let ta = syncT(a), tb = syncT(b)
+        if ta != tb { return ta > tb }
+        return Array((b["d"] as? String ?? "").utf8).lexicographicallyPrecedes(Array((a["d"] as? String ?? "").utf8)) // a's id is larger, byte by byte (as C# compares)
+    }
+}
+
+extension Engine {
+    /// Stamps this device's changes into the sync entries: `current` is what the app holds now (key → value) for the
+    /// keys starting with one of `scope`; any value that differs from its entry gets a new entry from this device, and
+    /// any entry in scope that's no longer held becomes a removal. Keys outside the scope (other devices' data) are
+    /// left alone. Returns the entries and the keys stamped.
+    static func syncStamp(_ entries: [String: [String: Any]], current: [String: Any], scope: [String], device: String, now: Int64)
+        -> (entries: [String: [String: Any]], stamped: [String]) {
+        var out = entries, stamped: [String] = []
+        func t(_ key: String) -> Int64 { max(now, syncT(entries[key]) + 1) } // later than what's there, whatever the clock says
+        for (key, value) in current where scope.contains(where: { key.hasPrefix($0) }) {
+            if let e = entries[key], e["del"] as? Bool != true, sameJSON(e["v"], value) { continue }
+            out[key] = ["t": t(key), "d": device, "v": value]; stamped.append(key)
+        }
+        for (key, e) in entries where current[key] == nil && e["del"] as? Bool != true && scope.contains(where: { key.hasPrefix($0) }) {
+            out[key] = ["t": t(key), "d": device, "del": true]; stamped.append(key)
+        }
+        return (out, stamped.sorted())
+    }
+
+    static func sameJSON(_ a: Any?, _ b: Any?) -> Bool {
+        guard let a, let b else { return a == nil && b == nil }
+        return (try? JSONSerialization.data(withJSONObject: [a], options: .sortedKeys)) == (try? JSONSerialization.data(withJSONObject: [b], options: .sortedKeys))
     }
 }

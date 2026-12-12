@@ -5,33 +5,182 @@ options:
   bundleIdPrefix: com.hb4delirious
   deploymentTarget:
     tvOS: "18.0"
+    iOS: "18.0"
+    watchOS: "11.0"
 settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: CLFMJM5GY3       # the paid team: App Group, Enhanced Security and TestFlight on devices
 targets:
   JuiceTrackerTV:
     type: application
     platform: tvOS
+    scheme: {}   # shared schemes, so xcodebuild finds both apps
     sources:
       - path: Sources
       - path: Assets.xcassets
       - path: Fonts
         buildPhase: resources
       - path: ../JuiceTracker/Engine.swift  # the same engine as the Mac app
+      - path: ../JuiceTracker/Link.swift    # your other devices on the network (docs/link.md)
+      - TopShelf/Shelf.swift
+    dependencies:
+      - target: JuiceTrackerTopShelf
     info:
       path: Info.plist
       properties:
         CFBundleDisplayName: Juice Tracker
+        ITSAppUsesNonExemptEncryption: false  # only the system's HTTPS: no export-compliance question per upload
         UIAppFonts: [PermanentMarker-Regular.ttf, Figtree.ttf]
         UILaunchScreen: {}
         UIBackgroundModes: [audio]          # the music keeps going while the screen saver shows
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true     # a Plex server on the home network without HTTPS
+        NSLocalNetworkUsageDescription: Juice Tracker finds your Mac, PC and iPhone on your network to keep your tier lists in sync and play what they send to your TV.
+        NSBonjourServices: [_juicetracker._tcp]
+        CFBundleURLTypes:                   # Top Shelf picks open juicetracker://play?…
+          - CFBundleURLName: com.hb4delirious.JuiceTrackerTV
+            CFBundleURLSchemes: [juicetracker]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerTV
+        CODE_SIGN_ENTITLEMENTS: TopShelf/TopShelf.entitlements   # the App Group the Top Shelf reads
         ASSETCATALOG_COMPILER_APPICON_NAME: App Icon & Top Shelf Image
         TARGETED_DEVICE_FAMILY: "3"
+        CODE_SIGN_STYLE: Automatic
+  JuiceTrackerTopShelf:
+    type: app-extension
+    platform: tvOS
+    sources:
+      - path: TopShelf
+        excludes: ["*.entitlements"]
+    info:
+      path: TopShelf/Info.plist
+      properties:
+        CFBundleDisplayName: Juice Tracker
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.tv-top-shelf
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentProvider
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerTV.TopShelf
+        CODE_SIGN_ENTITLEMENTS: TopShelf/TopShelf.entitlements
+        CODE_SIGN_STYLE: Automatic
+  JuiceTrackeriOS:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - path: iOS
+        excludes: ["*.entitlements"]
+      - path: Shared                          # what the widgets read, and the play actions they share
+      - path: Assets.xcassets                 # the stickers (its tvOS icon is ignored here)
+      - path: Fonts
+        buildPhase: resources
+      # the TV's model, player and look, shared as-is; only the screens differ
+      - Sources/TVStore.swift
+      - Sources/TVPlayer.swift
+      - Sources/Plex.swift
+      - Sources/Meter.swift
+      - Sources/Art.swift
+      - Sources/Theme.swift
+      - Sources/PlayerArt.swift
+      - Sources/LyricSearch.swift
+      - Sources/Sync.swift
+      - Sources/Remote.swift
+      - ../JuiceTracker/Engine.swift
+      - ../JuiceTracker/Link.swift
+    dependencies:
+      - target: JuiceTrackerPhoneWidget
+      - target: JuiceTrackerWatch
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: Juice Tracker
+        ITSAppUsesNonExemptEncryption: false
+        UIAppFonts: [PermanentMarker-Regular.ttf, Figtree.ttf]
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlayScene
+        NSLocalNetworkUsageDescription: Juice Tracker finds your Mac, PC and Apple TV on your network to keep your tier lists in sync and send songs to your TV.
+        NSBonjourServices: [_juicetracker._tcp]
+        NSSupportsLiveActivities: true      # the party card on the Lock Screen and Dynamic Island
+        CFBundleURLTypes:                   # widgets open juicetracker://player, heardle, wordle
+          - CFBundleURLName: com.hb4delirious.JuiceTrackerMobile
+            CFBundleURLSchemes: [juicetracker]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # Devices get the App Group and Enhanced Security; CarPlay (carplay-audio) waits for Apple's approval, so
+        # only the simulator has it. Once approved, add the key to JuiceTracker.entitlements and drop the simulator line.
+        CODE_SIGN_ENTITLEMENTS: iOS/JuiceTracker.entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": iOS/CarPlay.entitlements
+        ENABLE_ENHANCED_SECURITY: YES
+        ENABLE_HARDWARE_CHECKED_POINTER_ARITHMETIC_SLICE: YES
+        CODE_SIGN_STYLE: Automatic
+  JuiceTrackerPhoneWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PhoneWidget
+        excludes: ["*.entitlements"]
+      - Shared/Glance.swift
+      - Shared/PlayIntents.swift
+    info:
+      path: PhoneWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Juice Tracker
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile.Widget
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGET   # PlayIntents.swift: the intents run in the app
+        CODE_SIGN_ENTITLEMENTS: PhoneWidget/PhoneWidget.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+  JuiceTrackerWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Watch
+      - ../JuiceTracker/Engine.swift   # Wordle's scoring, as on the phone
+    dependencies:
+      - target: JuiceTrackerWatchWidget
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: Juice Tracker
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.hb4delirious.JuiceTrackerMobile
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile.watchkitapp
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+  JuiceTrackerWatchWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: WatchWidget
+    info:
+      path: WatchWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Juice Tracker
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile.watchkitapp.widget
         CODE_SIGN_STYLE: Automatic

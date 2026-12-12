@@ -251,6 +251,9 @@ foreach (var c in fx["csvCases"]!.AsArray())
            && Engine.DateSentence("First Teased August 16, 2019", "Previewed") == "First teased August 16, 2019."
            && Engine.DateSentence("Surfaced\n", "Surfaced") == "", () => "story: the site's own date label leads, once, on one line");
     var ny = TimeSpan.FromHours(-5); // New York in March, before the clocks change
+    Expect(Engine.ImageUrl("/assets/jute.webp")?.AbsoluteUri == "https://juicewrldapi.com/assets/jute.webp"
+           && Engine.ImageUrl("Compilation/4. Cover Art/a b.jpg")?.AbsoluteUri == "https://juicewrldapi.com/juicewrld/files/download/?path=Compilation%2F4.%20Cover%20Art%2Fa%20b.jpg"
+           && Engine.ImageUrl(" ") == null, () => "artwork: site assets by path, cover-art files through the download link");
     Expect(Engine.LocalDay(new DateTimeOffset(2026, 3, 10, 19, 30, 0, ny)) == Engine.LocalDay(new DateTimeOffset(2026, 3, 10, 10, 0, 0, ny))
            && Engine.LocalDay(new DateTimeOffset(2026, 3, 10, 23, 30, 0, ny)) + 1 == Engine.LocalDay(new DateTimeOffset(2026, 3, 11, 0, 30, 0, ny)), () => "daily games: the day turns over at local midnight, not UTC's");
     Expect(Engine.EstimatedBytes(new EngineSong { Bitrate = "1411kbps (.wav)", Length = "3:00" }) == 31_747_500 && Engine.EstimatedBytes(new EngineSong()) == 12_000_000
@@ -265,6 +268,13 @@ foreach (var c in fx["csvCases"]!.AsArray())
     Expect(lrc[0].Words.SequenceEqual([3, 3.6, 4.2]) && lrc[1].Words.Length == 0 && lrc[2].Words.Length == 0, () => "lrc: word times only when every word has one");
     var back = Engine.ParseLrc(Engine.FormatLrc(lrc));
     Expect(back.Count == lrc.Count && back.Zip(lrc).All(p => p.First.At == p.Second.At && p.First.Line == p.Second.Line && p.First.Words.SequenceEqual(p.Second.Words)), () => "lrc: what's written reads back the same");
+    var lucid = "[00:10.00]I still see your shadows in my room\n[00:14.50]Can't take back the love that I gave you";
+    Expect(Engine.LyricLine("SHADOWS in my", lucid, "") == ("I still see your shadows in my room", 10)
+           && Engine.LyricLine("cant take back", lucid, "") == ("Can't take back the love that I gave you", 14.5),
+           () => "lyric search: the synced line and its time, ignoring case and punctuation");
+    Expect(Engine.LyricLine("gave you", "", "Ayy\r\n  Can't take back the love that I gave you\r\n") == ("Can't take back the love that I gave you", null)
+           && Engine.LyricLine("nowhere", lucid, "") is null && Engine.LyricLine("!!", lucid, "") is null,
+           () => "lyric search: plain lyrics without a time, and nothing for no match");
     Expect(Engine.LrcStamp(83.456) == "01:23.46" && Engine.LrcStamp(600) == "10:00.00", () => "lrc: times as mm:ss.xx");
     Expect(Engine.LitWords(lrc, 0, 3.7) == (2, true) && Engine.LitWords(lrc, 0, 13) == (3, false), () => "lrc: word times light the words they time");
     Expect(Engine.LitWords(lrc, 1, 12.5 + 7.5 * 0.85 / 2) == (1, true) && Engine.LitWords(lrc, 1, 19.9) == (2, false), () => "lrc: an untimed line spreads over its words");
@@ -295,6 +305,37 @@ foreach (var c in fx["csvCases"]!.AsArray())
         }
         catch (EngineError e) { Expect(false, () => $"{name}: adding cover art failed: {e.Message}"); }
     }
+}
+
+Expect(Engine.SyncStampTime(new JsonObject { ["t"] = 70, ["d"] = "B" }, 65) == 71 && Engine.SyncStampTime(null, 65) == 65
+       && Engine.SyncStampTime(new JsonObject { ["t"] = 1e300 }, 65) == 65, () => "sync stamp: an edit is later than the old entry, even with a slow clock");
+// Sync merge (docs/link.md): every case in tests/fixtures/sync.json, the same ones the Swift engine passes.
+foreach (var c in JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "sync.json")))!["cases"]!.AsArray())
+{
+    var (entries, changed) = Engine.SyncMerge(c!["local"]!.AsObject(), c["remote"]!.AsObject());
+    Expect(JsonNode.DeepEquals(entries, c["entries"]), () => $"sync: {S(c["name"])}: entries {entries.ToJsonString()}");
+    Expect(changed.SequenceEqual(c["changed"]!.AsArray().Select(S)), () => $"sync: {S(c["name"])}: changed {string.Join(",", changed)}");
+}
+
+// Link loopback: two devices on 127.0.0.1 say hello and swap documents; each ends up with the other's entries.
+{
+    var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); listener.Start();
+    JsonObject docA = new() { ["note/a1"] = new JsonObject { ["t"] = 100L, ["d"] = "A", ["v"] = "from A" } };
+    JsonObject docB = new() { ["note/a1"] = new JsonObject { ["t"] = 50L, ["d"] = "B", ["v"] = "older" }, ["wish/b1"] = new JsonObject { ["t"] = 7L, ["d"] = "B", ["v"] = "2026-12-01T10:00:00Z" } };
+    LinkNode a = new("A", "windows", "PC A") { Document = () => (JsonObject)docA.DeepClone() }, b = new("B", "windows", "PC B") { Document = () => (JsonObject)docB.DeepClone() };
+    var gotA = new TaskCompletionSource<List<string>>(); var gotB = new TaskCompletionSource<List<string>>();
+    a.Received = (_, e) => { var m = Engine.SyncMerge(docA, e); docA = m.Entries; gotA.TrySetResult(m.Changed); };
+    b.Received = (_, e) => { var m = Engine.SyncMerge(docB, e); docB = m.Entries; gotB.TrySetResult(m.Changed); };
+    using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+    var serve = Task.Run(async () => { using var c = await listener.AcceptTcpClientAsync(stop.Token); var s = c.GetStream(); await b.RunAsync(s, s, stop.Token); });
+    using var client = new System.Net.Sockets.TcpClient(); await client.ConnectAsync(System.Net.IPAddress.Loopback, ((System.Net.IPEndPoint)listener.LocalEndpoint).Port);
+    var run = Task.Run(() => a.RunAsync(client.GetStream(), client.GetStream(), stop.Token));
+    var both = await Task.WhenAll(gotA.Task.WaitAsync(stop.Token), gotB.Task.WaitAsync(stop.Token));
+    Expect(both[0].SequenceEqual(["wish/b1"]) && both[1].SequenceEqual(["note/a1"]), () => $"link: changed A {string.Join(",", both[0])}, B {string.Join(",", both[1])}");
+    Expect(JsonNode.DeepEquals(docA, docB), () => $"link: documents differ: {docA.ToJsonString()} vs {docB.ToJsonString()}");
+    Expect(a.Peers.Single().Name == "PC B" && b.Peers.Single().Id == "A", () => "link: each side knows the other after hello");
+    stop.Cancel(); client.Close(); listener.Stop();
+    try { await Task.WhenAll(serve, run); } catch (OperationCanceledException) { }
 }
 
 Console.WriteLine($"{checks - failures} of {checks} engine checks match the page");
