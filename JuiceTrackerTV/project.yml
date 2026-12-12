@@ -12,6 +12,7 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: CLFMJM5GY3       # the paid team: App Group, Enhanced Security and TestFlight on devices
 targets:
   JuiceTrackerTV:
     type: application
@@ -31,6 +32,7 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: Juice Tracker
+        ITSAppUsesNonExemptEncryption: false  # only the system's HTTPS: no export-compliance question per upload
         UIAppFonts: [PermanentMarker-Regular.ttf, Figtree.ttf]
         UILaunchScreen: {}
         UIBackgroundModes: [audio]          # the music keeps going while the screen saver shows
@@ -44,9 +46,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerTV
-        # The App Group the Top Shelf reads needs a paid team; until then only the simulator gets it, so device
-        # builds with the free team still sign (the shelf then shows the static image). Set it for every SDK after.
-        "CODE_SIGN_ENTITLEMENTS[sdk=appletvsimulator*]": TopShelf/TopShelf.entitlements
+        CODE_SIGN_ENTITLEMENTS: TopShelf/TopShelf.entitlements   # the App Group the Top Shelf reads
         ASSETCATALOG_COMPILER_APPICON_NAME: App Icon & Top Shelf Image
         TARGETED_DEVICE_FAMILY: "3"
         CODE_SIGN_STYLE: Automatic
@@ -66,7 +66,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerTV.TopShelf
-        "CODE_SIGN_ENTITLEMENTS[sdk=appletvsimulator*]": TopShelf/TopShelf.entitlements
+        CODE_SIGN_ENTITLEMENTS: TopShelf/TopShelf.entitlements
         CODE_SIGN_STYLE: Automatic
   JuiceTrackeriOS:
     type: application
@@ -99,6 +99,7 @@ targets:
       path: iOS/Info.plist
       properties:
         CFBundleDisplayName: Juice Tracker
+        ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [PermanentMarker-Regular.ttf, Figtree.ttf]
         UILaunchScreen: {}
         UIBackgroundModes: [audio]
@@ -121,10 +122,10 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
-        # CarPlay needs Apple's approval of the carplay-audio entitlement, and the widgets' App Group a paid team;
-        # until then only the simulator gets them, so device builds still sign. After, set it for every SDK.
+        # Devices get the App Group and Enhanced Security; CarPlay (carplay-audio) waits for Apple's approval, so
+        # only the simulator has it. Once approved, add the key to JuiceTracker.entitlements and drop the simulator line.
+        CODE_SIGN_ENTITLEMENTS: iOS/JuiceTracker.entitlements
         "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": iOS/CarPlay.entitlements
-        # Enhanced Security entitlements are simulator-only too: personal teams can't provision them on a device
         ENABLE_ENHANCED_SECURITY: YES
         ENABLE_HARDWARE_CHECKED_POINTER_ARITHMETIC_SLICE: YES
         CODE_SIGN_STYLE: Automatic
@@ -146,7 +147,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hb4delirious.JuiceTrackerMobile.Widget
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGET   # PlayIntents.swift: the intents run in the app
-        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": PhoneWidget/PhoneWidget.entitlements
+        CODE_SIGN_ENTITLEMENTS: PhoneWidget/PhoneWidget.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
   JuiceTrackerWatch:

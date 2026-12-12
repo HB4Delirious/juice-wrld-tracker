@@ -21,6 +21,13 @@ jobs:
           fetch-depth: 0  # tags and history, so make-dmg.sh can read the version and build number
       - run: scripts/test-engine.sh  # the engine must give the answers in tests/fixtures
       - run: scripts/make-dmg.sh
+        env:  # releases only (tags): Developer ID signing and notarization (docs/signing.md); a tag fails without them
+          MAC_CERT_P12: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.MAC_CERT_P12 || '' }}
+          MAC_CERT_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.MAC_CERT_PASSWORD || '' }}
+          NOTARY_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.NOTARY_KEY || '' }}
+          NOTARY_KEY_ID: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.NOTARY_KEY_ID || '' }}
+          NOTARY_ISSUER: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.NOTARY_ISSUER || '' }}
+          REQUIRE_SIGNING: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || '' }}
       # the Apple TV and iPhone apps compile the same Engine.swift, so an engine change must keep it building
       - run: xcodebuild -project JuiceTrackerTV/JuiceTrackerTV.xcodeproj -scheme JuiceTrackerTV -destination 'generic/platform=tvOS Simulator' CODE_SIGN_IDENTITY=- -quiet build
       - run: xcodebuild -project JuiceTrackerTV/JuiceTrackerTV.xcodeproj -scheme JuiceTrackeriOS -destination 'generic/platform=iOS Simulator' CODE_SIGN_IDENTITY=- -quiet build

@@ -15,17 +15,18 @@ Security build settings decisions for Juice Tracker (JuiceTracker.xcodeproj, and
   - `platform-restrictions-string` `2`
   - `checked-allocations` with `soft-mode`
 
+## Device builds
+
+Since the paid team (CLFMJM5GY3), iPhone device builds carry the hardened-process entitlements from `iOS/JuiceTracker.entitlements`.
+That file is `iOS/CarPlay.entitlements` without `carplay-audio`, which waits for Apple's approval; simulator builds keep using `CarPlay.entitlements`.
+
 ## Disabled settings
 
 None.
 
 ## Deferred
 
-- Hardened-process entitlements on JuiceTrackeriOS **device** builds:
-  Personal (free) development teams can't provision the Enhanced Security capability, and Xcode refuses to create the profile.
-  The keys, including `checked-allocations`, `soft-mode` and `enforce-checked-pointer-arithmetic-overflow`, are in `iOS/CarPlay.entitlements`, which only simulator builds use.
-  Revisit after joining the paid Apple Developer Program: point `CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]` in `project.yml` at a device entitlements file with these keys.
-- `checked-allocations.soft-mode` (Mac and iPhone simulator):
+- `checked-allocations.soft-mode` (Mac and iPhone):
   Memory tagging stays in soft mode, which logs simulated crash reports instead of terminating.
   Turn it off for enforcement once real hardware (an M5 Mac or A19 iPhone) has produced no reports.
 - JuiceTrackerTV, JuiceTrackerTopShelf and JuiceTrackerWidget entitlements: tvOS and widget extensions aren't supported product types.
